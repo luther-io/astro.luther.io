@@ -20,7 +20,7 @@ The following is my personal MongoDB Cheat Sheet
 
 Sometimes you need to migrate your database from one instance to another, I usually need to take a copy of the staging db into my local instance.
 
-### Mongodump
+#### Mongodump
 
 The simplest way to get the data is to use mongodump command on the cli.
 
@@ -30,7 +30,7 @@ mongodump "mongodb+srv://url.or.hostname.of.mongodbhost/" --username exampleuser
 
 This will create a binary dump of the database in the ***dump/name-of-db*** folder.
 
-### Mongorestore
+#### Mongorestore
 
 To restore the dump to my local database, all I need to do is the following.
 
@@ -39,7 +39,7 @@ cd dump
 mongorestore --db=name-of-localdb- example-name-of-db
 ```
 
-## Retrieving/Querying the Data
+### Retrieving/Querying the Data
 
 I like to use the MongoDB Compass Application made by the Mongo folks to query the data. You can download it by visiting <https://www.mongodb.com/try/download/compass>.
 

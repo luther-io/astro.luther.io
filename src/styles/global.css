@@ -253,3 +253,17 @@ h5 {
 		gap: 12rem;
 	}
 }
+
+
+.astro-code {
+	background-color: #24292e;
+	color: #e1e4e8;
+	overflow-x: auto;
+	padding: 16px;
+	border-radius: 8px;
+	font-family: 'Courier New', Courier, monospace;
+  }
+  
+  .astro-code code {
+	display: block;
+  }
