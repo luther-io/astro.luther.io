@@ -14,7 +14,7 @@ I run into a website that has "Anti-Adblocker technology", usually this means th
 window asking me to disable my ad-blocker, or pay a small fee to view the content. In this case, the site was businessinsider.com. 
 
 <figure style="width: 400px" class="align-center">
-  <img src="{{ site.url }}{{ site.baseurl }}/assets/images/pihole/anti-adblocker-cta.png" height="400" width="400" alt="">
+  <img src="/assets/images/pihole/anti-adblocker-cta.png" height="400" width="400" alt="">
   <figcaption>CTA asking me to disable my adblocker or pay</figcaption>
 </figure> 
 
@@ -62,7 +62,7 @@ The code starts on line 265 and ends on line 319 (comments added by me)
 So, now that we know the domain that's running the check, we can add it to the whitelist in Pi-hole. 
 
 <figure class="align-center">
-  <img src="{{ site.url }}{{ site.baseurl }}/assets/images/pihole/add-to-whitelist.png" height="400" alt="">
+  <img src="/assets/images/pihole/add-to-whitelist.png" height="400" alt="">
   <figcaption>Add www.npttech.com to Whitelist (wildcard)</figcaption>
 </figure> 
 
