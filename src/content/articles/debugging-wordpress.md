@@ -12,9 +12,9 @@ related: true
 show_date: false
 ---
 
-## Changes to wp-config.php 
+### Changes to wp-config.php
 
-Copy/paste some or all of these lines into your wp-config.php 
+Copy/paste some or all of these lines into your wp-config.php
 
 ```php
  define('WP_DEBUG',true); 
@@ -27,7 +27,7 @@ Copy/paste some or all of these lines into your wp-config.php
  define( 'SAVEQUERIES', true );
 ```
 
-## Plugins that can help with debugging
+#### Plugins that can help with debugging
 
 These plugins can help you get more information without having to go into a terminal.
 

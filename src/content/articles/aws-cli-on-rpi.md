@@ -11,23 +11,23 @@ tags:
 classes: wide
 ---
 
-The version of aws-cli that's available via apt on Raspberry Pi OS is 1.16, as [Amazon](https://docs.aws.amazon.com/cli/latest/userguide/welcome-versions.html) says version 1 is old, and is not getting new features. 
+The version of aws-cli that's available via apt on Raspberry Pi OS is 1.16, as [Amazon](https://docs.aws.amazon.com/cli/latest/userguide/welcome-versions.html) says version 1 is old, and is not getting new features.
 
-Their install instructions have a version for ARM, but it's for aarch64, not armhf, so their instructions don't work on our rpi. So here's what you need to do to install the latest stable version on your pi. 
+Their install instructions have a version for ARM, but it's for aarch64, not armhf, so their instructions don't work on our rpi. So here's what you need to do to install the latest stable version on your pi.
 
 1. Clone the repo from Github
 1. Checkout the v2 branch
-1. Install locally. 
+1. Install locally.
 
 ### Pre-requisites
-You'll need git, and pip. 
+
+You'll need git, and pip.
 
 ```bash
 sudo apt-get install git python3-pip cmake 
 ```
 
-
-### Get AWS CLI Source and install it for your local user 
+#### Get AWS CLI Source and install it for your local user
 
 ```bash
 git clone git@github.com:aws/aws-cli.git
@@ -38,11 +38,10 @@ pip3 install . --upgrade --user
 export PATH=/home/pi/.local/bin:$PATH
 ```
 
-{: .notice--info}
-Be sure to add export PATH=/home/pi/.local/bin:$PATH to your .zshrc or .profile. This install is local to the **pi**  user only. 
+> Be sure to add export PATH=/home/pi/.local/bin:$PATH to your .zshrc or .profile. This install is local to the **pi**  user only.
 
-Make sure you have your AWS Credentials handy, if you do not [Go to the AWS Management Console](https://console.aws.amazon.com/iam/) 
-and create a new user or generate new credentials. 
+Make sure you have your AWS Credentials handy, if you do not [Go to the AWS Management Console](https://console.aws.amazon.com/iam/)
+and create a new user or generate new credentials.
 
 ```bash
 ➜  ~ aws --version

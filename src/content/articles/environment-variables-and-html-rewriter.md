@@ -10,18 +10,19 @@ publishDate: "2022-05-16 21:05"
 description: "Using environment variables and HTML Rewriter API to create a dynamic ..static.. site"
 ---
 Here's how you can use environment variables, and the HTML Rewriter API of Cloudflare Worker sites, to generate
-a different static HTML page based on Cloudflare environment variables. 
+a different static HTML page based on Cloudflare environment variables.
 
-## The Problem with sites built in plain HTML.
+### The Problem with sites built in plain HTML
 
-If you have a static HTML site, sometimes you may need to dynamically change the links on your site, depending on what environment you've published the site to. Say you have a landing page that points to a SaSS app you're building, then the links to the app in the development environment need to point to https://dev.example.com, but in production they would need to point to https://prod.example.com or whatever.
+If you have a static HTML site, sometimes you may need to dynamically change the links on your site, depending on what environment you've published the site to. Say you have a landing page that points to a SaSS app you're building, then the links to the app in the development environment need to point to [https://dev.example.com], but in production they would need to point to [https://prod.example.com] or whatever.
 
-## Cloudflare Workers Environment Variables and HTML Rewriter to the rescue.
+#### Cloudflare Workers Environment Variables and HTML Rewriter to the rescue
 
-Luckily, Cloudflare Workers has [Environment Variables](https://developers.cloudflare.com/workers/platform/environment-variables/) and the [HTML Rewriter API](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/) to handle this problem for you. 
+Luckily, Cloudflare Workers has [Environment Variables](https://developers.cloudflare.com/workers/platform/environment-variables/) and the [HTML Rewriter API](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/) to handle this problem for you.
+
 ### Setting the Environment Variables
 
-### First, set the environment variable properly
+#### First, set the environment variable properly
 
 In my wrangler.toml I added the folllowing lines, for local dev, Staging, and Production environments.
 
@@ -44,7 +45,7 @@ route = 'https://example.com/*'
 SASS_APP_URL = 'https://app.example.com/'
 ```
 
-### Edit your HTML to use the Environment Variable. 
+#### Edit your HTML to use the Environment Variable. 
 
 I edited the HTML and marked the HTML that I want to modify with an id, and variable.  
 
@@ -53,7 +54,7 @@ I edited the HTML and marked the HTML that I want to modify with an id, and vari
 <a class="main-btn rounded-one" id="login" href="LOGIN_VAR"/login>LOGIN</a>
 ```
 
-### Edit your index.js file
+#### Edit your index.js file
 
 Now you'll need to edit your actual Workers index.js file that's inside the ***./workers-site*** directory, you tell the file
 to look for HTML with certain tags (in my case, signup and login), and then to replace the inner link for them.
