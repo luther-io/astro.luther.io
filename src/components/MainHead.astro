@@ -4,6 +4,7 @@ import '../styles/global.css';
 interface Props {
 	title?: string | undefined;
 	description?: string | undefined;
+	image?: string | undefined;
 }
 
 const {
@@ -13,10 +14,20 @@ const {
 ---
 
 <meta charset="UTF-8" />
+<meta property="og:image" content="https://luther.io/assets/images/vid-profile-pic.jpg">
 <meta name="description" property="og:description" content={description} /> 
 <meta name="title" property="og:title" content={title} />
 <meta name="viewport" content="width=device-width" />
 <meta name="generator" content={Astro.generator} />
+
+  <!-- Twitter Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="luther.io">
+  <meta property="twitter:url" content="https://luther.io">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content="/assets/images/vid-profile-pic.jpg">
+
 <title>{title}</title>
 
 <link rel="icon" type="image/svg+xml" href="/favicons/favicon.ico" />
