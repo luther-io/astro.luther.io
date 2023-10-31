@@ -5,7 +5,7 @@ import robotsTxt from "astro-robots-txt";
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://astro.luther.io',
+  site: 'https://luther.io',
   integrations: [sitemap(), robotsTxt()],
   markdown: {
     shikiConfig: {
