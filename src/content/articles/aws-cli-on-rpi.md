@@ -38,7 +38,13 @@ pip3 install . --upgrade --user
 export PATH=/home/pi/.local/bin:$PATH
 ```
 
-> Be sure to add export PATH=/home/pi/.local/bin:$PATH to your .zshrc or .profile. This install is local to the **pi**  user only.
+#### Be sure to add
+
+```bash
+export PATH=/home/pi/.local/bin:$PATH
+```
+
+to your .zshrc or .profile. This install is local to the **pi**  user only.
 
 Make sure you have your AWS Credentials handy, if you do not [Go to the AWS Management Console](https://console.aws.amazon.com/iam/)
 and create a new user or generate new credentials.
