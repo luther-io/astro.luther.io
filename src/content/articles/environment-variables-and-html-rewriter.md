@@ -45,7 +45,7 @@ route = 'https://example.com/*'
 SASS_APP_URL = 'https://app.example.com/'
 ```
 
-#### Edit your HTML to use the Environment Variable. 
+#### Edit your HTML to use the Environment Variable
 
 I edited the HTML and marked the HTML that I want to modify with an id, and variable.  
 

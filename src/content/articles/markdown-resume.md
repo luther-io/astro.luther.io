@@ -12,9 +12,11 @@ description: "How to keep your resumé in a Markdown file, but share it in HTML 
 publishDate: 2021-10-05
 ---
 ## Introducing Markdown resumé
+
 [Markdown Resumé](https://github.com/vidluther/markdown-resume) is a Github Template repository that you can use to edit your resumé in Markdown, and once you're done, it will give you the resumé in HTML and PDF formats.
 
 ### Background
+
 As I find myself in the market for a job, I had to update my resumé. This meant looking for the most recent copy, which just happened to be in PDF format, and then figuring out how to update it. I could have just copy pasted into a Google Doc, but I'm not a fan of Google docs, and I just had a nagging suspicion that in 2021..there were better ways to keep your resumé up to date.
 
 I found [JSON Resumé](https://jsonresume.org/schema/) which looks promising, but manually editing a JSON file just felt wrong to me, while JSON is easy to parse and glance over, especially once it's pretty printed, I find the idea of manually editing JSON inherrently wrong. So, I said to myself..
@@ -78,7 +80,6 @@ pandoc resume.md -f markdown -t pdf -c resume-stylesheet.css -s -o resume.pdf
 What happens here is that we don't specify the PDF engine, so it falls back to latex, it will then take all the metadata in your YAML frontmatter (top of the file between the two --- blocks)
 and set that into your PDF.. but you won't have the nice formatting, it's basically ignoring the stylesheet.
 I'm going to work on this a little more in the coming weeks, because I would like to include any and all metadata in the PDF too, in case systems are searching for it.
-
 
 #### Other Tools
 

@@ -11,21 +11,20 @@ description: "How to get around anti ad-block detection on sites that ask you to
 
 As I've mentioned in a previous post I [use Pi-hole to block ads]({% post_url 2021-05-23-tailscale-pi-hole %}), but every now and then
 I run into a website that has "Anti-Adblocker technology", usually this means that as soon as I load the site, I get a modal
-window asking me to disable my ad-blocker, or pay a small fee to view the content. In this case, the site was businessinsider.com. 
+window asking me to disable my ad-blocker, or pay a small fee to view the content. In this case, the site was businessinsider.com.
 
-<figure style="width: 400px" class="align-center">
-  <img src="/assets/images/pihole/anti-adblocker-cta.png" height="400" width="400" alt="">
-  <figcaption>CTA asking me to disable my adblocker or pay</figcaption>
-</figure> 
+![CTA asking me to disable my adblocker or pay](/assets/images/pihole/anti-adblocker-cta.png)
+_Fig.  - CTA asking me to disable my adblocker or pay_
 
 This is annoying/frustrating because I wasn't even given a chance to read a few articles before being asked to pay up, their are sites that
 give you X free articles per month or lifetime, before asking you to pay. Normally I just leave the site and don't bother, but it's a Friday night
-and I was feeling a little froggy..so I decided to do a little digging. Turns out with this site, getting around the anti adblocker is very easy. 
+and I was feeling a little froggy..so I decided to do a little digging. Turns out with this site, getting around the anti adblocker is very easy.
 
 I scanned the source of the website, and found some javascript that was setting a cookie from a domain, and a few milliseconds later checking to see if the cookie
-was set or not. If no cookie was found, throw the modal window. 
+was set or not. If no cookie was found, throw the modal window.
 
 The code starts on line 265 and ends on line 319 (comments added by me)
+
 ```javascript
 (function () {
   
@@ -59,11 +58,9 @@ The code starts on line 265 and ends on line 319 (comments added by me)
       })();
 ```
 
-So, now that we know the domain that's running the check, we can add it to the whitelist in Pi-hole. 
+So, now that we know the domain that's running the check, we can add it to the whitelist in Pi-hole.
 
-<figure class="align-center">
-  <img src="/assets/images/pihole/add-to-whitelist.png" height="400" alt="">
-  <figcaption>Add www.npttech.com to Whitelist (wildcard)</figcaption>
-</figure> 
+![Add www.npttech.com to Whitelist (wildcard)](/assets/images/pihole/add-to-whitelist.png)
+_Fig.1 - Add [www.npttech.com] to Whitelist (wildcard)_
 
-Wait a few seconds, and reload the businessinsider page. The page loads, you can read your article and but you're still not bombarded by ads throughout the site. 
+Wait a few seconds, and reload the businessinsider page. The page loads, you can read your article and but you're still not bombarded by ads throughout the site.

@@ -16,7 +16,7 @@ last_modified_at: 2023-08-13
 
 The following is my personal MongoDB Cheat Sheet
 
-## Backups and Restores
+### Backups and Restores
 
 Sometimes you need to migrate your database from one instance to another, I usually need to take a copy of the staging db into my local instance.
 
@@ -49,11 +49,11 @@ Compass makes it really easy to get a grasp of what's in the db, but when you ha
 
 Let's assume we have a collection called ***users***
 
-Please note, that the examples below are when you're using mongosh, but if you're using the Compass GUI, you can skip the ***_db.users.find()_*** part, and just use the string inside the parentheses including the curly brackets ***_{ }_***
+Please note, that the examples below are when you're using mongosh, but if you're using the Compass GUI, you can skip the ***db.users.find()*** part, and just use the string inside the parentheses including the curly brackets ***{ }***
 
 #### Search for a specific record
 
-Let's search the ***users*** table for records where the email address is ***user@atestpage.com***
+Let's search the ***users*** table for records where the email address is [user@atestpage.com]
 
 ```javascript
 db.users.find( { email: "user@atestpage.com" } )
@@ -75,7 +75,6 @@ What if you want this list with the newest records first? Assuming you have a fi
 db.users.find({ "email": { $regex: /@atestpage.com/, $options: 'i' } }).sort({ "createdAt": -1 })
 ```
 
-
 #### Group and Count
 
 What if you need to get a breakdown of users based on the status field in the collection. If you're used to SQL, you'll do something like the following.
@@ -91,10 +90,8 @@ SELECT status, count(status) as num_records from users GROUP BY status;
 +----------------------+-------------+
 ```
 
-In MongoDB this is called an _"Aggregation"_. You can click the tab in the Compass UI and play with the wizard, it's fairly easy to use, but if you are in MongoSH do the following.
+In MongoDB this is called an ***"Aggregation"***. You can click the tab in the Compass UI and play with the wizard, it's fairly easy to use, but if you are in MongoSH do the following.
 
 ```javascript
 db.users.aggregate([ { $group : {_id:"$status", count:{$sum:1}}} ])
 ```
-
-
