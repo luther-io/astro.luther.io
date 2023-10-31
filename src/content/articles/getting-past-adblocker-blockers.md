@@ -14,7 +14,7 @@ I run into a website that has "Anti-Adblocker technology", usually this means th
 window asking me to disable my ad-blocker, or pay a small fee to view the content. In this case, the site was businessinsider.com.
 
 ![CTA asking me to disable my adblocker or pay](/assets/images/pihole/anti-adblocker-cta.png)
-_Fig.  - CTA asking me to disable my adblocker or pay_
+_Fig. 1  - CTA asking me to disable my adblocker or pay_
 
 This is annoying/frustrating because I wasn't even given a chance to read a few articles before being asked to pay up, their are sites that
 give you X free articles per month or lifetime, before asking you to pay. Normally I just leave the site and don't bother, but it's a Friday night
