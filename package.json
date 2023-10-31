@@ -1,5 +1,5 @@
 {
-  "name": "ttsp-foundation",
+  "name": "luther-io-on-astro",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -13,6 +13,7 @@
     "@astrojs/check": "^0.2.1",
     "@astrojs/sitemap": "^3.0.2",
     "astro": "^3.4.0",
+    "astro-robots-txt": "^1.0.0",
     "prettier": "^3.0.3",
     "remark-toc": "^9.0.0",
     "typescript": "^5.2.2"
