@@ -18,7 +18,7 @@ const { title, description } = Astro.props;
 
 <html lang="en">
 	<head>
-		<MainHead title={title} description={description} />
+		<MainHead title={title} description={description}  url={Astro.request.url} />
 		
 	</head>
 	<body>

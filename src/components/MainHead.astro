@@ -5,28 +5,37 @@ interface Props {
 	title?: string | undefined;
 	description?: string | undefined;
 	image?: string | undefined;
+	url?: string | undefined;
 }
 
 const {
 	title = "Vid Luther's website",
 	description = 'The personal website of Vid Luther',
+	url,
+	image = 'https://astro.luther.io/assets/images/vid-profile-pic.jpg',
 } = Astro.props;
 ---
 
 <meta charset="UTF-8" />
-<meta property="og:image" content="https://luther.io/assets/images/vid-profile-pic.jpg">
+<!-- OpenGraph Magic  -->
+<meta property="og:image" content={image} />
 <meta name="description" property="og:description" content={description} /> 
 <meta name="title" property="og:title" content={title} />
+<meta property="og:url" content={url} />
+
+  <!-- Twitter Meta Tags -->
+	<!-- <meta name="twitter:card" content="summary_large_image">
+	<meta property="twitter:domain" content="luther.io">
+	<meta property="twitter:url" content="https://luther.io">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content="/assets/images/vid-profile-pic.jpg">  -->
+
+
+<!-- / OpenGraph Magic -->
 <meta name="viewport" content="width=device-width" />
 <meta name="generator" content={Astro.generator} />
 
-  <!-- Twitter Meta Tags -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta property="twitter:domain" content="luther.io">
-  <meta property="twitter:url" content="https://luther.io">
-  <meta name="twitter:title" content={title}>
-  <meta name="twitter:description" content={description}>
-  <meta name="twitter:image" content="/assets/images/vid-profile-pic.jpg">
 
 <title>{title}</title>
 
