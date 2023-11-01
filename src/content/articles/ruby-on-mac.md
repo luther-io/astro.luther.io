@@ -8,7 +8,7 @@ categories:
     - macos
 tags:
     - ruby
-    - monterey
+    - macos
 show_related: true
 show_date: true
 publishDate: 2023-08-13
@@ -21,7 +21,7 @@ This is an update to my older post on how to install the latest Ruby on MacOS Mo
 
 Before you start, make sure you have the [Command Line Tools for Xcode](https://developer.apple.com/download/all/) downloaded, and installed before you attempt any of this
 
-## Install Homebrew
+### Install Homebrew
 
 Before you copy/paste the following command, I highly recommend you verify that it's the same command as listed on [Homebrew's website](https://brew.sh)
 
@@ -39,7 +39,7 @@ curl -fsSL https://github.com/rbenv/rbenv-installer/raw/main/bin/rbenv-doctor | 
 
 If everything above goes well, you need to make sure you modify your .zshrc, or .bashrc, or whatever shell you prefer, to load rbenv on subsequent invocations.
 
-## Modify your shell startup script
+### Modify your shell startup script
 
 I added this to the bottom of my .zshrc
 
@@ -48,7 +48,7 @@ export RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix openssl@1.1)"
 eval "$(rbenv init -)"
 ```
 
-## Install the latest version of Ruby
+### Install the latest version of Ruby
 
 Check what the latest version is at <https://www.ruby-lang.org/en/>, as of 8/13/2023 it was 3.2.2.
 
@@ -59,7 +59,7 @@ rbenv install 3.2.2
 rbenv global 3.2.2
 ```
 
-## Confirm you are using the latest ruby, open a new shell
+### Confirm you are using the latest ruby, open a new shell
 
 ```bash
 ruby -v

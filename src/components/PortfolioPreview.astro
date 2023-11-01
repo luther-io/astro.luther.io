@@ -10,6 +10,7 @@ const { data, slug } = Astro.props.project;
 
 <a class="card" href={`/articles/${slug}`}>
 	<span class="title">{data.title}</span>
+	<span class="description">{data.description}</span>	
 	<img src={data.img} alt={data.img_alt || ''} loading="lazy" decoding="async" />
 </a>
 
@@ -17,7 +18,7 @@ const { data, slug } = Astro.props.project;
 	.card {
 		display: grid;
 		grid-template: auto 1fr / auto 1fr;
-		height: 11rem;
+		height: 8rem;
 		background: var(--gradient-subtle);
 		border: 1px solid var(--gray-800);
 		border-radius: 0.75rem;
@@ -42,6 +43,16 @@ const { data, slug } = Astro.props.project;
 		background: var(--gray-999);
 		color: var(--gray-200);
 		border-radius: 0.375rem;
+	}
+
+	.description {
+		grid-area: 2 / 1 / 3 / 2;  // Row 2 to 3, Column 1 to 2
+		z-index: 1;
+		margin: 0.5rem;
+		padding: 0.5rem 1rem;
+		background: var(--gray-ccc);
+		color: var(--gray-200);
+		border-radius: 0.275rem;
 	}
 
 	img {

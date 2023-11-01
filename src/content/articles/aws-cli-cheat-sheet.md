@@ -1,6 +1,6 @@
 ---
 title: "AWS CLI Quick Reference"
-description: A cheatsheet/quick-reference on how to use the AWS CLI"
+description: A cheatsheet/quick-reference on how to use the AWS CLI
 publishDate: "2023-01-01"
 category: aws
 tags:
