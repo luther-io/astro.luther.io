@@ -32,13 +32,14 @@ const { Content } = await entry.render();
 		<div class="stack gap-15">
 			<header>
 				<div class="wrapper stack gap-2">
-					<a class="back-link" href="/articles/"><Icon icon="arrow-left" /> Articles</a>
+					<a class="back-link" href="/projects/"><Icon icon="arrow-left" /> My Projects</a>
 					<Hero title={entry.data.title} align="start">
 						<div class="details">
 							<div class="tags">
 								{entry.data.tags.map((t) => <Pill>{t}</Pill>)}
 							</div>
 							<p class="description">{entry.data.description}</p>
+							<p class="publishDate"> {entry.data.publishDate} </p>
 						</div>
 					</Hero>
 				</div>
@@ -83,6 +84,10 @@ const { Content } = await entry.render();
 	.description {
 		font-size: var(--text-lg);
 		max-width: 54ch;
+	}
+	.publishDate {
+		font-size: var(--text-md);
+		max-width: 24ch;
 	}
 
 	.content {
