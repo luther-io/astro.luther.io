@@ -1,2 +1,4 @@
 #astro-luther-io.pages.dev/* luther.io/:splat 301
 #astro-luther-io.pages.dev luther.io/ 301
+
+markdown-resume/ /projects/markdown-resume 301

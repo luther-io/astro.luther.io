@@ -10,7 +10,7 @@ import Grid from '../components/Grid.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import Pill from '../components/Pill.astro';
-import PortfolioPreview from '../components/PortfolioPreview.astro';
+import ArticlePreview from '../components/ArticlePreview.astro';
 
 // Page section components
 import ContactCTA from '../components/ContactCTA.astro';
@@ -64,7 +64,7 @@ const projects = (await getCollection('articles'))
 						{
 							projects.map((project) => (
 								<li>
-									<PortfolioPreview project={project} />
+									<ArticlePreview project={project} />
 								</li>
 							))
 						}
