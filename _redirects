@@ -3,5 +3,6 @@
 
 markdown-resume/ /projects/markdown-resume 301
 
-pi-hole/getting-past-anti-adblockers/ /articles/getting-past-adblocker-blockers/ 301
-raspberry-pi/tailscale-pi-hole/ /articles/tailscale-and-pihole/ 301
+/pi-hole/getting-past-anti-adblockers/ /articles/getting-past-adblocker-blockers/ 301
+/raspberry-pi/tailscale-pi-hole/ /articles/tailscale-and-pihole/ 301
+/aws/aws-cli-on-raspberrypi /articles/aws-cli-on-rpi/ 301
