@@ -3,11 +3,11 @@ title: "Debugging WordPress"
 publishDate: "2023-01-01"
 description: 'Tips and Tricks on how to debug WordPress sites'
 tags: 
-    - WordPress
+    - wordpress
 author_profile: true
 toc: true
 categories: 
-    - WordPress
+    - wordpress
 related: true
 show_date: false
 ---

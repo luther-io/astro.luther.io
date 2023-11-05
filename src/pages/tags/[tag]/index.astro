@@ -3,7 +3,7 @@ export const prerender = true
 
 import { getCollection } from 'astro:content'
 import DefaultPageLayout from '@layouts/BaseLayout.astro'
-import ArticlePreviewList from '@components/ArticlePreviewList.astro'
+import CollectionPreviewList from '@components/CollectionPreviewList.astro'
 
 export async function getStaticPaths({ }) {
   const allPosts = await getCollection('articles')
@@ -28,5 +28,5 @@ const { tag } = Astro.params
 ---
 
 <DefaultPageLayout title="Articles by Tag: ${tag}", description=`all of the articles we have posted and linked so far under the tag: ${tag}` >
-    
+  <CollectionPreviewList posts={pages} />
 </DefaultPageLayout>

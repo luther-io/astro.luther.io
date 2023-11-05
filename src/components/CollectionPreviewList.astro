@@ -1,0 +1,27 @@
+---
+// Import the necessary types
+import type { CollectionEntry } from 'astro:content';
+import ArticlePreview from './ArticlePreview.astro'
+
+// Define the props expected by this component
+interface Props {
+    posts: CollectionEntry<'articles'>[]
+}
+
+// Access the props passed to this component
+const { posts }: Props = Astro.props;
+
+// Sort the posts by date
+const sortedPosts = posts.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
+---
+
+<section class="post-preview__list">
+    {sortedPosts.map((post) => (
+        <ArticlePreview project={post}/>
+    ))}
+</section>
+<style>
+    .post-preview__list {
+        @apply flex flex-col gap-12;
+    }
+</style>

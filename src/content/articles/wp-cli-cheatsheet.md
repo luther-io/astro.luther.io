@@ -8,8 +8,8 @@ related: true
 classes: wide
 publishDate: 2021-10-01 
 tags: 
-    - WordPress
-    - wp-cli
+    - wordpress
+
 ---
 If you work with WordPress, one of the handiest tools you can add to your toolbelt is [WP-CLI](https://wp-cli.org/).
 It's like a swiss army knife, especially when you're having trouble accessing the web interface, if you have SSH access

@@ -4,27 +4,62 @@ export const prerender = true
 import { getCollection } from 'astro:content';
 import DefaultPageLayout from '@layouts/BaseLayout.astro'
 
-let title = 'All Tags'
-let description = 'All the tags used so far...'
+let title = 'All Tags in my articles'
+let description = 'All the tags used so far in my articles'
 
 
 const allPosts = await getCollection('articles');
 const tags = [...new Set([].concat.apply([], allPosts.map(post => post.data.tags)))]
 ---
 
-<DefaultPageLayout content={{ title, description }}>
-    <ul class="tag-list">
-     {tags.map((tag) => (
-        <li><a class="tag" href={`/tags/${tag}`} title={`View posts tagged under "${tag}"`}>{tag}</a></li>
-    ))}
-    </ul>
+<DefaultPageLayout title={title}, description={description}>
+            <div class="details"> 
+                <div class="tags">
+                {tags.map((tag) => (
+                    <a class="tag" href={`/tags/${tag}`} title={`View posts tagged under "${tag}"`}>{tag}</a>
+                ))}
+                </div>
+            </div>
 </DefaultPageLayout>
 
 <style>
-    .tag-list {
-        @apply list-none flex gap-2 flex-wrap
-    }
+   .details {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+    gap: 1.5rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    margin: 0.125rem;
+    font-size: 1rem;
+    background-color: #bee3f8;
+    color: #2c5282;
+    border-radius: 9999px;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .tag:hover {
+    background-color: #90cdf4;
+    color: #2a4365;
+  }
+  /* Dark mode styles */
+  @media (prefers-color-scheme: dark) {
     .tag {
-        @apply inline-block text-xl px-4 py-1 rounded-full text-theme-primary bg-theme-dark-primary dark:bg-theme-primary dark:text-theme-dark-primary hover:bg-theme-primary hover:text-theme-dark-primary dark:hover:bg-theme-dark-primary dark:hover:text-theme-primary
+      background-color: #2a4365;
+      color: #bee3f8;
     }
+    .tag:hover {
+      background-color: #2c5282;
+      color: #63b3ed;
+    }
+  }
 </style>
