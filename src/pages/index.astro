@@ -2,15 +2,15 @@
 import { getCollection } from 'astro:content';
 
 // Layout import — provides basic page elements: <head>, <nav>, <footer> etc.
-import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
 
 // Component Imports
 import CallToAction from '../components/CallToAction.astro';
-import Grid from '../components/Grid.astro';
-import Hero from '../components/Hero.astro';
-import Icon from '../components/Icon.astro';
-import Pill from '../components/Pill.astro';
-import ArticlePreview from '../components/ArticlePreview.astro';
+import Grid from '@components/Grid.astro';
+import Hero from '@components/Hero.astro';
+import Icon from '@components/Icon.astro';
+import Pill from '@components/Pill.astro';
+import ArticlePreview from '@components/ArticlePreview.astro';
 
 // Page section components
 import ContactCTA from '../components/ContactCTA.astro';
@@ -45,7 +45,7 @@ const projects = (await getCollection('articles'))
 					alt="Vid Luther smiling"
 					width="480"
 					height="620"
-					src="/assets/me-polo.webp"
+					src="/assets/me-freedomtower.webp"
 				/>
 			</header>
 

@@ -6,7 +6,6 @@ author_profile: true
 categories: aws
 tags: 
     - aws
-    - aws-cli
 classes: wide
 toc: false
 description: "How to switch between Amazon accounts while using the aws cli"
