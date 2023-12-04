@@ -3,8 +3,10 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 
 const { slug } = Astro.params;
 
-const WP_SITE_URL=`https://peardefault.wpengine.com/wp-json/wp/v2/posts?slug=${slug}`
+//const WP_SITE_URL=`https://peardefault.wpengine.com/wp-json/wp/v2/posts?slug=${slug}`
 
+const WP_SITE_URL = import.meta.env.PUBLIC_WP_API_URL + '?slug=' + slug;
+//console.log(WP_SITE_URL)
 let res = await fetch(WP_SITE_URL)
 let [post] = await res.json();
 
@@ -12,7 +14,7 @@ let [post] = await res.json();
 // If using SSR, you will not need this function.
 export async function getStaticPaths() {
 
-    const WP_API_URL="https://peardefault.wpengine.com/wp-json/wp/v2/posts"
+    const WP_API_URL=import.meta.env.PUBLIC_WP_API_URL 
     //console.log("in the getStaticPaths")
     let data = await fetch(WP_API_URL)
     let posts = await data.json();
@@ -24,6 +26,8 @@ export async function getStaticPaths() {
 }
 ---
 <BaseLayout>
+    <main class="wrapper">
+        
     <article> 
         <h1 set:html={post.title.rendered} />
         <Fragment set:html={post.content.rendered} />
