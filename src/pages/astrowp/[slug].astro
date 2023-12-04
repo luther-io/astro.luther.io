@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+
+const { slug } = Astro.params;
+
+const WP_SITE_URL=`https://peardefault.wpengine.com/wp-json/wp/v2/posts?slug=${slug}`
+
+let res = await fetch(WP_SITE_URL)
+let [post] = await res.json();
+
+// The getStaticPaths() is required for static Astro sites.
+// If using SSR, you will not need this function.
+export async function getStaticPaths() {
+
+    const WP_API_URL="https://peardefault.wpengine.com/wp-json/wp/v2/posts"
+    //console.log("in the getStaticPaths")
+    let data = await fetch(WP_API_URL)
+    let posts = await data.json();
+
+    return posts.map((post) => ({
+        params: { slug: post.slug },
+        props: { post: post },
+    }));
+}
+---
+<BaseLayout>
+    <article> 
+        <h1 set:html={post.title.rendered} />
+        <Fragment set:html={post.content.rendered} />
+    </article>
+</BaseLayout>
