@@ -29,7 +29,7 @@ export async function getStaticPaths() {
 ---
 <BaseLayout title={post.title.rendered} description={post.excerpt.rendered}>
     <main class="wrapper">
-        
+        <a href="/astrowp">Back to Posts</a>
     <article> 
         <h1 set:html={post.title.rendered} />
         <Fragment set:html={post.content.rendered} />
