@@ -10,6 +10,8 @@ const WP_SITE_URL = import.meta.env.PUBLIC_WP_API_URL + '?slug=' + slug;
 let res = await fetch(WP_SITE_URL)
 let [post] = await res.json();
 
+
+
 // The getStaticPaths() is required for static Astro sites.
 // If using SSR, you will not need this function.
 export async function getStaticPaths() {
@@ -25,7 +27,7 @@ export async function getStaticPaths() {
     }));
 }
 ---
-<BaseLayout>
+<BaseLayout title={post.title.rendered} description={post.excerpt.rendered}>
     <main class="wrapper">
         
     <article> 
