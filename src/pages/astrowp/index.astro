@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+
+//const WP_SITE_URL = import.meta.env.PUBLIC_WP_POSTS_URL;
+
+const WP_SITE_URL="https://peardefault.wpengine.com/wp-json/wp/v2/posts"
+
+let res = await fetch(WP_SITE_URL)
+let posts = await res.json()
+---
+
+<BaseLayout>
+  <h1>Posts</h1>
+  <ul>
+    {posts.map(post => (
+      <li key={post.id}>
+        <a href={`/astrowp/${post.slug}`}>{post.title.rendered}</a>
+      </li>
+    ))}
+  </ul>
+  </BaseLayout>
