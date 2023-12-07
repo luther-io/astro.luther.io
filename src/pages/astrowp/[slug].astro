@@ -3,21 +3,40 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 
 const { slug } = Astro.params;
 
-//const WP_SITE_URL=`https://peardefault.wpengine.com/wp-json/wp/v2/posts?slug=${slug}`
 
-const WP_SITE_URL = import.meta.env.PUBLIC_WP_API_URL + '?slug=' + slug;
-//console.log(WP_SITE_URL)
-let res = await fetch(WP_SITE_URL)
+
+const WP_POST_URL = import.meta.env.PUBLIC_WP_API_URL + '/posts?slug=' + slug;
+console.log(WP_POST_URL)
+
+let res = await fetch(WP_POST_URL)
 let [post] = await res.json();
 
+// Fetch additional details like author name and category names
+let authorName = '';
+let categoryNames = [];
 
+if (post) {
+    // Fetch Author Name
+    const authorRes = await fetch( import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`);
+    const authorData = await authorRes.json();
+    authorName = authorData.name;
+    console.log(import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`)
+    // Fetch Category Names
+    for (const categoryId of post.categories) {
+        const categoryRes = await fetch(import.meta.env.PUBLIC_WP_API_URL + `/categories/${categoryId}`);
+        const categoryData = await categoryRes.json();
+        categoryNames.push(categoryData.name);
+    }
+}
 
+console.log(categoryNames)
 // The getStaticPaths() is required for static Astro sites.
 // If using SSR, you will not need this function.
 export async function getStaticPaths() {
 
-    const WP_API_URL=import.meta.env.PUBLIC_WP_API_URL 
-    //console.log("in the getStaticPaths")
+    const WP_API_URL=import.meta.env.PUBLIC_WP_API_URL + '/posts';
+    // console.log("in the getStaticPaths")
+    // console.log(WP_API_URL)
     let data = await fetch(WP_API_URL)
     let posts = await data.json();
 
@@ -32,6 +51,7 @@ export async function getStaticPaths() {
         <a href="/astrowp">Back to Posts</a>
     <article> 
         <h1 set:html={post.title.rendered} />
+        <p>By {authorName} on {post.modified} in {categoryNames} </p>
         <Fragment set:html={post.content.rendered} />
     </article>
 </BaseLayout>
