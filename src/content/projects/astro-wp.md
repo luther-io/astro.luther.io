@@ -1,6 +1,6 @@
 ---
-title: "AstroWP - Integrating Astro with WordPress"
-description: "A Project that integrates Astro with WordPress."
+title: "AstroWP - Astro and Headless WordPress"
+description: "Building fast websites with Headless WordPress and Astro"
 tags: 
  - WordPress
  - Astro
