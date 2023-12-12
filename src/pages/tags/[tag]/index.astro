@@ -26,8 +26,9 @@ export async function getStaticPaths({ }) {
 
 const { pages } = Astro.props
 const { tag } = Astro.params
+
 ---
 
-<DefaultPageLayout title="Articles by Tag: ${tag}", description=`all of the articles we have posted and linked so far under the tag: ${tag}` >
+<DefaultPageLayout title={`Articles about: ${tag}`}, description={`all articles I've written about:  ${tag}`} >
   <CollectionPreviewList posts={pages} />
 </DefaultPageLayout>
