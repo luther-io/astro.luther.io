@@ -1,6 +1,6 @@
 ---
 title: "AstroWP - Astro and Headless WordPress"
-description: "Building fast websites with Headless WordPress and Astro"
+description: "Building very fast websites with Headless WordPress and Astro"
 tags: 
  - WordPress
  - Astro
@@ -12,7 +12,7 @@ Headless WordPress, a new frontier in website development, separates the front-e
 
 ### See it in action
 
-Checkout the <a href="/astrowp/"> Astro WP Index page </a> , as of right now assume this page is like the "/blog" page of a website, where all the blog content is stored in a WordPress site, because the authors of the blog are already familiar with the backend of WordPress and you have all your assets (images/videos already in the media library).
+Checkout these pages that <a href="/astrowp/">  showcase AstroWP</a> , as of right now assume this page is like the "/blog" page of a website, where all the blog content is stored in a WordPress site, because the authors of the blog are already familiar with the backend of WordPress and you have all your assets (images/videos already in the media library).
 
 ### What is Headless WordPress?
 
