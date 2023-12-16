@@ -2,21 +2,47 @@
 interface Props {
   title: string;
   tagline?: string;
-  
+  headingSize: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 
-const { tagline, title } = Astro.props;
+const { tagline, title, headingSize = "h1" } = Astro.props;
+
+function getHeadingClass(size) {
+  switch (size) {
+    case "h1":
+      return "text-4xl sm:text-5xl font-bold tracking-tight";
+    case "h2":
+      return "text-3xl sm:text-4xl font-semibold tracking-tight";
+    case "h3":
+      return "text-2xl sm:text-3xl font-medium tracking-normal";
+    case "h4":
+      return "text-xl sm:text-2xl font-medium";
+    case "h5":
+      return "text-lg sm:text-xl font-normal";
+    case "h6":
+      return "text-md sm:text-lg font-light";
+    default:
+      return "text-4xl sm:text-5xl font-bold tracking-tight";
+  }
+}
+
+const headingClass = getHeadingClass(headingSize);
+
+console.log(Astro.props);
 ---
 
 <div class="bg-white py-12 sm:py-22">
   <div class="mx-auto max-w-7xl px-6 lg:px-8">
     <div class="mx-auto max-w-2xl lg:mx-0">
-      <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-        {title}
-      </h1>
-      <p class="mt-2 text-lg leading-8 text-gray-600">
-        {tagline && <p class="tagline">{tagline}</p>}
-      </p>
+      {headingSize === "h1" && <h1 class={headingClass}>{title}</h1>}
+      {headingSize === "h2" && <h2 class={headingClass}>{title}</h2>}
+      {headingSize === "h3" && <h3 class={headingClass}>{title}</h3>}
+      {headingSize === "h4" && <h4 class={headingClass}>{title}</h4>}
+      {headingSize === "h5" && <h5 class={headingClass}>{title}</h5>}
+      {headingSize === "h6" && <h6 class={headingClass}>{title}</h6>}
     </div>
+    <p class="mt-2 text-lg leading-8 text-gray-600">
+      {tagline && <p class="tagline">{tagline}</p>}
+    </p>
   </div>
 </div>
