@@ -1,53 +1,62 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro';
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Hero from "@components/Hero.astro";
+const WP_SITE_URL = import.meta.env.PUBLIC_WP_API_URL + "/posts";
 
-import Hero from '@components/Hero.astro';
-const WP_SITE_URL = import.meta.env.PUBLIC_WP_API_URL + '/posts'
-
-
-
-let res = await fetch(WP_SITE_URL)
-let posts = await res.json()
+let res = await fetch(WP_SITE_URL);
+let posts = await res.json();
 ---
 
 <BaseLayout title="AstroWP | Astro sites with WordPress as a content store">
-    <main class="wrapper"> 
-        <Hero
-            title="AstroWP"
-            tagline="Crazy fast websites,  built with Astro and WordPress as a content store"
-        >
-        </Hero>
-        <section> 
-            <h2>A List of Posts</h2>
-            <p> 
-                The following is a list of posts from the WordPres site. 
-            Think of this page as the home page of the site, with a list of posts, that can be viewed by going to /astrowp/slug 
-           
-            </p>
-             <p>
-            I hope to integrate with Yoast or RankMath SEO, to help set the meta tags for each page, and setup opengraph tags for social media, in WordPress, 
-            and then use those tags in the Astro site. This would allow the thousands of SEO professionals out there to do their SEO thing, and not lose their flow.
-            </p>
-            <p> 
-            The first goal is to just give you a static list of posts, this list is built when the site is built, so if someone was to add a new post in WordPress, or 
-            modify an existing post, we would need to trigger a rebuild of the website somehow, to get the new content.
-            </p>
-            <p> 
-                I think this is one of the biggest barriers to adoption of headless CMS systems, but I could be wrong. Feel free to <a href="https://www.threads.net/@vidluther"> start a thread with me  </a> about this. 
-            </p>
+  <main class="container mx-auto px-6 py-12">
+    <Hero
+      title="AstroWP"
+      tagline="Crazy fast websites, built with Astro and WordPress as a content store"
+    />
 
+    <section class="prose prose-lg mx-auto">
+      <h2>A List of Posts</h2>
+      <p>
+        The following is a list of posts from the WordPress site. Think of this
+        page as the home page of the site, with a list of posts, that can be
+        viewed by going to /astrowp/slug
+      </p>
 
+      <ul class="list-disc pl-5">
+        {
+          posts.map((post) => (
+            <li key={post.id} class="mb-2">
+              <a
+                href={`/astrowp/${post.slug}`}
+                class="text-blue-600 hover:text-blue-800"
+              >
+                {post.title.rendered}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
 
-            <ul>
-                {posts.map(post => (
-                <li key={post.id}>
-                    <a href={`/astrowp/${post.slug}`}>{post.title.rendered}</a>
-                </li>
-                ))}
-            </ul>
-        </section>
-    </main> 
-  </BaseLayout>
-  <style> 
-
-  </style>
+      <p>
+        I hope to integrate with Yoast or RankMath SEO, to help set the meta
+        tags for each page, and setup opengraph tags for social media, in
+        WordPress, and then use those tags in the Astro site. This would allow
+        the thousands of SEO professionals out there to do their SEO thing, and
+        not lose their flow.
+      </p>
+      <p>
+        The first goal is to just give you a static list of posts, this list is
+        built when the site is built, so if someone was to add a new post in
+        WordPress, or modify an existing post, we would need to trigger a
+        rebuild of the website somehow, to get the new content.
+      </p>
+      <p>
+        I think this is one of the biggest barriers to adoption of headless CMS
+        systems, but I could be wrong. Feel free to <a
+          href="https://www.threads.net/@vidluther"
+          class="text-blue-600 hover:text-blue-800">start a thread with me</a
+        > about this.
+      </p>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,115 +1,81 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-
-
-import Hero from '../components/Hero.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
 ---
 
 <BaseLayout title="About | Vid Luther" description="About Vid Luther">
-	<div class="stack gap-20">
-		<main class="wrapper about">
-			<Hero
-				title="About"
-				tagline="Thanks for stopping by. Read below to learn more about myself and my background."
-			>
-				<img
-					width="1553"
-					height="873"
-					src="/assets/me-waterfront.jpg"
-					alt="Me at the Freedom Tower"
-				/>
-			</Hero>
+  <div class="container mx-auto px-6 py-12">
+    <div class="flex flex-col md:flex-row gap-10">
+      <!-- Left Column for Image -->
+      <div class="md:w-1/2">
+        <img
+          src="/assets/me-waterfront.jpg"
+          alt="Me at the Freedom Tower"
+          class="rounded-xl shadow-md w-full h-auto"
+        />
+      </div>
 
-			<section>
-				<h2 class="section-title">Background</h2>
-				<div class="content">
-					<p>
-						<strong> Professionally</strong>  I'm a DevOps Engineer, and a backend programmer.. I should not be hired to build or design frontends. 
-					</p>
-					<p>
-					 	<strong> Personally</strong> I'm a son, husband and a father.. so .. I'm an average 45 year old male.. nothing too special.
-					</p>
-				</div>
-			</section>
-			<section>
-				<h2 class="section-title">Education</h2>
-				<div class="content">
-					<p>School of hard knocks? .. Most of my education has been on the job/life..</p>
-				</div>
-			</section>
-			<section>
-				<h2 class="section-title">Skills</h2>
-				<div class="content">
-					<p>I got a few...</p>
-				</div>
-			</section>
+      <!-- Right Column for Text Content -->
+      <main class="md:w-1/2 flex flex-col gap-10">
+        <Hero
+          title="About"
+          tagline="Thanks for stopping by. Read below to learn more about myself and my background."
+        />
 
-			<section>
-				<h2 class="section-title">This Website</h2>
-				<div class="content">
-					<p>This website is built using Astro, and the <a href="https://github.com/withastro/astro/tree/latest/examples/portfolio"> Portfolio Starter Kit </a> </p>
-				</div>
-			</section>
-		</main>
+        <section class="prose mx-auto">
+          <h2 class="text-xl font-semibold text-gray-900">Background</h2>
+          <p>
+            <strong>Professionally,</strong> I'm a DevOps Engineer, and a
+            backend programmer. I should not be hired to build or design
+            frontends. I have no clue why the Education, Skills, and This
+            website section of this are indented.
 
+            <html lang="en">
+              <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width" />
+                <meta name="generator" content={Astro.generator} />
+                <title>Document</title>
+              </head>
+              <body> </body>
+            </html>
+          </p>
+          <p>
+            <strong>Personally,</strong> I'm a son, husband, and a father... so,
+            I'm an average 45-year-old male, nothing too special.
+          </p>
+        </section>
 
-	</div>
+        <section class="prose mx-auto">
+          <h2 class="text-xl font-semibold text-gray-900">Education</h2>
+          <p>
+            School of hard knocks? Most of my education has been on the
+            job/life...
+          </p>
+        </section>
+
+        <section class="prose mx-auto">
+          <h2 class="text-xl font-semibold text-gray-900">Skills</h2>
+          <p>I got a few...</p>
+        </section>
+
+        <section class="prose mx-auto">
+          <h2 class="text-xl font-semibold text-gray-900">This Website</h2>
+          <p>
+            This website is built using <a
+              href="https://astro.build/blog/astro-4/"
+            >
+              Astro
+            </a>
+             and a custom theme based on <a href="https://tailwindcss.com/">
+              TailwindCSS
+            </a>
+             heavily inspired/guided by <a href="https://chat.openai.com/">
+              ChatGPT
+            </a>
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
 </BaseLayout>
-
-<style>
-	.about {
-		display: flex;
-		flex-direction: column;
-		gap: 3.5rem;
-	}
-
-	img {
-		margin-top: 1.5rem;
-		border-radius: 1.5rem;
-		box-shadow: var(--shadow-md);
-	}
-
-	section {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		color: var(--gray-200);
-	}
-
-	.section-title {
-		grid-column-start: 1;
-		font-size: var(--text-xl);
-		color: var(--gray-0);
-	}
-
-	.content {
-		grid-column: 2 / 4;
-	}
-
-	.content :global(a) {
-		text-decoration: 1px solid underline transparent;
-		text-underline-offset: 0.25em;
-		transition: text-decoration-color var(--theme-transition);
-	}
-
-	.content :global(a:hover),
-	.content :global(a:focus) {
-		text-decoration-color: currentColor;
-	}
-
-	@media (min-width: 50em) {
-		.about {
-			display: grid;
-			grid-template-columns: 1fr 60% 1fr;
-		}
-
-		.about > :global(:first-child) {
-			grid-column-start: 2;
-		}
-
-		section {
-			display: contents;
-			font-size: var(--text-lg);
-		}
-	}
-</style>
