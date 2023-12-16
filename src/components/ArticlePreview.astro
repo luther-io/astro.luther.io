@@ -2,14 +2,30 @@
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-	project: CollectionEntry<'articles'>;
+	article: CollectionEntry<'articles'>;
 }
 
-const { data, slug } = Astro.props.project;
+const { data, slug } = Astro.props.article;
+const publishDate = data.publishDate;
+const readableDate = publishDate.toLocaleDateString('en-US', {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+});
 ---
+<div class="flex flex-col">
+	<div class="flex items-center gap-x-4 text-xs h-6"> <!-- Fixed height for date container -->
+	  <time datetime="${data.publishDate}" class="text-gray-500">{readableDate}</time>
+	</div>
+	<div class="group relative">
+	  <h3 class="mt-3 text-lg font-semibold leading-6 text-gray-900 group-hover:text-gray-600 line-clamp-2"> <!-- Truncate long titles -->
+		<a href={`/articles/${slug}`}>
+		  <span class="absolute inset-0"></span>
+		  {data.title}
+		</a>
+	  </h3>
+	  <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600">{data.description}</p>
+	</div>
+  </div>
+  
 
-<a class="card" href={`/articles/${slug}`}>
-	<span class="title">{data.title}</span>
-	<span class="description">{data.description}</span>	
-	<img src={data.img} alt={data.img_alt || ''} loading="lazy" decoding="async" />
-</a>

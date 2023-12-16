@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-//console.log(title, description);
+
 ---
 
 <html lang="en">
@@ -22,7 +22,8 @@ const { title, description } = Astro.props;
 		<MainHead title={title} description={description}  url={Astro.request.url} />
 		
 	</head>
-	<body class="h-full">
+	<body>
+
 	
 			<Nav />
 			<slot />
