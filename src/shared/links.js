@@ -5,7 +5,7 @@ export const textLinks = [
   { label: "Tags", href: "/tags/" },
   { label: "Projects", href: "/projects/" },
   { label: "About", href: "/about/" },
-  { label: "Resume", href: "/vidluther-resume.html" },
+  // { label: "Resume", href: "/vidluther-resume.html" },
 ];
 
 export const socialLinks = [
