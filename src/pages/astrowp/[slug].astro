@@ -1,86 +1,86 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro';
+import BaseLayout from "@layouts/BaseLayout.astro";
 
 const { slug } = Astro.params;
 
+const WP_POST_URL = import.meta.env.PUBLIC_WP_API_URL + "/posts?slug=" + slug;
 
-
-const WP_POST_URL = import.meta.env.PUBLIC_WP_API_URL + '/posts?slug=' + slug;
-console.log(WP_POST_URL)
-
-let res = await fetch(WP_POST_URL)
+let res = await fetch(WP_POST_URL);
 let [post] = await res.json();
 
 // Fetch additional details like author name and category names
-let authorName = '';
+let authorName = "";
 let categoryNames = [];
 
 if (post) {
-    // Fetch Author Name
-    const authorRes = await fetch( import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`);
-    const authorData = await authorRes.json();
-    authorName = authorData.name;
-    console.log(import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`)
-    // Fetch Category Names
-    for (const categoryId of post.categories) {
-        const categoryRes = await fetch(import.meta.env.PUBLIC_WP_API_URL + `/categories/${categoryId}`);
-        const categoryData = await categoryRes.json();
-        categoryNames.push(categoryData.name);
-    }
+  // Fetch Author Name
+  const authorRes = await fetch(
+    import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`
+  );
+  const authorData = await authorRes.json();
+  authorName = authorData.name;
+  //console.log(import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`);
+  // Fetch Category Names
+  for (const categoryId of post.categories) {
+    const categoryRes = await fetch(
+      import.meta.env.PUBLIC_WP_API_URL + `/categories/${categoryId}`
+    );
+    const categoryData = await categoryRes.json();
+    categoryNames.push(categoryData.name);
+  }
 }
 
-console.log(categoryNames)
 // The getStaticPaths() is required for static Astro sites.
 // If using SSR, you will not need this function.
 export async function getStaticPaths() {
+  const WP_API_URL = import.meta.env.PUBLIC_WP_API_URL + "/posts";
+  // console.log("in the getStaticPaths")
+  // console.log(WP_API_URL)
+  let data = await fetch(WP_API_URL);
+  let posts = await data.json();
 
-    const WP_API_URL=import.meta.env.PUBLIC_WP_API_URL + '/posts';
-    // console.log("in the getStaticPaths")
-    // console.log(WP_API_URL)
-    let data = await fetch(WP_API_URL)
-    let posts = await data.json();
-
-    return posts.map((post) => ({
-        params: { slug: post.slug },
-        props: { post: post },
-    }));
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post: post },
+  }));
 }
 ---
-<BaseLayout title={post.title.rendered} description={post.excerpt.rendered}>
-    <main class="wrapper">
-        <a href="/astrowp">Back to Posts</a>
-    <article> 
-        <h1 set:html={post.title.rendered} />
-        <p>By {authorName} on {post.modified} in {categoryNames} </p>
-        <Fragment set:html={post.content.rendered} />
-    </article>
-</BaseLayout>
 
-<style> 
+<BaseLayout title={post.title.rendered} description={post.excerpt.rendered}>
+  <main class="wrapper">
+    <a href="/astrowp">Back to Posts</a>
+    <article>
+      <h1 set:html={post.title.rendered} />
+      <p>By {authorName} on {post.modified} in {categoryNames}</p>
+      <Fragment set:html={post.content.rendered} />
+    </article>
+  </main>
+
+  <style>
     .wrapper {
-        max-width: 800px;
-        margin: 0 auto;
+      max-width: 800px;
+      margin: 0 auto;
     }
     article {
-        padding: 1rem;
+      padding: 1rem;
     }
     h1 {
-        font-size: 3rem;
-        margin-bottom: 1rem;
+      font-size: 3rem;
+      margin-bottom: 1rem;
     }
     h2 {
-        font-size: 1.5rem;
-        margin-bottom: 2rem;
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
     }
     .class-block-heading {
-        font-size: 1.5rem;
-        margin-bottom: 2rem;
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
     }
     p {
-        margin-bottom: 1rem;
+      margin-bottom: 1rem;
     }
     img {
-        max-width: 100%;
+      max-width: 100%;
     }
-
-</style>
+  </style>
+</BaseLayout>

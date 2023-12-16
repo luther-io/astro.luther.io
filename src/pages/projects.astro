@@ -1,39 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection } from "astro:content";
 
-import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from "@layouts/BaseLayout.astro";
 
+import ArticlePreview from "@components/ArticlePreview.astro";
+import Hero from "@components/Hero.astro";
+import Grid from "@components/Grid.astro";
 
-import ProjectPreview from '../components/ProjectPreview.astro';
-import Hero from '../components/Hero.astro';
-import Grid from '../components/Grid.astro';
-
-const projects = (await getCollection('projects')).sort(
-	(a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+const projects = (await getCollection("projects")).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
 );
 ---
 
 <BaseLayout
-	title="Projects | Vid Luther"
-	description="My Projects"
+  title="My Projects | Vid Luther"
+  description="Open source projects that I'm involved in and work on publicly"
 >
-	<div class="stack gap-20">
-		<main class="wrapper stack gap-8">
-			<Hero
-				title="My Projects"
-				tagline="Projects that I've been working on that I have shared publicly."
-				align="start"
-			/>
-			<Grid variant="small">
-				{
-					projects.map((project) => (
-						<li>
-							<ProjectPreview project={project} />
-						</li>
-					))
-				}
-			</Grid>
-		</main>
-	
-	</div>
+  <Hero
+    title="My Projects"
+    tagline="Projects that I've been working on that I have shared publicly."
+  />
+  <Grid>
+    {
+      projects.map((project) => (
+        <ArticlePreview article={project} urlprefix="/projects" />
+      ))
+    }
+  </Grid>
 </BaseLayout>

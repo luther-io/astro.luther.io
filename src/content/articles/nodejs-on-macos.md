@@ -13,14 +13,14 @@ tags:
  mkdir ~/.nvm
 ```
 
-Add the following to the end of your .zshrc file, or load the nvm plugin if you're using oh-my-zsh.
+#### Add the following to the end of your .zshrc file, or load the nvm plugin if you're using oh-my-zsh.
 
 ```bash
   [ -s "/usr/local/opt/nvm/nvm.sh" ] && \. "/usr/local/opt/nvm/nvm.sh"  # This loads nvm
   [ -s "/usr/local/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/usr/local/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
 ```
 
-Open a new Terminal
+#### Open a new Terminal
 
 ```bash
 nvm install --lts

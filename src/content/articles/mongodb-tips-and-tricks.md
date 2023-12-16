@@ -1,11 +1,6 @@
 ---
 title: "My Personal MongoDB cheat sheet"
 description: 'My personal cheatsheet on how to query data in mongodb.'
-
-#classes: wide
-toc: true
-categories:
-    - mongodb
 tags:
     - mongodb
 show_related: true
@@ -13,7 +8,6 @@ show_date: true
 publishDate: 2023-08-13
 last_modified_at: 2023-08-13
 ---
-
 The following is my personal MongoDB Cheat Sheet
 
 ### Backups and Restores
