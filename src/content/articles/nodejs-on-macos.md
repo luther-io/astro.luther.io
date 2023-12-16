@@ -1,9 +1,10 @@
 ---
 title: "NodeJS Stuff for Mac"
 publishDate: "2022-05-16 21:05"
-description: "Setting up NodeJS on a Mac"
+description: "Notes on how to setup NodeJS on a Mac, using brew and nvm"
 tags: 
   - macos
+  - nodejs
 ---
 
 ### Install NVM and then install the version of node you need
@@ -25,7 +26,7 @@ tags:
 ```bash
 nvm install --lts
 node --version
-v18.17.1
+v20.10.0
 
 
 ```

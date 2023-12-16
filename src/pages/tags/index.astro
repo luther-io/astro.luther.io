@@ -1,29 +1,46 @@
 ---
-export const prerender = true
+export const prerender = true;
 
-import { getCollection } from 'astro:content';
-import DefaultPageLayout from '@layouts/BaseLayout.astro'
+import { getCollection } from "astro:content";
+import DefaultPageLayout from "@layouts/BaseLayout.astro";
 
-let title = 'Index of articles I have written by their tags'
-let description = 'Articles I have written about various topics that interest me or are related to my work'
+let title = "Index of articles I have written by their tags";
+let description =
+  "Articles I have written about various topics that interest me or are related to my work";
 
-
-const allPosts = await getCollection('articles');
-const tags = [...new Set([].concat.apply([], allPosts.map(post => post.data.tags)))]
+const allPosts = await getCollection("articles");
+const tags = [
+  ...new Set(
+    [].concat.apply(
+      [],
+      allPosts.map((post) => post.data.tags)
+    )
+  ),
+];
 ---
 
-<DefaultPageLayout title={title}, description={description}>
-            <div class="details"> 
-                <div class="tags">
-                {tags.map((tag) => (
-                    <a class="tag" href={`/tags/${tag}`} title={`View posts tagged under "${tag}"`}>{tag}</a>
-                ))}
-                </div>
-            </div>
+<DefaultPageLayout title={title} , description={description}>
+  <div class="details">
+    <div class="tags">
+      {
+        tags.map((tag) => (
+          <a
+            class="tag"
+            href={`/tags/${tag}`}
+            title={`View posts tagged under "${tag}"`}
+          >
+            {tag}
+          </a>
+        ))
+      }
+    </div>
+
+     I'm working on the look and feel of this page still.
+  </div>
 </DefaultPageLayout>
 
 <style>
-   .details {
+  .details {
     display: flex;
     flex-direction: column;
     padding: 0.5rem;
@@ -45,7 +62,9 @@ const tags = [...new Set([].concat.apply([], allPosts.map(post => post.data.tags
     color: #2c5282;
     border-radius: 9999px;
     text-decoration: none;
-    transition: background-color 0.3s, color 0.3s;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
   }
   .tag:hover {
     background-color: #90cdf4;
