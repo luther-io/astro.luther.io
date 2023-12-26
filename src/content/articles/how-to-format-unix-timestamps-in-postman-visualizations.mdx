@@ -14,7 +14,8 @@ import formattedTimestampImage from './images/postman-formatted-unix-timestamps.
 ## Background 
 
 I woke up this Christmas morning to find out that our Mailgun account had sent over 500 messages in an hour, and our account was suspended.  Since the account in question is still under development, the chances
-of a runaway script are high.. but before I did any fixing, I needed to see what messages were sent, to whom and when.
+of a runaway script are high.. but before I did any fixing, I needed to see what messages were sent, to whom and when. I was able to get a list of messages using the Mailgun API, but since the response included the timestamp 
+of when the message was sent, I needed to format the timestamp field so I could see the date and time of the event.
 
 
 ### Pull the relevant data from Mailgun
