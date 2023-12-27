@@ -6,6 +6,7 @@ interface Props {
   description?: string | undefined;
   image?: string | undefined;
   url?: string | undefined;
+  type?: string | undefined;
 }
 
 const {
@@ -13,10 +14,12 @@ const {
   description = "The personal website of Vid Luther",
   url,
   image = "https://luther.io/assets/me-polo.webp",
+  type = "website",
 } = Astro.props;
 ---
 
 <meta charset="UTF-8" />
+<link rel="canonical" href={url} />
 <!-- OpenGraph Magic  -->
 <meta property="og:image" content={image} />
 <meta name="description" property="og:description" content={description} />
