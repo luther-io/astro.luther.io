@@ -5,10 +5,12 @@ import cloudflare from "@astrojs/cloudflare";
 import tailwind from "@astrojs/tailwind";
 
 import mdx from "@astrojs/mdx";
+import dotenv from "dotenv";
+dotenv.config();
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://luther.io",
+  site: process.env.SITE_URL || "https://luther.io",
   integrations: [
     sitemap(),
     robotsTxt(),

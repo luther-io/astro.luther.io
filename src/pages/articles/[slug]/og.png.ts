@@ -1,8 +1,8 @@
 // src/pages/blog/[slug]/og.png.ts
  
 import { getCollection, type CollectionEntry } from 'astro:content';
-import fs from 'fs';
-import path from 'path';
+// import fs from 'fs';
+// import path from 'path';
 import { ImageResponse } from '@vercel/og';
  
 interface Props {
@@ -26,8 +26,7 @@ export async function GET({ props }: Props) {
                 type: 'div',
                 props: {
                   style: {
-                    fontSize: '48px',
-                    fontFamily: 'DM Sans Bold',
+                    fontSize: '38px',
                   },
                   children: post.data.title,
                 },
@@ -85,9 +84,9 @@ export async function GET({ props }: Props) {
  
 // to generate an image for each blog posts in a collection
 export async function getStaticPaths() {
-  const blogPosts = await getCollection('articles');
+  const articles = await getCollection('articles');
   //console.log(blogPosts);
-  return blogPosts.map((post) => ({
+  return articles.map((post) => ({
     params: { slug: post.slug },
     props: { post },
   }));
