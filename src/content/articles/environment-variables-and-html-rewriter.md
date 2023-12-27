@@ -1,5 +1,5 @@
 ---
-title: "Using environment variables and HTML Rewriter API to create a dynamic static site."
+title: "Using environment variables and Cloudflare HTML Rewriter API "
 tags: 
     - cloudflare
     - cloudflare workers

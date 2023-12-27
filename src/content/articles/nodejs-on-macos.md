@@ -1,7 +1,7 @@
 ---
 title: "NodeJS Stuff for Mac"
 publishDate: "2022-05-16 21:05"
-description: "Notes on how to setup NodeJS on a Mac, using brew and nvm"
+description: "Notes on how to setup NodeJS on a Mac, using brew and NVM to keep multiple versions installed for easy testing"
 tags: 
   - macos
   - nodejs

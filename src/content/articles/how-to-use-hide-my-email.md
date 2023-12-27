@@ -1,13 +1,11 @@
 ---
-title: How to use Hide My Email with MacOS 12 (Monterey), iOS 15, and  iCloud+.  
+title: How to use Hide My Email on MacOS, IOS and iCloud+.  
 description: How to use the Hide My Email feature in iCloud + / Monterey / iOS 15. 
 classes: wide
 publishDate: 2021-09-04
 toc: true
-categories: 
-    - macos
 tags: 
-    - icloud+
+    - macos
 header:
     og_image: "/assets/images/macos/list-of-hidden-emails.png"
 ---
