@@ -31,6 +31,7 @@ const { Content } = await entry.render();
   image={`${import.meta.env.SITE}/articles/${entry.slug}/og.png`}
   description={entry.data.description}
   url={Astro.request.url}
+  type="article"
 >
   <div class="stack gap-20">
     <div class="stack gap-15">
