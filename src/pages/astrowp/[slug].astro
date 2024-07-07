@@ -46,7 +46,11 @@ export async function getStaticPaths() {
 }
 ---
 
-<BaseLayout title={post.title.rendered} description={post.excerpt.rendered}>
+<BaseLayout
+  title={post.title.rendered}
+  image={`${import.meta.env.SITE}/astrowp/${post.slug}/og.png`}
+  description={post.excerpt.rendered}
+>
   <main class="wrapper">
     <a href="/astrowp">Back to Posts</a>
     <article>
