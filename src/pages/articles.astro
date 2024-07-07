@@ -1,8 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-
 import BaseLayout from "@layouts/BaseLayout.astro";
-
 import ArticlePreview from "@components/ArticlePreview.astro";
 import Hero from "@components/Hero.astro";
 import Grid from "@components/Grid.astro";
@@ -16,11 +14,13 @@ const articles = (await getCollection("articles")).sort(
   title="Articles written by Vid Luther on various topics"
   description="Articles written by me on various topics like aws, node, macos, php, etc."
 >
-  <Hero
-    title="My Articles"
-    tagline="See my most recent articles below to get an idea of what i'm doing/thinking.."
-  />
-  <Grid>
-    {articles.map((article) => <ArticlePreview article={article} />)}
-  </Grid>
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <Hero
+      title="My Articles"
+      tagline="See my most recent articles below to get an idea of what I'm doing/thinking.."
+    />
+    <Grid>
+      {articles.map((article) => <ArticlePreview article={article} />)}
+    </Grid>
+  </div>
 </BaseLayout>
