@@ -1,6 +1,5 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
-
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import MetaData from "@components/MetaData.astro";
 import Hero from "@components/Hero.astro";
@@ -11,9 +10,6 @@ interface Props {
   entry: CollectionEntry<"articles">;
 }
 
-// This is a dynamic route that generates a page for every Markdown file in src/content/
-// Read more about dynamic routes and this `getStaticPaths` function in the Astro docs:
-// https://docs.astro.build/en/core-concepts/routing/#dynamic-routes
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
   return articles.map((entry) => ({
@@ -33,147 +29,141 @@ const { Content } = await entry.render();
   url={Astro.request.url}
   type="article"
 >
-  <div class="stack gap-20">
-    <div class="stack gap-15">
-      <header>
-        <div class="wrapper stack gap-2">
-          <a class="back-link" href="/articles/"
-            ><Icon icon="arrow-left" /> Other Articles
-          </a>
-          <Hero
-            title={entry.data.title}
-            headingSize="h2"
-            tagline={entry.data.description}
-          >
-            <div class="details">
-              <div class="tags">
-                {
-                  entry.data.tags.length > 0 &&
-                    entry.data.tags.map((tag) => (
-                      <a class="post__tag" href={`/tags/${tag}`} title={tag}>
-                        <Pill> {tag}</Pill>
-                      </a>
-                    ))
-                }
-              </div>
-              <p class="description">{entry.data.description}</p>
-            </div>
-          </Hero>
-        </div>
-      </header>
-      <main class="wrapper">
-        <div class="stack gap-10 content">
+  <div class="article-container">
+    <header class="article-header">
+      <nav class="breadcrumb">
+        <a href="/articles/">
+          <Icon icon="arrow-left" /> Articles
+        </a>
+        <span class="separator">/</span>
+        <span>{entry.data.title}</span>
+      </nav>
+      <Hero
+        title={entry.data.title}
+        headingSize="h1"
+        tagline={entry.data.description}
+      />
+      <div class="article-meta">
+        <div class="tags">
           {
-            entry.data.img && (
-              <img src={entry.data.img} alt={entry.data.img_alt || ""} />
-            )
+            entry.data.tags.map((tag) => (
+              <a href={`/tags/${tag}`} title={tag}>
+                <Pill>{tag}</Pill>
+              </a>
+            ))
           }
-          <div class="prose lg:prose-xl">
-            <Content />
-          </div>
         </div>
-      </main>
-    </div>
+        <p class="publish-date">
+          Published on {new Date(entry.data.publishDate).toLocaleDateString()}
+        </p>
+      </div>
+    </header>
+    <main class="article-content">
+      <div class="prose lg:prose-xl">
+        <Content />
+      </div>
+    </main>
+    <footer class="article-footer">
+      <a href="/articles/" class="back-to-articles">
+        <Icon icon="arrow-left" /> Back to All Articles
+      </a>
+    </footer>
   </div>
 </BaseLayout>
 
 <style>
-  header {
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid var(--gray-800);
+  .article-container {
+    max-width: 85ch;
+    margin: 0 auto;
+    padding: 2rem 1rem;
   }
 
-  .back-link {
-    display: none;
+  .article-header {
+    margin-bottom: 2rem;
   }
 
-  .details {
+  .breadcrumb {
     display: flex;
-    flex-direction: column;
-    padding: 0.5rem;
-    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb a {
+    display: flex;
+    align-items: center;
+    color: var(--theme-text-lighter);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .breadcrumb .separator {
+    margin: 0 0.5rem;
+    color: var(--theme-text-lighter);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    margin-top: 1rem;
   }
 
   .tags {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .description {
-    font-size: var(--text-lg);
-    max-width: 64ch;
+  .publish-date {
+    font-size: 0.9rem;
+    color: var(--theme-text-lighter);
   }
 
-  .content {
-    max-width: 85ch;
-    margin-inline: auto;
+  .article-content {
+    margin-top: 2rem;
   }
 
-  .content > :global(* + *) {
-    margin-top: 1rem;
+  .article-footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--theme-divider);
   }
 
-  .content :global(h1),
-  .content :global(h2),
-  .content :global(h3) {
-    margin: 1rem 0 0.5rem 0;
-    font-weight: bold;
-  }
-  .content :global(h4) {
-    margin: 1rem 0 0.5rem 0;
-    font-weight: bold;
-  }
-  .content :global(h5) {
-    margin: 1.5rem 0 0.5rem 0;
-    font-weight: bold;
+  .back-to-articles {
+    display: inline-flex;
+    align-items: center;
+    color: var(--theme-text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
   }
 
-  .content :global(img) {
-    border-radius: 1.5rem;
-    box-shadow: var(--shadow-sm);
-    background: var(--gradient-subtle);
-    border: 1px solid var(--gray-800);
+  .back-to-articles:hover {
+    color: var(--theme-text-light);
   }
 
-  .content :global(blockquote) {
-    font-size: var(--text-lg);
-    font-family: var(--font-brand);
-    font-weight: 600;
-    line-height: 1.1;
-    padding-inline-start: 1.5rem;
-    border-inline-start: 0.25rem solid var(--accent-dark);
-    color: var(--gray-0);
+  .back-to-articles [astro-icon] {
+    margin-right: 0.5rem;
   }
 
-  .back-link,
-  .content :global(a) {
-    text-decoration: 1px solid underline transparent;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-color var(--theme-transition);
-  }
-
-  .back-link:hover,
-  .back-link:focus,
-  .content :global(a:hover),
-  .content :global(a:focus) {
-    text-decoration-color: currentColor;
-  }
-
-  @media (min-width: 50em) {
-    .back-link {
-      display: block;
-      align-self: flex-start;
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .article-container {
+      padding: 1rem;
     }
 
-    .details {
-      flex-direction: row;
-      gap: 2.5rem;
+    .article-meta {
+      flex-direction: column;
+      align-items: flex-start;
     }
 
-    .content :global(blockquote) {
-      font-size: var(--text-2xl);
+    .publish-date {
+      margin-top: 0.5rem;
     }
   }
 </style>

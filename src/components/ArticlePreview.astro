@@ -16,14 +16,13 @@ const readableDate = publishDate.toLocaleDateString("en-US", {
   day: "numeric",
 });
 
-// Function to generate a pseudo-random accent color based on the article title
 function generateAccentColor(title: string) {
   let hash = 0;
   for (let i = 0; i < title.length; i++) {
     hash = title.charCodeAt(i) + ((hash << 5) - hash);
   }
   const hue = hash % 360;
-  return `hsl(${hue}, 70%, 50%)`; // Adjusted for better background use
+  return `hsl(${hue}, 70%, 50%)`;
 }
 
 const accentColor = generateAccentColor(data.title);
@@ -32,16 +31,19 @@ const accentColor = generateAccentColor(data.title);
 <div
   class="flex flex-col h-full overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl"
 >
-  <div
-    class="h-32 relative overflow-hidden"
+  <a
+    href={linkToArticle}
+    class="block h-32 relative overflow-hidden group"
     style={`background-color: ${accentColor};`}
   >
-    <div class="absolute inset-0 flex items-center justify-center p-4">
+    <div
+      class="absolute inset-0 flex items-center justify-center p-4 transition-opacity group-hover:bg-black/10"
+    >
       <span class="text-lg font-bold text-white text-center">
         {data.title.toUpperCase()}
       </span>
     </div>
-  </div>
+  </a>
   <div class="flex flex-1 flex-col justify-between bg-white p-6">
     <div class="flex-1">
       <p class="text-sm font-medium text-gray-600 mb-2">

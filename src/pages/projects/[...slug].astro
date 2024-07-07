@@ -1,8 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
-
-import BaseLayout from "@layouts/BaseLayout.astro";
-
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MetaData from "@components/MetaData.astro";
 import Hero from "@components/Hero.astro";
 import Icon from "@components/Icon.astro";
 import Pill from "@components/Pill.astro";
@@ -11,12 +10,9 @@ interface Props {
   entry: CollectionEntry<"projects">;
 }
 
-// This is a dynamic route that generates a page for every Markdown file in src/content/
-// Read more about dynamic routes and this `getStaticPaths` function in the Astro docs:
-// https://docs.astro.build/en/core-concepts/routing/#dynamic-routes
 export async function getStaticPaths() {
-  const articles = await getCollection("projects");
-  return articles.map((entry) => ({
+  const projects = await getCollection("projects");
+  return projects.map((entry) => ({
     params: { slug: entry.slug },
     props: { entry },
   }));
@@ -28,40 +24,146 @@ const { Content } = await entry.render();
 
 <BaseLayout
   title={entry.data.title}
-  description={entry.data.description}
   image={`${import.meta.env.SITE}/projects/${entry.slug}/og.png`}
+  description={entry.data.description}
+  url={Astro.request.url}
+  type="article"
 >
-  <div class="container mx-auto px-6 py-12">
-    <header class="mb-10 border-b border-gray-800">
-      <div class="flex flex-col gap-2">
-        <a
-          class="inline-block text-blue-600 hover:text-blue-800"
-          href="/projects/"
-        >
-          <Icon icon="arrow-left" /> My Projects
+  <div class="article-container">
+    <header class="article-header">
+      <nav class="breadcrumb">
+        <a href="/projects/">
+          <Icon icon="arrow-left" /> projects
         </a>
-        <Hero
-          title={entry.data.title}
-          tagline={entry.data.description}
-          headingSize="h2"
-        />
+        <span class="separator">/</span>
+        <span>{entry.data.title}</span>
+      </nav>
+      <Hero
+        title={entry.data.title}
+        headingSize="h1"
+        tagline={entry.data.description}
+      />
+      <div class="article-meta">
+        <div class="tags">
+          {
+            entry.data.tags.map((tag) => (
+              <a href={`/tags/${tag}`} title={tag}>
+                <Pill>{tag}</Pill>
+              </a>
+            ))
+          }
+        </div>
+        <p class="publish-date">
+          Published on {new Date(entry.data.publishDate).toLocaleDateString()}
+        </p>
       </div>
     </header>
-    <main>
-      <div class="prose prose-lg mx-auto">
-        {
-          entry.data.img && (
-            <img
-              src={entry.data.img}
-              alt={entry.data.img_alt || ""}
-              class="rounded-xl shadow-sm bg-gradient-to-r from-blue-200 to-indigo-200 border border-gray-800"
-            />
-          )
-        }
-        <div>
-          <Content />
-        </div>
+    <main class="article-content">
+      <div class="prose lg:prose-xl">
+        <Content />
       </div>
     </main>
+    <footer class="article-footer">
+      <a href="/projects/" class="back-to-projects">
+        <Icon icon="arrow-left" /> Back to All projects
+      </a>
+    </footer>
   </div>
 </BaseLayout>
+
+<style>
+  .article-container {
+    max-width: 85ch;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .article-header {
+    margin-bottom: 2rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb a {
+    display: flex;
+    align-items: center;
+    color: var(--theme-text-lighter);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .breadcrumb .separator {
+    margin: 0 0.5rem;
+    color: var(--theme-text-lighter);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .publish-date {
+    font-size: 0.9rem;
+    color: var(--theme-text-lighter);
+  }
+
+  .article-content {
+    margin-top: 2rem;
+  }
+
+  .article-footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--theme-divider);
+  }
+
+  .back-to-projects {
+    display: inline-flex;
+    align-items: center;
+    color: var(--theme-text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .back-to-projects:hover {
+    color: var(--theme-text-light);
+  }
+
+  .back-to-projects [astro-icon] {
+    margin-right: 0.5rem;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .article-container {
+      padding: 1rem;
+    }
+
+    .article-meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .publish-date {
+      margin-top: 0.5rem;
+    }
+  }
+</style>
