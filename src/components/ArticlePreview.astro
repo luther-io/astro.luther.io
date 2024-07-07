@@ -3,12 +3,11 @@ import type { CollectionEntry } from "astro:content";
 
 interface Props {
   article: CollectionEntry<"articles">;
-  urlprefix: string;
+  urlprefix?: string;
 }
 
-const { data, slug } = Astro.props.article;
-const { urlprefix = "/articles" } = Astro.props as Props;
-
+const { article, urlprefix = "/articles" } = Astro.props;
+const { data, slug } = article;
 const linkToArticle = `${urlprefix}/${slug}/`;
 const publishDate = data.publishDate;
 const readableDate = publishDate.toLocaleDateString("en-US", {
@@ -16,27 +15,52 @@ const readableDate = publishDate.toLocaleDateString("en-US", {
   month: "long",
   day: "numeric",
 });
+
+// Function to generate a pseudo-random accent color based on the article title
+function generateAccentColor(title: string) {
+  let hash = 0;
+  for (let i = 0; i < title.length; i++) {
+    hash = title.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = hash % 360;
+  return `hsl(${hue}, 70%, 50%)`; // Adjusted for better background use
+}
+
+const accentColor = generateAccentColor(data.title);
 ---
 
-<div class="flex flex-col">
-  <div class="flex items-center gap-x-4 text-xs h-6">
-    <!-- Fixed height for date container -->
-    <time datetime="${data.publishDate}" class="text-gray-500"
-      >{readableDate}</time
-    >
+<div
+  class="flex flex-col h-full overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl"
+>
+  <div
+    class="h-32 relative overflow-hidden"
+    style={`background-color: ${accentColor};`}
+  >
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <span class="text-lg font-bold text-white text-center">
+        {data.title.toUpperCase()}
+      </span>
+    </div>
   </div>
-  <div class="group relative">
-    <h3
-      class="mt-3 text-lg font-semibold leading-6 text-gray-900 group-hover:text-gray-600 line-clamp-2"
-    >
-      <!-- Truncate long titles -->
-      <a href={linkToArticle}>
-        <span class="absolute inset-0"></span>
-        {data.title}
+  <div class="flex flex-1 flex-col justify-between bg-white p-6">
+    <div class="flex-1">
+      <p class="text-sm font-medium text-gray-600 mb-2">
+        <time datetime={publishDate.toISOString()}>{readableDate}</time>
+      </p>
+      <a href={linkToArticle} class="block h-full">
+        <p class="text-base text-gray-700 line-clamp-3">
+          {data.description}
+        </p>
       </a>
-    </h3>
-    <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-600">
-      {data.description}
-    </p>
+    </div>
+    <div class="mt-4">
+      <a
+        href={linkToArticle}
+        class="text-base font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+      >
+        Read full article
+        <span aria-hidden="true"> →</span>
+      </a>
+    </div>
   </div>
 </div>
