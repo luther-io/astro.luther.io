@@ -1,91 +1,44 @@
-// src/pages/blog/[slug]/og.png.ts
- 
 import { getCollection, type CollectionEntry } from 'astro:content';
-// import fs from 'fs';
-// import path from 'path';
-import { ImageResponse } from '@vercel/og';
- 
+import sharp from 'sharp';
+
 interface Props {
   params: { slug: string };
-  props: { post: CollectionEntry<'projects'> };
+  props: { post: CollectionEntry<'articles'> };
 }
- 
+
 export async function GET({ props }: Props) {
   const { post } = props;
- 
-  const html = {
-    type: 'div',
-    props: {
-      children: [
-        {
-          type: 'div',
-          props: {
-            tw: 'pl-10 shrink flex',
-            children: [
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    fontSize: '38px',
-                  },
-                  children: post.data.title,
-                },
-              },
-            ],
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            tw: 'absolute right-[40px] bottom-[40px] flex items-center',
-            children: [
-              {
-                type: 'div',
-                props: {
-                  tw: 'text-blue-600 text-3xl',
-                  children: 'Vid Luther',
-                },
-              },
-              {
-                type: 'div',
-                props: {
-                  tw: 'px-2 text-3xl',
-                  style: {
-                    fontSize: '30px',
-                  },
-                  children: '|',
-                },
-              },
-              {
-                type: 'div',
-                props: {
-                  tw: 'text-3xl',
-                  children: 'Articles',
-                },
-              },
-            ],
-          },
-        },
-      ],
-      tw: 'w-full h-full flex items-center justify-center relative px-22',
-      style: {
-        background: '#fff',
-        
-      },
-    },
-  };
- 
-  return new ImageResponse(html, {
-    width: 1200,
-    height: 600,
-    
+
+  const width = 1200;
+  const height = 600;
+
+  const svg = `
+    <svg width="${width}" height="${height}">
+      <style>
+        .title { fill: #000; font-size: 38px; font-weight: bold; }
+        .author { fill: #4299E1; font-size: 30px; }
+        .divider { fill: #000; font-size: 30px; }
+        .category { fill: #000; font-size: 30px; }
+      </style>
+      <rect width="100%" height="100%" fill="#fff"/>
+      <text x="40" y="80" class="title">${post.data.title}</text>
+      <text x="${width - 40}" y="${height - 40}" text-anchor="end" class="author">Vid Luther</text>
+      <text x="${width - 130}" y="${height - 40}" text-anchor="end" class="divider">|</text>
+      <text x="${width - 40}" y="${height - 40}" text-anchor="end" class="category">Articles</text>
+    </svg>
+  `;
+
+  const pngBuffer = await sharp(Buffer.from(svg))
+    .png()
+    .toBuffer();
+
+  return new Response(pngBuffer, {
+    headers: { 'Content-Type': 'image/png' },
   });
 }
- 
-// to generate an image for each blog posts in a collection
+
 export async function getStaticPaths() {
-  const articles = await getCollection('projects');
-  //console.log(blogPosts);
+  const articles = await getCollection('articles');
   return articles.map((post) => ({
     params: { slug: post.slug },
     props: { post },
