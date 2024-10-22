@@ -1,7 +1,5 @@
-# Astro Starter Kit: Portfolio
-I am changed.. 
+# My website running on Astro 
 
-![portfolio](https://user-images.githubusercontent.com/357379/210779178-a98f0fb7-6b1a-4068-894c-8e1403e26654.jpg)
 
 ## 🧞 Commands
 
