@@ -21,4 +21,14 @@ export const socialLinks = [
     href: "https://www.threads.net/@vidluther",
     icon: "threads-logo",
   },
+  {
+    label: "Bluesky",
+    href: "https://bsky.app/profile/vid.luther.io",
+    icon: "bluesky-logo",
+  },
+  {
+    label: "Mastodon",
+    href: "https://noc.social/@vidluther",
+    icon: "mastodon-logo",
+  },
 ];
