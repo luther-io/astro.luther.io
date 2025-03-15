@@ -2,82 +2,110 @@
 import Icon from "./Icon.astro";
 import type { iconPaths } from "./IconPaths";
 import { textLinks } from "../shared/links.js";
+
+const currentPath = Astro.url.pathname;
 ---
 
-<div class="min-h-full">
-  <nav class="border-b border-gray-200 bg-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="flex h-16 justify-between">
-        <!-- Hamburger Icon for Mobile -->
-        <button class="sm:hidden" id="menu-toggle">
-          <Icon icon="solid-terminal" size="1.6em" />
-          <!-- Replace with your menu icon -->
-        </button>
-
-        <div class="flex">
-          <!-- Logo -->
-          <div class="flex flex-shrink-0 items-center">
-            <a
-              href="/"
-              class="border-indigo-500 text-gray-900 inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium"
-            >
-              <Icon
-                icon="modern-home"
-                color="var(--accent-regular)"
-                size="1.6em"
-                gradient
-              />
-            </a>
-          </div>
-
-          <!-- Desktop Navigation -->
-          <div class="hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8">
-            {
-              textLinks.map(({ label, href }) => (
-                <a
-                  aria-current={Astro.url.pathname === href}
-                  class:list={[
-                    Astro.url.pathname === href
-                      ? "border-indigo-500 text-gray-900 inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium" // Classes for active link
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium", // Classes for inactive link
-                  ]}
-                  href={href}
-                >
-                  {label}
-                </a>
-              ))
-            }
-          </div>
-        </div>
-
-        <!-- Mobile Navigation (hidden by default) -->
-        <div
-          class="absolute top-16 left-0 z-50 w-full sm:hidden bg-white shadow-md hidden"
-          id="mobile-menu"
+<header class="sticky top-0 z-40 w-full backdrop-blur border-b border-gray-200 bg-white/90 transition-colors">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center">
+        <a
+          href="/"
+          class="flex items-center hover:opacity-80 transition-opacity"
+          aria-label="Homepage"
         >
-          <div class="px-2 pt-2 pb-3 space-y-1">
-            {
-              textLinks.map(({ label, href }) => (
-                <a
-                  href={href}
-                  class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-                >
-                  {label}
-                </a>
-              ))
-            }
-          </div>
-        </div>
+          <Icon
+            icon="modern-home"
+            color="var(--accent-regular)"
+            size="1.6em"
+            gradient
+            class="mr-2"
+          />
+          <span class="font-semibold text-gray-900 hidden sm:inline-block">Vid Luther</span>
+        </a>
       </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden sm:flex items-center space-x-6">
+        {
+          textLinks.map(({ label, href }) => (
+            <a
+              href={href}
+              aria-current={currentPath === href ? "page" : undefined}
+              class:list={[
+                "relative font-medium transition-colors",
+                "hover:text-indigo-600",
+                "flex items-center px-1",
+                currentPath === href || currentPath.startsWith(href) && href !== "/" 
+                  ? "text-indigo-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-indigo-600"
+                  : "text-gray-700"
+              ]}
+            >
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="menu-toggle"
+        type="button"
+        class="inline-flex sm:hidden items-center justify-center rounded-md p-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900 focus:outline-none"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+      >
+        <span class="sr-only">Open main menu</span>
+        <Icon icon="solid-terminal" size="1.6em" class="block" aria-hidden="true" />
+      </button>
     </div>
-  </nav>
-</div>
+  </div>
+
+  <!-- Mobile Navigation (hidden by default) -->
+  <div
+    id="mobile-menu"
+    class="sm:hidden hidden"
+  >
+    <div class="space-y-1 px-4 py-3 border-t border-gray-200 bg-gray-50">
+      {
+        textLinks.map(({ label, href }) => (
+          <a
+            href={href}
+            class:list={[
+              "block py-2.5 px-4 rounded-lg font-medium transition-colors",
+              currentPath === href || currentPath.startsWith(href) && href !== "/"
+                ? "bg-indigo-50 text-indigo-700"
+                : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+            ]}
+          >
+            {label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</header>
 
 <script>
+  // Handle mobile menu toggle
   const menuToggle = document.getElementById("menu-toggle");
   const mobileMenu = document.getElementById("mobile-menu");
 
-  menuToggle.addEventListener("click", () => {
-    mobileMenu.classList.toggle("hidden");
+  if (menuToggle && mobileMenu) {
+    menuToggle.addEventListener("click", () => {
+      const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", (!expanded).toString());
+      mobileMenu.classList.toggle("hidden");
+    });
+  }
+
+  // Close mobile menu when clicking outside
+  document.addEventListener("click", (event) => {
+    if (mobileMenu && menuToggle && !mobileMenu.contains(event.target as Node) && !menuToggle.contains(event.target as Node) && !mobileMenu.classList.contains("hidden")) {
+      mobileMenu.classList.add("hidden");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
   });
 </script>
