@@ -14,9 +14,7 @@ This website provides insights into prices of goods in the USA, including meats,
 
 It uses the data from the BLS and then has it analyzed and summarized by Perplexity. This project scratches my personal itch to learn how to use AI for more than just chat completions and as a chat bot.
 
-Check it out at: [PriceOfGoods.com](https://priceofgoods.com)
-
-### Content Summary
+### Summary
 
 The website features four main product categories:
 
@@ -25,4 +23,5 @@ The website features four main product categories:
 3. **Fruits and Vegetables** - Current market prices for produce
 4. **Energy** - Price tracking for energy-related goods, likely including fuel and utilities
 
-Each section appears to be designed to display real-time data with a "Prices As Of" timestamp feature, though the content shows "Loading..." placeholders in the provided example.
+
+Check it out at: [PriceOfGoods.com](https://priceofgoods.com)

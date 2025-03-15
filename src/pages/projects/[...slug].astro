@@ -72,10 +72,10 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
               ))
             }
           </div>
-          <p class="publish-date">
-            <Icon icon="pencil-line" size="1em" class="inline-block mr-1" />
-            {formattedDate}
-          </p>
+          <div class="publish-date-container">
+            <Icon icon="calendar" size="1.2em" class="date-icon" />
+            <p class="publish-date">{formattedDate}</p>
+          </div>
         </div>
       </div>
     </div>
@@ -83,7 +83,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     <!-- Main Content Area -->
     <div class="content-wrapper">
       <main class="project-content">
-        <div class="prose lg:prose-xl prose-strong:text-gray-900 prose-headings:text-gray-900 prose-p:text-gray-800 mx-auto dark:prose-invert dark:prose-headings:text-gray-50 dark:prose-p:text-gray-300 dark:prose-strong:text-white">
+        <div class="prose lg:prose-xl prose-strong:text-gray-900 prose-headings:text-gray-900 prose-p:text-gray-800 mx-auto ">
           <Content />
         </div>
       </main>
@@ -194,6 +194,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   }
 
   .tag-link {
+      color: rgba(255, 255, 255, 0.8);
     transition: transform 0.2s ease;
   }
 
@@ -334,67 +335,6 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   }
-
-  /* Dark Mode Support */
-  @media (prefers-color-scheme: dark) {
-    .content-wrapper {
-      color: #e5e7eb;
-      background-color: #111827;
-    }
-
-    .project-footer {
-      border-top-color: #374151;
-    }
-
-    .back-link {
-      background-color: #1f2937;
-      border-color: #374151;
-      color: #e5e7eb;
-    }
-
-    .back-link:hover {
-      background-color: #111827;
-      color: #f9fafb;
-      border-color: #4b5563;
-    }
-
-    :global(.prose p) {
-      color: #d1d5db;
-    }
-
-    :global(.prose h2) {
-      color: #f3f4f6;
-    }
-
-    :global(.prose h3) {
-      color: #e5e7eb;
-    }
-
-    :global(.prose strong) {
-      color: #f9fafb;
-    }
-
-    :global(.prose li) {
-      color: #d1d5db;
-    }
-
-    :global(.prose a) {
-      color: color-mix(in srgb, var(--accent-color) 90%, white);
-      border-bottom-color: color-mix(in srgb, var(--accent-color) 50%, transparent);
-    }
-
-    :global(.prose a:hover) {
-      color: white;
-      border-bottom-color: var(--accent-color);
-    }
-
-    :global(.prose blockquote) {
-      color: #9ca3af;
-      border-left-color: var(--accent-color);
-      background-color: rgba(0, 0, 0, 0.1);
-    }
-  }
-
   /* Responsive Adjustments */
   @media (max-width: 768px) {
     .project-title {

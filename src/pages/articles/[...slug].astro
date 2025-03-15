@@ -70,13 +70,13 @@ const accentColor = generateAccentColor(entry.data.title);
           <span class="separator">/</span>
           <span class="current-page">{entry.data.title}</span>
         </nav>
-        
+
         <!-- Title and Description -->
         <h1 class="article-title">{entry.data.title}</h1>
         {entry.data.description && (
           <p class="article-description">{entry.data.description}</p>
         )}
-        
+
         <!-- Tags and Metadata -->
         <div class="meta-container">
           <div class="tags">
@@ -104,11 +104,11 @@ const accentColor = generateAccentColor(entry.data.title);
     <!-- Main Content Area -->
     <div class="content-wrapper">
       <main class="article-content">
-        <div class="prose prose-lg prose-strong:text-gray-900 prose-headings:text-gray-900 prose-p:text-gray-800 max-w-none mx-auto dark:prose-invert dark:prose-headings:text-gray-50 dark:prose-p:text-gray-300 dark:prose-strong:text-white">
+        <div class="prose prose-lg prose-strong:text-gray-900 prose-headings:text-gray-900 prose-p:text-gray-800 max-w-none mx-auto">
           <Content />
         </div>
       </main>
-      
+
       <!-- Article Footer -->
       <footer class="article-footer">
         <div class="navigation-links">
@@ -148,13 +148,13 @@ const accentColor = generateAccentColor(entry.data.title);
   .article-container {
     width: 100%;
   }
-  
+
   /* Hero Section */
   .article-hero {
     background-color: var(--accent-color);
-    background-image: 
+    background-image:
       linear-gradient(
-        135deg, 
+        135deg,
         rgba(255,255,255,0.1) 0%,
         rgba(255,255,255,0) 100%
       ),
@@ -167,14 +167,14 @@ const accentColor = generateAccentColor(entry.data.title);
     position: relative;
     overflow: hidden;
   }
-  
+
   /* Breadcrumb */
   .breadcrumb {
     display: flex;
     align-items: center;
     font-size: 0.95rem;
   }
-  
+
   .breadcrumb-link {
     display: flex;
     align-items: center;
@@ -184,22 +184,22 @@ const accentColor = generateAccentColor(entry.data.title);
     border-radius: 0.25rem;
     transition: all 0.2s ease;
   }
-  
+
   .breadcrumb-link:hover {
     background-color: rgba(255, 255, 255, 0.15);
     color: white;
   }
-  
+
   .separator {
     margin: 0 0.5rem;
     color: rgba(255, 255, 255, 0.6);
   }
-  
+
   .current-page {
     color: rgba(255, 255, 255, 0.7);
     font-weight: 400;
   }
-  
+
   /* Title and Description */
   .article-title {
     font-size: 2.5rem;
@@ -209,7 +209,7 @@ const accentColor = generateAccentColor(entry.data.title);
     margin-bottom: 1rem;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
-  
+
   .article-description {
     font-size: 1.25rem;
     line-height: 1.6;
@@ -217,7 +217,7 @@ const accentColor = generateAccentColor(entry.data.title);
     max-width: 42rem;
     margin-bottom: 1.5rem;
   }
-  
+
   /* Meta Container */
   .meta-container {
     display: flex;
@@ -227,38 +227,38 @@ const accentColor = generateAccentColor(entry.data.title);
     margin-top: 2rem;
     gap: 1rem;
   }
-  
+
   .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  
+
   .tag-link {
     transition: transform 0.2s ease;
   }
-  
+
   .tag-link:hover {
     transform: translateY(-2px);
   }
-  
+
   .article-meta {
     display: flex;
     align-items: center;
     font-size: 0.95rem;
     color: rgba(255, 255, 255, 0.8);
   }
-  
+
   .meta-separator {
     margin: 0 0.75rem;
     color: rgba(255, 255, 255, 0.5);
   }
-  
+
   .publish-date, .reading-time {
     display: flex;
     align-items: center;
   }
-  
+
   /* Content Wrapper */
   .content-wrapper {
     max-width: 85ch;
@@ -267,25 +267,25 @@ const accentColor = generateAccentColor(entry.data.title);
     background-color: #ffffff;
     color: #1a202c;
   }
-  
+
   /* Article Content */
   .article-content {
     margin-bottom: 3rem;
     position: relative;
   }
-  
+
   /* Enhanced content styling */
   :global(.prose) {
     font-size: 1.125rem;
     line-height: 1.75;
   }
-  
+
   :global(.prose p) {
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
     color: #374151;
   }
-  
+
   :global(.prose h2) {
     color: #111827;
     font-weight: 700;
@@ -294,7 +294,7 @@ const accentColor = generateAccentColor(entry.data.title);
     margin-bottom: 1.25rem;
     line-height: 1.3;
   }
-  
+
   :global(.prose h3) {
     color: #1f2937;
     font-weight: 600;
@@ -303,25 +303,25 @@ const accentColor = generateAccentColor(entry.data.title);
     margin-bottom: 1rem;
     line-height: 1.35;
   }
-  
+
   :global(.prose strong) {
     color: #111827;
     font-weight: 600;
   }
-  
+
   :global(.prose ul) {
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
     list-style-type: disc;
     padding-left: 1.5rem;
   }
-  
+
   :global(.prose li) {
     margin-top: 0.5rem;
     margin-bottom: 0.5rem;
     color: #374151;
   }
-  
+
   :global(.prose a) {
     color: var(--accent-color);
     text-decoration: none;
@@ -329,19 +329,19 @@ const accentColor = generateAccentColor(entry.data.title);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
     transition: all 0.2s ease;
   }
-  
+
   :global(.prose a:hover) {
     color: color-mix(in srgb, var(--accent-color) 80%, black);
     border-bottom-color: var(--accent-color);
   }
-  
+
   /* Article Footer */
   .article-footer {
     margin-top: 4rem;
     padding-top: 1.5rem;
     border-top: 1px solid #e5e7eb;
   }
-  
+
   .navigation-links {
     display: flex;
     justify-content: space-between;
@@ -349,7 +349,7 @@ const accentColor = generateAccentColor(entry.data.title);
     flex-wrap: wrap;
     gap: 1rem;
   }
-  
+
   .back-link {
     display: inline-flex;
     align-items: center;
@@ -362,7 +362,7 @@ const accentColor = generateAccentColor(entry.data.title);
     text-decoration: none;
     transition: all 0.2s ease;
   }
-  
+
   .back-link:hover {
     background-color: #f3f4f6;
     color: #111827;
@@ -370,18 +370,18 @@ const accentColor = generateAccentColor(entry.data.title);
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   }
-  
+
   .share-links {
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
-  
+
   .share-text {
     font-size: 0.95rem;
     color: #6b7280;
   }
-  
+
   .share-button {
     display: inline-flex;
     align-items: center;
@@ -393,7 +393,7 @@ const accentColor = generateAccentColor(entry.data.title);
     color: #374151;
     transition: all 0.2s ease;
   }
-  
+
   .share-button:hover {
     background-color: #f3f4f6;
     color: var(--accent-color);
@@ -401,90 +401,27 @@ const accentColor = generateAccentColor(entry.data.title);
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   }
-  
-  /* Dark Mode Support */
-  @media (prefers-color-scheme: dark) {
-    .content-wrapper {
-      color: #e5e7eb;
-      background-color: #111827;
-    }
-    
-    .article-footer {
-      border-top-color: #374151;
-    }
-    
-    .back-link, .share-button {
-      background-color: #1f2937;
-      border-color: #374151;
-      color: #e5e7eb;
-    }
-    
-    .back-link:hover, .share-button:hover {
-      background-color: #111827;
-      color: #f9fafb;
-      border-color: #4b5563;
-    }
-    
-    .share-text {
-      color: #9ca3af;
-    }
-    
-    :global(.prose p) {
-      color: #d1d5db;
-    }
-    
-    :global(.prose h2) {
-      color: #f3f4f6;
-    }
-    
-    :global(.prose h3) {
-      color: #e5e7eb;
-    }
-    
-    :global(.prose strong) {
-      color: #f9fafb;
-    }
-    
-    :global(.prose li) {
-      color: #d1d5db;
-    }
-    
-    :global(.prose a) {
-      color: color-mix(in srgb, var(--accent-color) 90%, white);
-      border-bottom-color: color-mix(in srgb, var(--accent-color) 50%, transparent);
-    }
-    
-    :global(.prose a:hover) {
-      color: white;
-      border-bottom-color: var(--accent-color);
-    }
-    
-    :global(.prose blockquote) {
-      color: #9ca3af;
-      border-left-color: var(--accent-color);
-      background-color: rgba(0, 0, 0, 0.1);
-    }
-  }
-  
+
+
   /* Responsive Adjustments */
   @media (max-width: 768px) {
     .article-title {
       font-size: 2rem;
     }
-    
+
     .article-description {
       font-size: 1.125rem;
     }
-    
+
     .meta-container {
       flex-direction: column;
       align-items: flex-start;
     }
-    
+
     .content-wrapper {
       padding: 2rem 1rem;
     }
-    
+
     .navigation-links {
       flex-direction: column;
       align-items: flex-start;
@@ -573,9 +510,7 @@ const accentColor = generateAccentColor(entry.data.title);
     color: #4a5568;
   }
 
-  .dark .prose blockquote {
-    color: #cbd5e0;
-  }
+
 
   /* Appealing headings with subtle underlines */
   .prose h2 {
