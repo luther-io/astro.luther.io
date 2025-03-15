@@ -10,9 +10,9 @@ export const textLinks = [
 
 export const socialLinks = [
   {
-    label: "Twitter",
-    href: "https://twitter.com/vidluther",
-    icon: "twitter-logo",
+    label: "X",
+    href: "https://x.com/vidluther",
+    icon: "x-logo",
   },
   { label: "Instagram", href: "https://twitch.tv/me", icon: "instagram-logo" },
   { label: "GitHub", href: "https://github.co/vidluther", icon: "github-logo" },
