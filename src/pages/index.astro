@@ -7,63 +7,81 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 // Component Imports
 import CallToAction from "@components/CallToAction.astro";
 import Grid from "@components/Grid.astro";
-import Hero from "@components/Hero.astro";
 import Icon from "@components/Icon.astro";
-
+import IconVL from "@components/IconVL.astro";
 import ArticlePreview from "@components/ArticlePreview.astro";
 
-// Page section components
-
-import Skills from "@components/Skills.astro";
-
-// Content Fetching: List three most recent articles
+// Content Fetching: List four most recent articles
 const articles = (await getCollection("articles"))
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
-  .slice(0, 3);
-
-// Full Astro Component Syntax:
-// https://docs.astro.build/core-concepts/astro-components/
+  .slice(0, 4);
 ---
 
 <BaseLayout>
-  <!-- Hero Section with Image and Introduction -->
-  <div
-    class="flex flex-col md:flex-row items-center md:justify-center md:space-x-6 p-4"
-  >
-    <div class="md:flex md:w-1/2 justify-center">
-      <!-- Add your image here -->
-      <img
-        src="/assets/me-polo.webp"
-        alt="Your Name"
-        class="rounded-full mx-auto md:mx-0"
-        style="max-width: 200px;"
-      />
+  <!-- Minimalist Hero Section -->
+  <section class="pt-16 pb-24">
+    <div class="container mx-auto px-4">
+      <div class="max-w-4xl mx-auto text-center mb-16">
+        <img
+          src="/assets/me-polo.webp"
+          alt="Vid Luther"
+          class="w-40 h-40 sm:w-48 sm:h-48 rounded-full mx-auto mb-8 border-4 border-white shadow-lg object-cover"
+        />
+        <h1 class="text-4xl sm:text-5xl font-bold mb-6">Vid Luther</h1>
+        <p class="text-xl italic mb-8 text-gray-600 dark:text-gray-300">
+          "Tongue Tied and Twisted, just an earthbound misfit, I."
+        </p>
+      </div>
     </div>
-    <div class="md:w-1/2 mt-6 md:mt-0 text-center md:text-left">
-      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight">Vid Luther</h1>
-      <p class="mt-2">Tongue Tied and Twisted, just an earthbound misfit, I.</p>
-      <p class="mt-2">Welcome to my website. I hope you find it useful.</p>
+  </section>
+
+  <!-- Featured Articles with Card Layout -->
+  <section class="py-16 bg-gray-100 dark:bg-gray-700">
+    <div class="container mx-auto px-4">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">Recent Articles</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {articles.map((article) => (
+            <a href={`/articles/${article.slug}/`} class="group">
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-200 border border-gray-100 dark:border-gray-600">
+                <div class="p-6">
+                  <div class="flex items-center mb-4">
+                    <span class="flex-shrink-0 bg-blue-100 dark:bg-blue-700 text-blue-800 dark:text-blue-50 text-xs py-1 px-2 rounded-full font-medium">
+                      {article.data.tags?.[0] || "Article"}
+                    </span>
+                    <span class="ml-auto text-sm text-gray-500 dark:text-gray-300">
+                      {new Date(article.data.publishDate).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <h3 class="text-xl font-semibold mb-3 text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors duration-200">
+                    {article.data.title}
+                  </h3>
+                  <p class="text-gray-700 dark:text-gray-200 text-sm mb-4 line-clamp-2">
+                    {article.data.description}
+                  </p>
+                  <span class="inline-flex items-center text-blue-600 dark:text-blue-300 text-sm font-medium">
+                    Read more
+                    <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <div class="text-center mt-12">
+          <a href="/articles/" class="inline-flex items-center justify-center px-6 py-3 bg-blue-600 dark:bg-blue-500 text-white font-medium rounded-md hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors duration-200 text-base">
+            View All Articles
+            <svg class="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div
-    class="flex flex-col md:flex-row items-center md:justify-center md:space-x-6 p-4"
-  >
-    <Hero
-      title="Recent Articles"
-      tagline="Some blog posts/articles I wrote recently."
-      headingSize="h2"
-    />
-
-    <Grid>
-      {articles.map((article) => <ArticlePreview article={article} />)}
-    </Grid>
-
-    <div class="cta">
-      <CallToAction href="/articles/">
-        View All
-        <Icon icon="arrow-right" size="1.2em" />
-      </CallToAction>
-    </div>
-  </div>
 </BaseLayout>

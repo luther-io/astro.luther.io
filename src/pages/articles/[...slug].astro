@@ -1,10 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import MetaData from "@components/MetaData.astro";
-import Hero from "@components/Hero.astro";
 import Icon from "@components/Icon.astro";
-import Pill from "@components/Pill.astro";
 
 interface Props {
   entry: CollectionEntry<"articles">;
@@ -20,6 +17,26 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await entry.render();
+
+// Format date in a more readable way
+function formatDate(date) {
+  return new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
+// Estimate reading time
+function getReadingTime(content) {
+  const wordsPerMinute = 200;
+  const wordCount = content.split(/\s+/).length;
+  const readingTime = Math.ceil(wordCount / wordsPerMinute);
+  return readingTime;
+}
+
+const readingTime = getReadingTime(entry.body);
+const formattedDate = formatDate(entry.data.publishDate);
 ---
 
 <BaseLayout
@@ -29,141 +46,240 @@ const { Content } = await entry.render();
   url={Astro.request.url}
   type="article"
 >
-  <div class="article-container">
-    <header class="article-header">
-      <nav class="breadcrumb">
-        <a href="/articles/">
-          <Icon icon="arrow-left" /> Articles
-        </a>
-        <span class="separator">/</span>
-        <span>{entry.data.title}</span>
-      </nav>
-      <Hero
-        title={entry.data.title}
-        headingSize="h1"
-        tagline={entry.data.description}
-      />
-      <div class="article-meta">
-        <div class="tags">
-          {
-            entry.data.tags.map((tag) => (
-              <a href={`/tags/${tag}`} title={tag}>
-                <Pill>{tag}</Pill>
-              </a>
-            ))
-          }
+  <article class="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+    <!-- Breadcrumb Navigation -->
+    <nav class="mb-8 flex items-center space-x-1 text-sm text-gray-700 ">
+      <a href="/" class="hover:text-blue-700 dark:hover:text-blue-400 font-medium">Home</a>
+      <span>/</span>
+      <a href="/articles/" class="hover:text-blue-700  font-medium">Articles</a>
+      <span>/</span>
+      <span class="truncate max-w-[200px] text-gray-800 ">{entry.data.title}</span>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="mb-10">
+    <h1 class="text-3xl sm:text-4xl font-bold mb-4 text-gray-900">
+      {entry.data.title}
+    </h1>
+
+    {entry.data.description && (
+      <p class="text-xl text-gray-600  mb-6 leading-relaxed">
+        {entry.data.description}
+      </p>
+    )}
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-6">
+        <div class="flex flex-wrap gap-2">
+          {entry.data.tags.map((tag) => (
+            <a
+              href={`/tags/${tag}`}
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+            >
+              #{tag}
+            </a>
+          ))}
         </div>
-        <p class="publish-date">
-          Published on {new Date(entry.data.publishDate).toLocaleDateString()}
-        </p>
+
+        <div class="flex items-center text-sm text-gray-700 dark:text-gray-300 font-medium">
+          <span class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            {formattedDate}
+          </span>
+          <span class="mx-2 text-gray-500 dark:text-gray-400">•</span>
+          <span class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            {readingTime} min read
+          </span>
+        </div>
       </div>
     </header>
-    <main class="article-content">
-      <div class="prose lg:prose-xl">
-        <Content />
+
+    <!-- Article Content -->
+    <div class="prose prose-lg max-w-none dark:prose-invert
+      prose-headings:font-bold prose-headings:text-gray-900 dark:prose-headings:text-white
+      prose-h1:text-3xl prose-h1:mt-10 prose-h1:mb-6
+      prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-4
+      prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-3
+      prose-p:text-gray-700 dark:prose-p:text-gray-200 prose-p:leading-relaxed prose-p:my-4
+      prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:font-medium prose-a:no-underline prose-a:border-b prose-a:border-blue-300 dark:prose-a:border-blue-700 hover:prose-a:border-blue-500 dark:hover:prose-a:border-blue-500
+      prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:pl-4 prose-blockquote:italic prose-blockquote:text-gray-700 dark:prose-blockquote:text-gray-300 prose-blockquote:my-6
+      prose-img:rounded-lg prose-img:shadow-md prose-img:my-8
+      prose-hr:my-10 prose-hr:border-gray-200 dark:prose-hr:border-gray-700
+      prose-ul:my-6 prose-li:my-2 prose-li:text-gray-700 dark:prose-li:text-gray-200
+      prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-code:bg-blue-50 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-normal
+      prose-pre:bg-gray-900 dark:prose-pre:bg-gray-800 prose-pre:text-gray-100 prose-pre:rounded-lg prose-pre:overflow-x-auto prose-pre:my-6
+      prose-strong:font-bold prose-strong:text-gray-900 dark:prose-strong:text-white
+      prose-table:border-collapse prose-table:w-full prose-thead:bg-gray-100 dark:prose-thead:bg-gray-800 prose-th:p-3 prose-th:text-left prose-th:font-semibold prose-td:p-3 prose-td:border-t prose-td:border-gray-200 dark:prose-td:border-gray-700
+    ">
+      <Content />
+    </div>
+
+    <!-- Article Footer -->
+    <footer class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <a
+          href="/articles/"
+          class="inline-flex items-center text-gray-800 dark:text-gray-200 hover:text-blue-700 dark:hover:text-blue-400 font-medium transition-colors duration-200"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to All Articles
+        </a>
+
+        <div class="flex space-x-4">
+          <a
+            href={`https://x.com/intent/tweet?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(Astro.url)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-gray-700 hover:text-blue-700 dark:text-gray-300 dark:hover:text-blue-400 transition-colors duration-200"
+            aria-label="Share on X"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+            </svg>
+          </a>
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(Astro.url)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-gray-700 hover:text-blue-700 dark:text-gray-300 dark:hover:text-blue-400 transition-colors duration-200"
+            aria-label="Share on LinkedIn"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path>
+            </svg>
+          </a>
+        </div>
       </div>
-    </main>
-    <footer class="article-footer">
-      <a href="/articles/" class="back-to-articles">
-        <Icon icon="arrow-left" /> Back to All Articles
-      </a>
     </footer>
-  </div>
+  </article>
 </BaseLayout>
 
-<style>
-  .article-container {
-    max-width: 85ch;
-    margin: 0 auto;
-    padding: 2rem 1rem;
+<style is:global>
+  /* Enhanced code block styling */
+  .prose pre {
+    position: relative;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    border-radius: 0.5rem;
+    background-color: #1a202c;
+    overflow-x: auto;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   }
 
-  .article-header {
-    margin-bottom: 2rem;
+  .prose pre:before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background-color: #fc625d;
+    box-shadow: 1.25rem 0 0 #fdbc40, 2.5rem 0 0 #35cd4b;
   }
 
-  .breadcrumb {
-    display: flex;
-    align-items: center;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
+  .prose pre code {
+    display: block;
+    padding-top: 0.5rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    background-color: transparent;
+    color: #e2e8f0;
+    border-radius: 0;
   }
 
-  .breadcrumb a {
-    display: flex;
-    align-items: center;
-    color: var(--theme-text-lighter);
-    text-decoration: none;
-  }
-
-  .breadcrumb a:hover {
-    text-decoration: underline;
-  }
-
-  .breadcrumb .separator {
-    margin: 0 0.5rem;
-    color: var(--theme-text-lighter);
-  }
-
-  .article-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1rem;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .publish-date {
-    font-size: 0.9rem;
-    color: var(--theme-text-lighter);
-  }
-
-  .article-content {
-    margin-top: 2rem;
-  }
-
-  .article-footer {
-    margin-top: 3rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--theme-divider);
-  }
-
-  .back-to-articles {
-    display: inline-flex;
-    align-items: center;
-    color: var(--theme-text);
+  /* Rich link styling with subtle transition */
+  .prose a {
+    position: relative;
     text-decoration: none;
     font-weight: 500;
-    transition: color 0.2s ease;
+    transition: all 0.2s ease;
   }
 
-  .back-to-articles:hover {
-    color: var(--theme-text-light);
+  .prose a:hover {
+    color: #3182ce;
   }
 
-  .back-to-articles [astro-icon] {
-    margin-right: 0.5rem;
+  .prose a::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 1px;
+    bottom: -2px;
+    left: 0;
+    background-color: currentColor;
+    transform-origin: bottom center;
+    transition: transform 0.2s ease;
   }
 
-  /* Responsive adjustments */
-  @media (max-width: 768px) {
-    .article-container {
-      padding: 1rem;
-    }
+  .prose a:hover::after {
+    transform: scaleY(2);
+  }
 
-    .article-meta {
-      flex-direction: column;
-      align-items: flex-start;
-    }
+  /* Better image handling */
+  .prose img {
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    margin: 2rem auto;
+    display: block;
+    max-width: 100%;
+  }
 
-    .publish-date {
-      margin-top: 0.5rem;
-    }
+  /* Beautiful blockquotes */
+  .prose blockquote {
+    font-style: italic;
+    border-left: 4px solid #3182ce;
+    padding-left: 1.5rem;
+    margin: 1.5rem 0;
+    color: #4a5568;
+  }
+
+  .dark .prose blockquote {
+    color: #cbd5e0;
+  }
+
+  /* Appealing headings with subtle underlines */
+  .prose h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 1.25rem;
+    font-weight: 700;
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+
+  .prose h2::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 2rem;
+    background-color: #3182ce;
+    border-radius: 0 1px 1px 0;
+  }
+
+  /* Lists with better spacing */
+  .prose ul, .prose ol {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+  }
+
+  .prose li {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  /* Subtle animations for better UX */
+  .prose a, .prose blockquote, .prose h2, .prose h3, .prose code, .prose pre {
+    transition: all 0.3s ease;
   }
 </style>
