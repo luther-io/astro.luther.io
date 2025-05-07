@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import VLMonogram from "./VLMonogram.astro";
 import type { iconPaths } from "./IconPaths";
 import { textLinks } from "../shared/links.js";
 
@@ -16,12 +17,10 @@ const currentPath = Astro.url.pathname;
           class="flex items-center hover:opacity-80 transition-opacity"
           aria-label="Homepage"
         >
-          <Icon
-            icon="modern-home"
-            color="var(--accent-regular)"
-            size="1.6em"
-            gradient
-            class="mr-2"
+          <VLMonogram
+            size="2em"
+            class="mr-3"
+            color="currentColor"
           />
           <span class="font-semibold text-gray-900 hidden sm:inline-block">Vid Luther</span>
         </a>
@@ -58,7 +57,7 @@ const currentPath = Astro.url.pathname;
         aria-expanded="false"
       >
         <span class="sr-only">Open main menu</span>
-        <Icon icon="solid-terminal" size="1.6em" class="block" aria-hidden="true" />
+        <Icon icon="list" size="1.6em" class="block" aria-hidden="true" />
       </button>
     </div>
   </div>
