@@ -119,22 +119,22 @@ const accentColor = generateAccentColor(entry.data.title);
           <div class="share-links">
             <span class="share-text">Share:</span>
             <a
-              href={`https://x.com/intent/tweet?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(Astro.url)}`}
+              href={`https://bsky.app/intent/compose?text=${encodeURIComponent(entry.data.title + ' ' + Astro.url)}`}
               target="_blank"
               rel="noopener noreferrer"
               class="share-button"
-              aria-label="Share on X"
+              aria-label="Share on Bluesky"
             >
-              <Icon icon="x-logo" size="1.2em" />
+              <Icon icon="bluesky" size="1.2em" />
             </a>
             <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(Astro.url)}`}
+              href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(Astro.url)}`}
               target="_blank"
               rel="noopener noreferrer"
               class="share-button"
-              aria-label="Share on LinkedIn"
+              aria-label="Share on Mastodon"
             >
-              <Icon icon="linkedin-logo" size="1.2em" />
+              <Icon icon="mastodon" size="1.2em" />
             </a>
           </div>
         </div>

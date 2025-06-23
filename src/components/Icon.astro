@@ -1,16 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import { iconPaths } from './IconPaths';
+import * as simpleIcons from 'simple-icons';
 
 interface Props {
-	icon: keyof typeof iconPaths;
+	icon: string;
 	color?: string;
 	gradient?: boolean;
 	size?: string;
 }
 
 const { color = 'currentcolor', gradient, icon, size } = Astro.props;
-const iconPath = iconPaths[icon];
+
+// Get the icon from simple-icons
+const iconKey = `si${icon.charAt(0).toUpperCase() + icon.slice(1).replace(/-/g, '')}`;
+const iconData = simpleIcons[iconKey as keyof typeof simpleIcons];
 
 const attrs: HTMLAttributes<'svg'> = {};
 if (size) attrs.style = { '--size': size };
@@ -22,13 +25,13 @@ const gradientId = 'icon-gradient-' + Math.round(Math.random() * 10e12).toString
 	xmlns="http://www.w3.org/2000/svg"
 	width="40"
 	height="40"
-	viewBox="0 0 256 256"
+	viewBox="0 0 24 24"
 	aria-hidden="true"
 	stroke={gradient ? `url(#${gradientId})` : color}
 	fill={gradient ? `url(#${gradientId})` : color}
 	{...attrs}
 >
-	<g set:html={iconPath} />
+	{iconData && <g set:html={iconData.svg} />}
 	{
 		gradient && (
 			<linearGradient

@@ -8,26 +8,20 @@ export const textLinks = [
 ];
 
 export const socialLinks = [
-  {
-    label: "X",
-    href: "https://x.com/vidluther",
-    icon: "x-logo",
-  },
-  { label: "Instagram", href: "https://twitch.tv/me", icon: "instagram-logo" },
-  { label: "GitHub", href: "https://github.co/vidluther", icon: "github-logo" },
+  { label: "GitHub", href: "https://github.co/vidluther", icon: "github" },
   {
     label: "Threads",
     href: "https://www.threads.net/@vidluther",
-    icon: "threads-logo",
+    icon: "threads",
   },
   {
     label: "Bluesky",
     href: "https://bsky.app/profile/vid.luther.io",
-    icon: "bluesky-logo",
+    icon: "bluesky",
   },
   {
     label: "Mastodon",
     href: "https://noc.social/@vidluther",
-    icon: "mastodon-logo",
+    icon: "mastodon",
   },
 ];
