@@ -19,7 +19,7 @@
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/vite": "^4.1.10",
     "@vercel/og": "^0.6.8",
-    "astro": "^5.10.0",
+    "astro": "^5.15.9",
     "astro-robots-txt": "^1.0.0",
     "dotenv": "^16.5.0",
     "prettier": "^3.1.1",
