@@ -1,15 +1,15 @@
 # CLAUDE.md - Agentic Coding Assistant Guide
 
 ## Build Commands
-- `npm install` - Install dependencies
-- `npm run dev` - Start local dev server at localhost:4321
-- `npm start` - Alias for npm run dev
-- `npm run build` - Run type check and build production site to ./dist/
-- `npm run preview` - Preview build locally
-- `npm run astro ...` - Run CLI commands like `astro add`, `astro check`
+- `pnpm install` - Install dependencies
+- `pnpm run dev` - Start local dev server at localhost:4321
+- `pnpm run start` - Alias for pnpm run dev
+- `pnpm run build` - Run type check and build production site to ./dist/
+- `pnpm run preview` - Preview build locally
+- `pnpm run astro ...` - Run CLI commands like `astro add`, `astro check`
 
 ## Project Architecture
-- **Framework**: Astro 5.7+ with TypeScript and Tailwind CSS
+- **Framework**: Astro 5.17+ with TypeScript and Tailwind CSS
 - **Deployment**: Static site output with Cloudflare integration
 - **Content**: MDX/Markdown files for articles and projects in src/content/
 - **Data Schema**: Content collections defined in src/content/config.ts
