@@ -1,32 +1,52 @@
-# CLAUDE.md - Agentic Coding Assistant Guide
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Build Commands
-- `pnpm install` - Install dependencies
+- `pnpm install` - Install dependencies (pnpm 10.6.2+, Node v24.13.0 per .nvmrc)
 - `pnpm run dev` - Start local dev server at localhost:4321
-- `pnpm run start` - Alias for pnpm run dev
-- `pnpm run build` - Run type check and build production site to ./dist/
-- `pnpm run preview` - Preview build locally
-- `pnpm run astro ...` - Run CLI commands like `astro add`, `astro check`
+- `pnpm run build` - Type check (`astro check`) then build static site to ./dist/
+- `pnpm run preview` - Preview production build locally
+- `pnpm run astro ...` - Run Astro CLI commands (e.g., `astro add`, `astro check`)
 
-## Project Architecture
-- **Framework**: Astro 5.17+ with TypeScript and Tailwind CSS
-- **Deployment**: Static site output with Cloudflare integration
-- **Content**: MDX/Markdown files for articles and projects in src/content/
-- **Data Schema**: Content collections defined in src/content/config.ts
-- **Routing**: File-based routing with dynamic routes for articles and projects
-- **Image Optimization**: Uses Sharp for image processing
-- **Analytics**: Umami analytics integration
-- **OG Images**: Dynamic OG image generation using Vercel OG and Cloudflare plugin
+## Architecture
 
-## Code Style & Conventions
-- **TypeScript**: Strict type checking, use explicit types for function args/returns
-- **Imports**: Use absolute imports with path aliases (@components, @layouts, etc.)
-- **Component Structure**: Components in src/components, pages in src/pages
-- **Naming**: PascalCase for components, camelCase for variables/functions
-- **CSS**: TailwindCSS for styling with typography, forms, and container plugins
-- **Error Handling**: Use proper TypeScript null/undefined checks, provide fallbacks
+**Static Astro site** (5.17+) deployed to Cloudflare. TypeScript strict mode, Tailwind CSS v4 (via Vite plugin), MDX for content.
 
-## Formatting
-- Prettier for code formatting
-- ESLint with TypeScript and React recommended rules
-- 2-space indentation, single quotes preferred
+### Content Collections
+Two collections defined in `src/content/config.ts` with identical Zod schemas (title, description, publishDate, tags[], optional img/img_alt):
+- `src/content/articles/` - Blog articles (MDX/Markdown)
+- `src/content/projects/` - Project writeups (MDX/Markdown)
+
+Collections are queried via `getCollection("articles")` and rendered with `entry.render()` returning a `{ Content }` component.
+
+### Routing
+File-based with dynamic routes:
+- `/articles/[...slug].astro` and `/projects/[...slug].astro` - Content pages using `getStaticPaths()`
+- `/articles/[slug]/og.png.ts` and `/projects/[slug]/og.png.ts` - Dynamic OG image generation via Sharp (SVG→PNG, 1200x600)
+- `/tags/[tag].astro` - Tag-filtered article listings
+- `/astrowp/[slug].astro` - Legacy WordPress content pages
+
+### Key Patterns
+- **Accent colors**: Generated deterministically from content title via string hash → HSL. Passed as CSS variable `--accent-color` and used throughout prose styling.
+- **Icons**: `Icon.astro` wraps the `simple-icons` library. Pass kebab-case names (e.g., `icon="bluesky"`) which get converted to `siBluesky` format for lookup.
+- **OG images**: Each content type has an `og.png.ts` endpoint that renders an SVG template with Sharp. Uses Inter font from Google Fonts.
+- **Navigation/social links**: Centralized in `src/shared/links.js` — edit there to update nav menu or social icons across the site.
+- **Reading time**: Calculated inline in article/project pages at 200 WPM.
+
+### Path Aliases (tsconfig.json)
+- `@layouts/*` → `src/layouts/`
+- `@components/*` → `src/components/`
+- `@pages/*` → `src/pages/`
+- `@assets/*` → `src/assets/`
+
+### Integrations
+Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_URL` env var (defaults to `https://luther.io`). Shiki syntax highlighting with line wrapping.
+
+## Code Style
+- TypeScript strict with `strictNullChecks`, `importsNotUsedAsValues: "error"`
+- Absolute imports via path aliases (`@components/Icon.astro`, not `../../components/Icon.astro`)
+- PascalCase for `.astro` components, camelCase for variables/functions
+- Tailwind CSS for styling; `@tailwindcss/typography` for prose, `@tailwindcss/forms`, `@tailwindcss/container-queries`
+- Prettier (defaults), ESLint with `@typescript-eslint` and `eslint-plugin-astro`
+- 2-space indentation
