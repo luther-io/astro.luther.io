@@ -7,22 +7,22 @@ interface Props {
 
 const { tagline, title, headingSize = "h1" } = Astro.props;
 
-function getHeadingClass(size) {
+function getHeadingClass(size: string) {
   switch (size) {
     case "h1":
-      return "text-3xl sm:text-5xl font-bold tracking-tight";
+      return "font-display text-3xl sm:text-5xl font-bold tracking-tight text-stone-50";
     case "h2":
-      return "text-3xl sm:text-4xl font-semibold tracking-tight";
+      return "font-display text-3xl sm:text-4xl font-semibold tracking-tight text-stone-50";
     case "h3":
-      return "text-2xl sm:text-3xl font-medium tracking-normal";
+      return "font-display text-2xl sm:text-3xl font-medium text-stone-100";
     case "h4":
-      return "text-xl sm:text-2xl font-medium";
+      return "font-display text-xl sm:text-2xl font-medium text-stone-100";
     case "h5":
-      return "text-lg sm:text-xl font-normal";
+      return "font-display text-lg sm:text-xl font-normal text-stone-200";
     case "h6":
-      return "text-md sm:text-lg font-light";
+      return "font-display text-md sm:text-lg font-light text-stone-200";
     default:
-      return "text-4xl sm:text-5xl font-bold tracking-tight";
+      return "font-display text-4xl sm:text-5xl font-bold tracking-tight text-stone-50";
   }
 }
 
@@ -39,8 +39,8 @@ const headingClass = getHeadingClass(headingSize);
       {headingSize === "h5" && <h5 class={headingClass}>{title}</h5>}
       {headingSize === "h6" && <h6 class={headingClass}>{title}</h6>}
     </div>
-    <div class="mt-2 text-lg leading-8 text-gray-600 dark:text-gray-300">
-      {tagline && <p class="tagline">{tagline}</p>}
+    <div class="mt-2 text-lg leading-8 text-stone-400">
+      {tagline && <p>{tagline}</p>}
     </div>
   </div>
 </div>

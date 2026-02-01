@@ -1,70 +1,63 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import Hero from "@components/Hero.astro";
 ---
 
 <BaseLayout
   title="Almost everything you would want to know Vid Luther"
   description="Things you may want to know about me, Vid Luther"
 >
-  <div class="container mx-auto px-6 py-12">
+  <div class="max-w-6xl mx-auto px-6 py-12">
     <div class="flex flex-col md:flex-row gap-10">
       <!-- Left Column for Image -->
       <div class="md:w-1/2">
         <img
           src="/assets/me-waterfront.jpg"
           alt="Me at the Freedom Tower"
-          class="rounded-xl shadow-md w-full h-auto"
+          class="rounded-xl w-full h-auto opacity-90"
         />
       </div>
 
       <!-- Right Column for Text Content -->
       <main class="md:w-1/2 flex flex-col gap-10">
-        <Hero
-          title="About Me"
-          tagline="Thanks for stopping by. Read below to learn a little more about myself."
-        />
+        <div class="py-8">
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-stone-50">About Me</h1>
+          <p class="mt-2 text-lg text-stone-400">Thanks for stopping by. Read below to learn a little more about myself.</p>
+        </div>
 
-        <section class="prose mx-auto">
-          <h2 class="text-xl font-semibold text-gray-900">Background</h2>
-          <p>
-            <strong>Professionally,</strong> I'm a DevOps Engineer, and a backend
-            programmer. I should not be hired to build or design frontends. I have
-            no clue why the Education, Skills, and This website section of this are
-            indented.
-          </p>
-          <p>
-            <strong>Personally,</strong> I'm a son, husband, and a father... so,
-            I'm an average 45-year-old male, nothing too special.
-          </p>
+        <section class="space-y-8 text-stone-300">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-stone-100 mb-3">Background</h2>
+            <p class="leading-relaxed">
+              <strong class="text-stone-100">Professionally,</strong> I'm a DevOps Engineer, and a backend
+              programmer. I should not be hired to build or design frontends. I have
+              no clue why the Education, Skills, and This website section of this are
+              indented.
+            </p>
+            <p class="mt-3 leading-relaxed">
+              <strong class="text-stone-100">Personally,</strong> I'm a son, husband, and a father... so,
+              I'm an average 45-year-old male, nothing too special.
+            </p>
+          </div>
 
-          <section class="prose mx-auto">
-            <h2 class="text-xl font-semibold text-gray-900">Education</h2>
+          <div>
+            <h2 class="font-display text-xl font-semibold text-stone-100 mb-3">Education</h2>
+            <p class="leading-relaxed">
+              School of hard knocks? Most of my education has been on the job/life...
+            </p>
+          </div>
 
-            School of hard knocks? Most of my education has been on the
-            job/life...
-          </section>
+          <div>
+            <h2 class="font-display text-xl font-semibold text-stone-100 mb-3">Skills</h2>
+            <p class="leading-relaxed">I got a few...</p>
+          </div>
 
-          <section class="prose mx-auto">
-            <h2 class="text-xl font-semibold text-gray-900">Skills</h2>
-            I got a few...
-          </section>
-
-          <section class="prose mx-auto">
-            <h2 class="text-xl font-semibold text-gray-900">This Website</h2>
-
-            This website is built using <a
-              href="https://astro.build/blog/astro-4/"
-            >
-              Astro
-            </a>
-            and a custom theme based on <a href="https://tailwindcss.com/">
-              TailwindCSS
-            </a>
-            heavily inspired/guided by <a href="https://chat.openai.com/">
-              ChatGPT
-            </a>
-          </section>
+          <div>
+            <h2 class="font-display text-xl font-semibold text-stone-100 mb-3">This Website</h2>
+            <p class="leading-relaxed">
+              This website is built using <a href="https://astro.build/" class="text-accent hover:text-accent-hover transition-colors">Astro</a>
+              and a custom theme based on <a href="https://tailwindcss.com/" class="text-accent hover:text-accent-hover transition-colors">TailwindCSS</a>.
+            </p>
+          </div>
         </section>
       </main>
     </div>

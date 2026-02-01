@@ -12,7 +12,7 @@ const linkToArticle = `${urlprefix}/${slug}/`;
 const publishDate = data.publishDate;
 const readableDate = publishDate.toLocaleDateString("en-US", {
   year: "numeric",
-  month: "long",
+  month: "short",
   day: "numeric",
 });
 
@@ -28,41 +28,32 @@ function generateAccentColor(title: string) {
 const accentColor = generateAccentColor(data.title);
 ---
 
-<div
-  class="flex flex-col h-full overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl"
->
+<article class="group relative">
   <a
     href={linkToArticle}
-    class="block h-32 relative overflow-hidden group"
-    style={`background-color: ${accentColor};`}
+    class="block p-5 sm:p-6 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300 hover:border-white/[0.12] h-full"
   >
-    <div
-      class="absolute inset-0 flex items-center justify-center p-4 transition-opacity group-hover:bg-black/10"
-    >
-      <span class="text-lg font-bold text-white text-center">
-        {data.title.toUpperCase()}
-      </span>
+    <div class="absolute left-0 top-5 bottom-5 sm:top-6 sm:bottom-6 w-[3px] rounded-full transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--stripe-color)]" style={`background-color: ${accentColor}; --stripe-color: ${accentColor}`}></div>
+
+    <div class="pl-4">
+      <div class="flex items-center gap-3 mb-3">
+        <time datetime={publishDate.toISOString()} class="text-xs text-stone-500 font-medium tracking-wide uppercase font-body">
+          {readableDate}
+        </time>
+        {data.tags?.[0] && (
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-stone-400">
+            {data.tags[0]}
+          </span>
+        )}
+      </div>
+
+      <h3 class="font-display font-bold text-lg text-stone-100 group-hover:text-accent transition-colors duration-200 mb-2 leading-snug">
+        {data.title}
+      </h3>
+
+      <p class="text-sm text-stone-500 line-clamp-2 leading-relaxed">
+        {data.description}
+      </p>
     </div>
   </a>
-  <div class="flex flex-1 flex-col justify-between bg-white p-6">
-    <div class="flex-1">
-      <p class="text-sm font-medium text-gray-600 mb-2">
-        <time datetime={publishDate.toISOString()}>{readableDate}</time>
-      </p>
-      <a href={linkToArticle} class="block h-full">
-        <p class="text-base text-gray-700 line-clamp-3">
-          {data.description}
-        </p>
-      </a>
-    </div>
-    <div class="mt-4">
-      <a
-        href={linkToArticle}
-        class="text-base font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-      >
-        Read full article
-        <span aria-hidden="true"> →</span>
-      </a>
-    </div>
-  </div>
-</div>
+</article>

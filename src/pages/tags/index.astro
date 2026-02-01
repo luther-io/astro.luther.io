@@ -2,7 +2,7 @@
 export const prerender = true;
 
 import { getCollection } from "astro:content";
-import DefaultPageLayout from "@layouts/BaseLayout.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
 
 let title = "Index of articles I have written by their tags";
 let description =
@@ -19,13 +19,20 @@ const tags = [
 ];
 ---
 
-<DefaultPageLayout title={title} , description={description}>
-  <div class="details">
-    <div class="tags">
+<BaseLayout title={title} description={description}>
+  <section class="max-w-6xl mx-auto px-6 py-16 sm:py-20">
+    <div class="mb-12">
+      <h1 class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-stone-50 mb-4">
+        Tags
+      </h1>
+      <p class="text-stone-500 text-lg">Browse articles by topic.</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
       {
         tags.map((tag) => (
           <a
-            class="tag"
+            class="px-4 py-2 text-sm font-medium rounded-lg border border-white/[0.08] text-stone-400 hover:text-accent hover:border-accent/30 hover:bg-accent/[0.06] transition-all duration-200"
             href={`/tags/${tag}/`}
             title={`View posts tagged under "${tag}"`}
           >
@@ -34,51 +41,5 @@ const tags = [
         ))
       }
     </div>
-
-     I'm working on the look and feel of this page still.
-  </div>
-</DefaultPageLayout>
-
-<style>
-  .details {
-    display: flex;
-    flex-direction: column;
-    padding: 0.5rem;
-    gap: 1.5rem;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .tag {
-    display: inline-block;
-    padding: 0.375rem 0.75rem;
-    margin: 0.125rem;
-    font-size: 1rem;
-    background-color: #bee3f8;
-    color: #2c5282;
-    border-radius: 9999px;
-    text-decoration: none;
-    transition:
-      background-color 0.3s,
-      color 0.3s;
-  }
-  .tag:hover {
-    background-color: #90cdf4;
-    color: #2a4365;
-  }
-  /* Dark mode styles */
-  @media (prefers-color-scheme: dark) {
-    .tag {
-      background-color: #2a4365;
-      color: #bee3f8;
-    }
-    .tag:hover {
-      background-color: #2c5282;
-      color: #63b3ed;
-    }
-  }
-</style>
+  </section>
+</BaseLayout>

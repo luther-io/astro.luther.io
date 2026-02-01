@@ -4,20 +4,27 @@ import { socialLinks } from "../shared/links.js";
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-  <!-- Social Links Section -->
-  <div class="flex justify-center space-x-4 mb-6">
-    {
-      socialLinks.map((link) => (
-        <a href={link.href} class="flex items-center space-x-2">
-          <Icon icon={link.icon} size="1.2em" />
-          <span>{link.label}</span>
-        </a>
-      ))
-    }
+<footer class="border-t border-white/[0.06] mt-auto">
+  <div class="max-w-6xl mx-auto px-6 py-12">
+    <div class="flex flex-col items-center gap-6">
+      <div class="flex items-center gap-6">
+        {
+          socialLinks.map((link) => (
+            <a
+              href={link.href}
+              class="text-stone-600 hover:text-accent transition-colors duration-200"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={link.label}
+            >
+              <Icon icon={link.icon} size="1.25em" />
+            </a>
+          ))
+        }
+      </div>
+      <p class="text-sm text-stone-600">
+        &copy; {currentYear} Vid Luther &middot; Corpus Christi, TX
+      </p>
+    </div>
   </div>
-  <!-- Footer Text -->
-  <p>
-    &copy; {currentYear} Vid Luther in Corpus Christi, TX
-  </p>
 </footer>
