@@ -1,6 +1,6 @@
 ---
-title: "BrowseAbroad - Tools for Browsing Across Borders"
-description: "A collection of browser tools for navigating websites while living between countries, starting with a Chrome extension for automatic currency conversion."
+title: "BrowseAbroad - A Chrome Extension for International Browsing"
+description: "A Chrome extension for automatic currency conversion when browsing across countries."
 tags:
   - Chrome Extension
   - JavaScript
@@ -12,7 +12,7 @@ publishDate: 2026-02-01
 
 ## Navigating the Web Across Borders
 
-BrowseAbroad is a collection of tools built for anyone living between countries. The first tool is a Chrome extension that automatically detects prices on web pages and shows currency conversions on hover.
+BrowseAbroad is a browser extension built for anyone living between countries. It automatically detects prices on web pages and shows currency conversions on hover.
 
 ### What it does
 

@@ -19,8 +19,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await entry.render();
 
-// Format date in a more readable way
-function formatDate(date) {
+function formatDate(date: Date) {
   return new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -28,15 +27,12 @@ function formatDate(date) {
   });
 }
 
-// Estimate reading time
-function getReadingTime(content) {
+function getReadingTime(content: string) {
   const wordsPerMinute = 200;
   const wordCount = content.split(/\s+/).length;
-  const readingTime = Math.ceil(wordCount / wordsPerMinute);
-  return readingTime;
+  return Math.ceil(wordCount / wordsPerMinute);
 }
 
-// Generate accent color based on article title
 function generateAccentColor(title: string) {
   let hash = 0;
   for (let i = 0; i < title.length; i++) {
@@ -58,83 +54,90 @@ const accentColor = generateAccentColor(entry.data.title);
   url={Astro.request.url}
   type="article"
 >
-  <article class="article-container">
-    <!-- Article Hero Section -->
-    <div class="article-hero" style={`--accent-color: ${accentColor}`}>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+  <article style={`--accent-color: ${accentColor}`}>
+    <!-- Article Header -->
+    <header class="bg-surface border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
         <!-- Breadcrumb -->
-        <nav class="breadcrumb mb-4 sm:mb-8">
-          <a href="/articles/" class="breadcrumb-link">
-            <Icon icon="arrow-left" size="1.2em" /> Articles
+        <nav class="flex items-center gap-2 text-sm mb-8">
+          <a href="/articles/" class="text-stone-500 hover:text-accent transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Articles
           </a>
-          <span class="separator">/</span>
-          <span class="current-page">{entry.data.title}</span>
         </nav>
 
-        <!-- Title and Description -->
-        <h1 class="article-title">{entry.data.title}</h1>
-        {entry.data.description && (
-          <p class="article-description">{entry.data.description}</p>
-        )}
+        <!-- Title -->
+        <div class="flex items-start gap-4">
+          <div class="w-[3px] rounded-full shrink-0 mt-1 self-stretch" style={`background-color: ${accentColor}`}></div>
+          <div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-stone-50 mb-4 leading-snug">
+              {entry.data.title}
+            </h1>
+            {entry.data.description && (
+              <p class="text-stone-400 text-base sm:text-lg leading-relaxed max-w-2xl mb-6">
+                {entry.data.description}
+              </p>
+            )}
 
-        <!-- Tags and Metadata -->
-        <div class="meta-container">
-          <div class="tags">
-            {entry.data.tags.map((tag) => (
-              <a href={`/tags/${tag}`} class="tag-link" title={`View all articles with tag: ${tag}`}>
-                <Pill>{tag}</Pill>
-              </a>
-            ))}
-          </div>
-          <div class="article-meta">
-            <span class="publish-date">
-              <Icon icon="pencil-line" size="1em" class="inline-block mr-1" />
-              {formattedDate}
-            </span>
-            <span class="meta-separator">•</span>
-            <span class="reading-time">
-              <Icon icon="code" size="1em" class="inline-block mr-1" />
-              {readingTime} min read
-            </span>
+            <!-- Meta -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap gap-2">
+                {entry.data.tags.map((tag) => (
+                  <a href={`/tags/${tag}`} title={`View all articles with tag: ${tag}`}>
+                    <Pill>{tag}</Pill>
+                  </a>
+                ))}
+              </div>
+              <span class="text-stone-700">&middot;</span>
+              <span class="text-xs text-stone-500 font-medium tracking-wide uppercase">{formattedDate}</span>
+              <span class="text-stone-700">&middot;</span>
+              <span class="text-xs text-stone-500 font-medium tracking-wide uppercase">{readingTime} min read</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Main Content Area -->
-    <div class="content-wrapper">
-      <main class="article-content">
-        <div class="prose prose-lg prose-strong:text-gray-900 prose-headings:text-gray-900 prose-p:text-gray-800 max-w-none mx-auto">
-          <Content />
-        </div>
-      </main>
+    <!-- Content -->
+    <div class="max-w-3xl mx-auto px-6 py-10 sm:py-14">
+      <div class="prose prose-lg max-w-none">
+        <Content />
+      </div>
 
-      <!-- Article Footer -->
-      <footer class="article-footer">
-        <div class="navigation-links">
-          <a href="/articles/" class="back-link">
-            <Icon icon="arrow-left" size="1.2em" /> Back to all articles
+      <!-- Footer -->
+      <footer class="mt-14 pt-6 border-t border-white/[0.06]">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <a
+            href="/articles/"
+            class="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-accent transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Back to all articles
           </a>
 
-          <div class="share-links">
-            <span class="share-text">Share:</span>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-stone-600">Share:</span>
             <a
               href={`https://bsky.app/intent/compose?text=${encodeURIComponent(entry.data.title + ' ' + Astro.url)}`}
               target="_blank"
               rel="noopener noreferrer"
-              class="share-button"
+              class="text-stone-600 hover:text-accent transition-colors"
               aria-label="Share on Bluesky"
             >
-              <Icon icon="bluesky" size="1.2em" />
+              <Icon icon="bluesky" size="1.1em" />
             </a>
             <a
-              href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(Astro.url)}`}
+              href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(Astro.url.toString())}`}
               target="_blank"
               rel="noopener noreferrer"
-              class="share-button"
+              class="text-stone-600 hover:text-accent transition-colors"
               aria-label="Share on Mastodon"
             >
-              <Icon icon="mastodon" size="1.2em" />
+              <Icon icon="mastodon" size="1.1em" />
             </a>
           </div>
         </div>
@@ -143,410 +146,180 @@ const accentColor = generateAccentColor(entry.data.title);
   </article>
 </BaseLayout>
 
-<style define:vars={{ accentColor }}>
-  /* Article Container */
-  .article-container {
-    width: 100%;
-  }
-
-  /* Hero Section */
-  .article-hero {
-    background-color: var(--accent-color);
-    background-image:
-      linear-gradient(
-        135deg,
-        rgba(255,255,255,0.1) 0%,
-        rgba(255,255,255,0) 100%
-      ),
-      radial-gradient(
-        circle at 90% 10%,
-        rgba(255,255,255,0.2) 0%,
-        rgba(0,0,0,0.1) 70%
-      );
-    color: white;
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* Breadcrumb */
-  .breadcrumb {
-    display: flex;
-    align-items: center;
-    font-size: 0.95rem;
-  }
-
-  .breadcrumb-link {
-    display: flex;
-    align-items: center;
-    color: rgba(255, 255, 255, 0.85);
-    text-decoration: none;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    transition: all 0.2s ease;
-  }
-
-  .breadcrumb-link:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    color: white;
-  }
-
-  .separator {
-    margin: 0 0.5rem;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .current-page {
-    color: rgba(255, 255, 255, 0.7);
-    font-weight: 400;
-  }
-
-  /* Title and Description */
-  .article-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    margin-bottom: 1rem;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .article-description {
-    font-size: 1.25rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.9);
-    max-width: 42rem;
-    margin-bottom: 1.5rem;
-  }
-
-  /* Meta Container */
-  .meta-container {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 2rem;
-    gap: 1rem;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .tag-link {
-    transition: transform 0.2s ease;
-  }
-
-  .tag-link:hover {
-    transform: translateY(-2px);
-  }
-
-  .article-meta {
-    display: flex;
-    align-items: center;
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  .meta-separator {
-    margin: 0 0.75rem;
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .publish-date, .reading-time {
-    display: flex;
-    align-items: center;
-  }
-
-  /* Content Wrapper */
-  .content-wrapper {
-    max-width: 85ch;
-    margin: 0 auto;
-    padding: 3rem 1.5rem;
-    background-color: #ffffff;
-    color: #1a202c;
-  }
-
-  /* Article Content */
-  .article-content {
-    margin-bottom: 3rem;
-    position: relative;
-  }
-
-  /* Enhanced content styling */
+<style>
+  /* Dark prose overrides */
   :global(.prose) {
     font-size: 1.125rem;
-    line-height: 1.75;
+    line-height: 1.8;
   }
 
   :global(.prose p) {
+    color: #d6d3d1; /* stone-300 */
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
-    color: #374151;
   }
 
   :global(.prose h2) {
-    color: #111827;
+    color: #f5f5f4; /* stone-100 */
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.75rem;
+    font-size: 1.6rem;
     margin-top: 2.5rem;
-    margin-bottom: 1.25rem;
-    line-height: 1.3;
-  }
-
-  :global(.prose h3) {
-    color: #1f2937;
-    font-weight: 600;
-    font-size: 1.5rem;
-    margin-top: 2rem;
     margin-bottom: 1rem;
-    line-height: 1.35;
-  }
-
-  :global(.prose strong) {
-    color: #111827;
-    font-weight: 600;
-  }
-
-  :global(.prose ul) {
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
-    list-style-type: disc;
-    padding-left: 1.5rem;
-  }
-
-  :global(.prose li) {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    color: #374151;
-  }
-
-  :global(.prose a) {
-    color: var(--accent-color);
-    text-decoration: none;
-    font-weight: 500;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
-    transition: all 0.2s ease;
-  }
-
-  :global(.prose a:hover) {
-    color: color-mix(in srgb, var(--accent-color) 80%, black);
-    border-bottom-color: var(--accent-color);
-  }
-
-  /* Article Footer */
-  .article-footer {
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #e5e7eb;
-  }
-
-  .navigation-links {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.375rem;
-    font-weight: 500;
-    color: #374151;
-    text-decoration: none;
-    transition: all 0.2s ease;
-  }
-
-  .back-link:hover {
-    background-color: #f3f4f6;
-    color: #111827;
-    border-color: #d1d5db;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-
-  .share-links {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .share-text {
-    font-size: 0.95rem;
-    color: #6b7280;
-  }
-
-  .share-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.375rem;
-    color: #374151;
-    transition: all 0.2s ease;
-  }
-
-  .share-button:hover {
-    background-color: #f3f4f6;
-    color: var(--accent-color);
-    border-color: #d1d5db;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-
-
-  /* Responsive Adjustments */
-  @media (max-width: 768px) {
-    .article-title {
-      font-size: 2rem;
-    }
-
-    .article-description {
-      font-size: 1.125rem;
-    }
-
-    .meta-container {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .content-wrapper {
-      padding: 2rem 1rem;
-    }
-
-    .navigation-links {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-</style>
-
-<style is:global>
-  /* Enhanced code block styling */
-  .prose pre {
-    position: relative;
-    padding: 1.5rem;
-    margin: 2rem 0;
-    border-radius: 0.5rem;
-    background-color: #1a202c;
-    overflow-x: auto;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  }
-
-  .prose pre:before {
-    content: '';
-    position: absolute;
-    top: 0.75rem;
-    left: 1rem;
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background-color: #fc625d;
-    box-shadow: 1.25rem 0 0 #fdbc40, 2.5rem 0 0 #35cd4b;
-  }
-
-  .prose pre code {
-    display: block;
-    padding-top: 0.5rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    font-size: 0.875rem;
-    line-height: 1.7;
-    background-color: transparent;
-    color: #e2e8f0;
-    border-radius: 0;
-  }
-
-  /* Rich link styling with subtle transition */
-  .prose a {
-    position: relative;
-    text-decoration: none;
-    font-weight: 500;
-    transition: all 0.2s ease;
-  }
-
-  .prose a:hover {
-    color: var(--accent-color, #3182ce);
-  }
-
-  .prose a::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 1px;
-    bottom: -2px;
-    left: 0;
-    background-color: currentColor;
-    transform-origin: bottom center;
-    transition: transform 0.2s ease;
-  }
-
-  .prose a:hover::after {
-    transform: scaleY(2);
-  }
-
-  /* Better image handling */
-  .prose img {
-    border-radius: 0.5rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    margin: 2rem auto;
-    display: block;
-    max-width: 100%;
-  }
-
-  /* Beautiful blockquotes */
-  .prose blockquote {
-    font-style: italic;
-    border-left: 4px solid var(--accent-color, #3182ce);
-    padding-left: 1.5rem;
-    margin: 1.5rem 0;
-    color: #4a5568;
-  }
-
-
-
-  /* Appealing headings with subtle underlines */
-  .prose h2 {
-    margin-top: 2.5rem;
-    margin-bottom: 1.25rem;
-    font-weight: 700;
+    line-height: 1.3;
     position: relative;
     padding-bottom: 0.5rem;
   }
 
-  .prose h2::after {
+  :global(.prose h2::after) {
     content: '';
     position: absolute;
     left: 0;
     bottom: 0;
-    height: 3px;
-    width: 2rem;
-    background-color: var(--accent-color, #3182ce);
-    border-radius: 0 1px 1px 0;
+    height: 2px;
+    width: 1.5rem;
+    background-color: var(--accent-color, #f97316);
+    border-radius: 1px;
   }
 
-  /* Lists with better spacing */
-  .prose ul, .prose ol {
+  :global(.prose h3) {
+    color: #e7e5e4; /* stone-200 */
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.35rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.35;
+  }
+
+  :global(.prose h4) {
+    color: #e7e5e4;
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  :global(.prose strong) {
+    color: #f5f5f4;
+    font-weight: 600;
+  }
+
+  :global(.prose ul),
+  :global(.prose ol) {
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
     padding-left: 1.5rem;
   }
 
-  .prose li {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    padding-left: 0.5rem;
+  :global(.prose ul) {
+    list-style-type: disc;
   }
 
-  /* Subtle animations for better UX */
-  .prose a, .prose blockquote, .prose h2, .prose h3, .prose code, .prose pre {
-    transition: all 0.3s ease;
+  :global(.prose li) {
+    color: #d6d3d1;
+    margin-top: 0.4rem;
+    margin-bottom: 0.4rem;
+    padding-left: 0.25rem;
+  }
+
+  :global(.prose a) {
+    color: var(--accent-color, #f97316);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-color, #f97316) 40%, transparent);
+    transition: all 0.2s ease;
+  }
+
+  :global(.prose a:hover) {
+    color: color-mix(in srgb, var(--accent-color, #f97316) 80%, white);
+    border-bottom-color: var(--accent-color, #f97316);
+  }
+
+  :global(.prose blockquote) {
+    font-style: italic;
+    border-left: 3px solid var(--accent-color, #f97316);
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+    color: #a8a29e; /* stone-400 */
+  }
+
+  :global(.prose blockquote p) {
+    color: #a8a29e;
+  }
+
+  /* Code blocks */
+  :global(.prose pre) {
+    position: relative;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    border-radius: 0.75rem;
+    background-color: #1c1917; /* surface */
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-x: auto;
+  }
+
+  :global(.prose pre:before) {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background-color: #fc625d;
+    box-shadow: 1rem 0 0 #fdbc40, 2rem 0 0 #35cd4b;
+  }
+
+  :global(.prose pre code) {
+    display: block;
+    padding-top: 0.5rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    background-color: transparent;
+    color: #e7e5e4;
+    border-radius: 0;
+  }
+
+  :global(.prose code) {
+    color: #e7e5e4;
+    background-color: rgba(255, 255, 255, 0.06);
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+  }
+
+  :global(.prose pre code) {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  /* Images */
+  :global(.prose img) {
+    border-radius: 0.75rem;
+    margin: 2rem auto;
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Tables */
+  :global(.prose table) {
+    color: #d6d3d1;
+  }
+
+  :global(.prose th) {
+    color: #f5f5f4;
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  :global(.prose td) {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* Horizontal rules */
+  :global(.prose hr) {
+    border-color: rgba(255, 255, 255, 0.06);
   }
 </style>

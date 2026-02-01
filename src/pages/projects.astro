@@ -2,8 +2,6 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import ArticlePreview from "@components/ArticlePreview.astro";
-import Hero from "@components/Hero.astro";
-import Grid from "@components/Grid.astro";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
@@ -12,16 +10,31 @@ const projects = (await getCollection("projects")).sort(
 
 <BaseLayout
   title="Projects that I'm working on | Vid Luther"
-  description="Articles written by me on various topics like aws, node, macos, php, etc."
+  description="Side projects and experiments I'm tinkering with."
 >
-  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <Hero title="My Projects" tagline="Things I'm tinkering with.." />
-    <Grid>
-      {
-        projects.map((project) => (
-          <ArticlePreview article={project} urlprefix="/projects" />
-        ))
-      }
-    </Grid>
-  </div>
+  <section class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
+    <!-- Page Header -->
+    <div class="mb-10" style="animation: fade-up 0.5s ease-out both;">
+      <div class="flex items-center gap-4 mb-3">
+        <div class="w-8 h-[3px] rounded-full bg-accent"></div>
+        <h1 class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight">
+          Projects
+        </h1>
+        <span class="text-xs font-medium text-stone-600 tracking-wide">{projects.length} projects</span>
+      </div>
+      <p class="text-stone-500 text-sm sm:text-base max-w-lg leading-relaxed pl-12">
+        Things I'm tinkering with, building, and experimenting on.
+      </p>
+    </div>
+
+    <!-- Projects Grid -->
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      style="animation: fade-up 0.5s ease-out 0.1s both;"
+    >
+      {projects.map((project) => (
+        <ArticlePreview article={project} urlprefix="/projects" />
+      ))}
+    </div>
+  </section>
 </BaseLayout>

@@ -1,7 +1,6 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import MetaData from "@components/MetaData.astro";
 import Icon from "@components/Icon.astro";
 import Pill from "@components/Pill.astro";
 
@@ -44,314 +43,237 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   url={Astro.request.url}
   type="article"
 >
-  <div class="project-container">
-    <!-- Project Hero Section -->
-    <div class="project-hero" style={`--accent-color: ${accentColor}`}>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+  <article style={`--accent-color: ${accentColor}`}>
+    <!-- Project Header -->
+    <header class="bg-surface border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
         <!-- Breadcrumb -->
-        <nav class="breadcrumb mb-4 sm:mb-8">
-          <a href="/projects/" class="breadcrumb-link">
-            <Icon icon="arrow-left" size="1.2em" /> Projects
+        <nav class="flex items-center gap-2 text-sm mb-8">
+          <a href="/projects/" class="text-stone-500 hover:text-accent transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Projects
           </a>
-          <span class="separator">/</span>
-          <span class="current-page">{entry.data.title}</span>
         </nav>
 
-        <!-- Title and Description -->
-        <h1 class="project-title">{entry.data.title}</h1>
-        <p class="project-description">{entry.data.description}</p>
+        <!-- Title -->
+        <div class="flex items-start gap-4">
+          <div class="w-[3px] rounded-full shrink-0 mt-1 self-stretch" style={`background-color: ${accentColor}`}></div>
+          <div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-stone-50 mb-4 leading-snug">
+              {entry.data.title}
+            </h1>
+            {entry.data.description && (
+              <p class="text-stone-400 text-base sm:text-lg leading-relaxed max-w-2xl mb-6">
+                {entry.data.description}
+              </p>
+            )}
 
-        <!-- Tags and Publish Date -->
-        <div class="meta-container">
-          <div class="tags">
-            {
-              entry.data.tags.map((tag) => (
-                <a href={`/tags/${tag}`} class="tag-link" title={`View all projects with tag: ${tag}`}>
-                  <Pill>{tag}</Pill>
-                </a>
-              ))
-            }
-          </div>
-          <div class="publish-date-container">
-            <Icon icon="calendar" size="1.2em" class="date-icon" />
-            <p class="publish-date">{formattedDate}</p>
+            <!-- Meta -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap gap-2">
+                {entry.data.tags.map((tag) => (
+                  <a href={`/tags/${tag}`} title={`View all projects with tag: ${tag}`}>
+                    <Pill>{tag}</Pill>
+                  </a>
+                ))}
+              </div>
+              <span class="text-stone-700">&middot;</span>
+              <span class="text-xs text-stone-500 font-medium tracking-wide uppercase">{formattedDate}</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Main Content Area -->
-    <div class="content-wrapper">
-      <main class="project-content">
-        <div class="prose lg:prose-xl prose-strong:text-gray-900 prose-headings:text-gray-900 prose-p:text-gray-800 mx-auto ">
-          <Content />
-        </div>
-      </main>
+    <!-- Content -->
+    <div class="max-w-3xl mx-auto px-6 py-10 sm:py-14">
+      <div class="prose prose-lg max-w-none">
+        <Content />
+      </div>
 
-      <!-- Related Projects Section Could Go Here -->
-
-      <!-- Footer Navigation -->
-      <footer class="project-footer">
-        <div class="navigation-links">
-          <a href="/projects/" class="back-link">
-            <Icon icon="arrow-left" size="1.2em" /> Back to all projects
-          </a>
-        </div>
+      <!-- Footer -->
+      <footer class="mt-14 pt-6 border-t border-white/[0.06]">
+        <a
+          href="/projects/"
+          class="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-accent transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          Back to all projects
+        </a>
       </footer>
     </div>
-  </div>
+  </article>
 </BaseLayout>
 
-<style define:vars={{ accentColor }}>
-  /* Project Container */
-  .project-container {
-    width: 100%;
-  }
-
-  /* Hero Section */
-  .project-hero {
-    background-color: var(--accent-color);
-    background-image:
-      linear-gradient(
-        135deg,
-        rgba(255,255,255,0.1) 0%,
-        rgba(255,255,255,0) 100%
-      ),
-      radial-gradient(
-        circle at 90% 10%,
-        rgba(255,255,255,0.2) 0%,
-        rgba(0,0,0,0.1) 70%
-      );
-    color: white;
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* Breadcrumb */
-  .breadcrumb {
-    display: flex;
-    align-items: center;
-    font-size: 0.95rem;
-  }
-
-  .breadcrumb-link {
-    display: flex;
-    align-items: center;
-    color: rgba(255, 255, 255, 0.85);
-    text-decoration: none;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    transition: all 0.2s ease;
-  }
-
-  .breadcrumb-link:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    color: white;
-  }
-
-  .separator {
-    margin: 0 0.5rem;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .current-page {
-    color: rgba(255, 255, 255, 0.7);
-    font-weight: 400;
-  }
-
-  /* Title and Description */
-  .project-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    margin-bottom: 1rem;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .project-description {
-    font-size: 1.25rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.9);
-    max-width: 42rem;
-    margin-bottom: 1.5rem;
-  }
-
-  /* Meta Container */
-  .meta-container {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 2rem;
-    gap: 1rem;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .tag-link {
-      color: rgba(255, 255, 255, 0.8);
-    transition: transform 0.2s ease;
-  }
-
-  .tag-link:hover {
-    transform: translateY(-2px);
-  }
-
-  .publish-date {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.8);
-    display: flex;
-    align-items: center;
-  }
-
-  /* Content Wrapper */
-  .content-wrapper {
-    max-width: 85ch;
-    margin: 0 auto;
-    padding: 3rem 1.5rem;
-    background-color: #ffffff;
-    color: #1a202c;
-  }
-
-  /* Project Content */
-  .project-content {
-    margin-bottom: 3rem;
-    position: relative;
-  }
-
-  /* Enhanced content styling */
+<style>
+  /* Dark prose overrides */
   :global(.prose) {
     font-size: 1.125rem;
-    line-height: 1.75;
+    line-height: 1.8;
   }
 
   :global(.prose p) {
+    color: #d6d3d1;
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
-    color: #374151;
   }
 
   :global(.prose h2) {
-    color: #111827;
+    color: #f5f5f4;
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.75rem;
+    font-size: 1.6rem;
     margin-top: 2.5rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     line-height: 1.3;
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+
+  :global(.prose h2::after) {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 1.5rem;
+    background-color: var(--accent-color, #f97316);
+    border-radius: 1px;
   }
 
   :global(.prose h3) {
-    color: #1f2937;
+    color: #e7e5e4;
+    font-family: var(--font-display);
     font-weight: 600;
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     margin-top: 2rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     line-height: 1.35;
   }
 
+  :global(.prose h4) {
+    color: #e7e5e4;
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
   :global(.prose strong) {
-    color: #111827;
+    color: #f5f5f4;
     font-weight: 600;
   }
 
-  :global(.prose ul) {
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
-    list-style-type: disc;
+  :global(.prose ul),
+  :global(.prose ol) {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
     padding-left: 1.5rem;
   }
 
+  :global(.prose ul) {
+    list-style-type: disc;
+  }
+
   :global(.prose li) {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    color: #374151;
+    color: #d6d3d1;
+    margin-top: 0.4rem;
+    margin-bottom: 0.4rem;
+    padding-left: 0.25rem;
   }
 
   :global(.prose a) {
-    color: var(--accent-color);
+    color: var(--accent-color, #f97316);
     text-decoration: none;
     font-weight: 500;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-color, #f97316) 40%, transparent);
     transition: all 0.2s ease;
   }
 
   :global(.prose a:hover) {
-    color: color-mix(in srgb, var(--accent-color) 80%, black);
-    border-bottom-color: var(--accent-color);
+    color: color-mix(in srgb, var(--accent-color, #f97316) 80%, white);
+    border-bottom-color: var(--accent-color, #f97316);
   }
 
-  /* Project Footer */
-  .project-footer {
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #e5e7eb;
+  :global(.prose blockquote) {
+    font-style: italic;
+    border-left: 3px solid var(--accent-color, #f97316);
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+    color: #a8a29e;
   }
 
-  .navigation-links {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  :global(.prose blockquote p) {
+    color: #a8a29e;
   }
 
-  a {
-    color: #0066cc;
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    transition: all 0.2s ease;
+  :global(.prose pre) {
+    position: relative;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    border-radius: 0.75rem;
+    background-color: #1c1917;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow-x: auto;
   }
 
-  a:hover, a:focus {
-    color: #004080;
-    text-decoration-thickness: 2px;
+  :global(.prose pre:before) {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background-color: #fc625d;
+    box-shadow: 1rem 0 0 #fdbc40, 2rem 0 0 #35cd4b;
   }
 
-  a:focus {
-    outline: 2px solid #0066cc;
-    outline-offset: 2px;
-  }
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.375rem;
-    font-weight: 500;
-    color: #374151;
-    text-decoration: none;
-    transition: all 0.2s ease;
+  :global(.prose pre code) {
+    display: block;
+    padding-top: 0.5rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    background-color: transparent;
+    color: #e7e5e4;
+    border-radius: 0;
+    padding: 0;
   }
 
-  .back-link:hover {
-    background-color: #f3f4f6;
-    color: #111827;
-    border-color: #d1d5db;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  :global(.prose code) {
+    color: #e7e5e4;
+    background-color: rgba(255, 255, 255, 0.06);
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
   }
-  /* Responsive Adjustments */
-  @media (max-width: 768px) {
-    .project-title {
-      font-size: 2rem;
-    }
 
-    .project-description {
-      font-size: 1.125rem;
-    }
+  :global(.prose img) {
+    border-radius: 0.75rem;
+    margin: 2rem auto;
+    display: block;
+    max-width: 100%;
+  }
 
-    .meta-container {
-      flex-direction: column;
-      align-items: flex-start;
-    }
+  :global(.prose table) {
+    color: #d6d3d1;
+  }
 
-    .content-wrapper {
-      padding: 2rem 1rem;
-    }
+  :global(.prose th) {
+    color: #f5f5f4;
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  :global(.prose td) {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  :global(.prose hr) {
+    border-color: rgba(255, 255, 255, 0.06);
   }
 </style>
