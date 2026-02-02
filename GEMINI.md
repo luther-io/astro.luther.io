@@ -7,6 +7,14 @@
 - `pnpm run preview` - Preview build locally
 - `pnpm run astro ...` - Run CLI commands like `astro add`, `astro check`
 
+## Version Control (GitButler)
+- **Primary CLI**: ALWAYS use `but` (GitButler CLI) instead of `git` for version control operations.
+- `but commit -m "message"` - Commit changes.
+- `but push` - Push changes.
+- `but absorb` - Amend/incorporate changes into the current commit.
+- `but setup` - Initialize GitButler for the repo.
+- `but -h` - View help for available commands.
+
 ## Project Architecture
 - **Framework**: Astro 5.17+ with TypeScript and Tailwind CSS
 - **Deployment**: Static site output with Cloudflare integration

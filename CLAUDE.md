@@ -50,3 +50,7 @@ Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_
 - Tailwind CSS for styling; `@tailwindcss/typography` for prose, `@tailwindcss/forms`, `@tailwindcss/container-queries`
 - Prettier (defaults), ESLint with `@typescript-eslint` and `eslint-plugin-astro`
 - 2-space indentation
+
+## Skills 
+
+Use the gitbutler skill to handle version control. 
