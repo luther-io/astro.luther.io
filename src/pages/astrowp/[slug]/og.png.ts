@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp from "sharp";
 
 interface WPPost {
   slug: string;
@@ -19,12 +19,12 @@ interface AstroParams {
 export async function GET({ params }: AstroParams) {
   const { slug } = params;
   const WP_POST_URL = `${import.meta.env.PUBLIC_WP_API_URL}/posts?slug=${slug}`;
-  
+
   const res = await fetch(WP_POST_URL);
   const [post] = (await res.json()) as WPPost[];
 
   if (!post) {
-    return new Response('Post not found', { status: 404 });
+    return new Response("Post not found", { status: 404 });
   }
 
   const svg = `
@@ -39,7 +39,7 @@ export async function GET({ params }: AstroParams) {
       </style>
       <rect width="1200" height="600" fill="#000000"/>
       <text x="60" y="100" class="title">${post.title.rendered}</text>
-      <text x="60" y="160" class="description">${post.excerpt.rendered.replace(/<[^>]*>?/gm, '').slice(0, 100)}...</text>
+      <text x="60" y="160" class="description">${post.excerpt.rendered.replace(/<[^>]*>?/gm, "").slice(0, 100)}...</text>
       <g transform="translate(1140, 560)">
         <text x="0" y="0" text-anchor="end" class="author">Vid Luther</text>
         <text x="-140" y="0" text-anchor="end" class="divider">|</text>
@@ -48,12 +48,10 @@ export async function GET({ params }: AstroParams) {
     </svg>
   `;
 
-  const pngBuffer = await sharp(Buffer.from(svg))
-    .png()
-    .toBuffer();
+  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
 
   return new Response(pngBuffer, {
-    headers: { 'Content-Type': 'image/png' },
+    headers: { "Content-Type": "image/png" },
   });
 }
 

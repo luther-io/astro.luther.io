@@ -4,11 +4,10 @@ description: A cheatsheet/quick-reference on how to use the AWS CLI
 publishDate: "2023-01-01"
 category: aws
 tags:
-    - aws
-    - aws-cli
+  - aws
+  - aws-cli
 classes: wide
 ---
-
 
 ### Official documentation
 
@@ -23,14 +22,14 @@ First of all, this post is for me, and for things I do a lot, if you're trying t
 #### Show all objects/buckets
 
 ```bash
-aws s3 ls 
+aws s3 ls
 2021-05-26 17:12:20 my-unique-bucket-05262021
 ```
 
 #### Show all objects in a bucket
 
 ```bash
-aws s3 ls my-unique-bucket-05262021 
+aws s3 ls my-unique-bucket-05262021
 2021-07-16 11:49:32    3071344 ImageOptim.tbz2
 ```
 

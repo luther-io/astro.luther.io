@@ -1,5 +1,4 @@
-# My website running on Astro 
-
+# My website running on Astro
 
 ## 🧞 Commands
 

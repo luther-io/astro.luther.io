@@ -5,28 +5,28 @@ margin-top: 1cm
 margin-bottom: 2cm
 title: Vid Luther
 ---
+
 ###### [[luther.io](https://luther.io)] . [ vid@luther.io] . [ 361 229 2541 ]
 
 ### I'm looking to apply my skills, and learn new things at a company/project that is eager to innovate in their niche or industry
 
 ## Skills
 
-```NodeJS```,
-```ReactJS/NextJS```,
-```Prisma```,
-```Express```,
-```Mongo DB```,
-```MariaDB/MySQL```,
-```CI/CD```,
-```Github Actions```,
-```AWS CodePipelines```,
-```AWS CodeDeploy```,
-```AWS Elastic Beanstalk```,
-```Docker / Docker Compose```,
-``` DevOps ```,
-```Linux Systems Administration```,
-```Nginx/Apache```,
-
+`NodeJS`,
+`ReactJS/NextJS`,
+`Prisma`,
+`Express`,
+`Mongo DB`,
+`MariaDB/MySQL`,
+`CI/CD`,
+`Github Actions`,
+`AWS CodePipelines`,
+`AWS CodeDeploy`,
+`AWS Elastic Beanstalk`,
+`Docker / Docker Compose`,
+`DevOps`,
+`Linux Systems Administration`,
+`Nginx/Apache`,
 
 **Programming:** NodeJS, ExpressJS, Bree, PHP 7/8, SQL, MongoDB
 **Frameworks:** NodeJS, Express, Prisma, ReactJS, NextJS, Laravel 8 with LiveWire, TailwindCSS
@@ -99,7 +99,7 @@ like Apple Music, Doubleclick/Google, etc.
 
 ## Personal Projects
 
-**[Texas  WFC](https://texaswfc.com)**
+**[Texas WFC](https://texaswfc.com)**
 
 - This is a website that lists all the eligible training providers for the Texas Workforce Commission WIOA program, this allows individuals to find classes that the TWC has already set aside funds to pay for, if they qualify.
 
@@ -115,6 +115,6 @@ like Apple Music, Doubleclick/Google, etc.
 
 - An attempt to build something like webhooks.site , but in NodeJS.
 
-**[*Personal Blog*](http://luther.io)** (2021-present)
+**[_Personal Blog_](http://luther.io)** (2021-present)
 
 - Authored a series of articles covering a wide variety of topics and tools related to technology like PHP, WordPress, Ruby, Linux, Docker, and Privacy.
