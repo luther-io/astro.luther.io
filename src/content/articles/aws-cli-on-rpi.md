@@ -5,9 +5,9 @@ publishDate: "2023-01-01"
 description: How to install AWS CLI version 2 on Raspberry Pi 4"
 category: aws
 tags:
-    - linux
-    - aws-cli
-    - raspberry-pi
+  - linux
+  - aws-cli
+  - raspberry-pi
 classes: wide
 ---
 
@@ -24,7 +24,7 @@ Their install instructions have a version for ARM, but it's for aarch64, not arm
 You'll need git, and pip.
 
 ```bash
-sudo apt-get install git python3-pip cmake 
+sudo apt-get install git python3-pip cmake
 ```
 
 #### Get AWS CLI Source and install it for your local user
@@ -33,8 +33,8 @@ sudo apt-get install git python3-pip cmake
 git clone git@github.com:aws/aws-cli.git
 cd aws-cli
 git checkout v2
-pip3 install -r requirements.txt --upgrade --user 
-pip3 install . --upgrade --user 
+pip3 install -r requirements.txt --upgrade --user
+pip3 install . --upgrade --user
 export PATH=/home/pi/.local/bin:$PATH
 ```
 
@@ -44,7 +44,7 @@ export PATH=/home/pi/.local/bin:$PATH
 export PATH=/home/pi/.local/bin:$PATH
 ```
 
-to your .zshrc or .profile. This install is local to the **pi**  user only.
+to your .zshrc or .profile. This install is local to the **pi** user only.
 
 Make sure you have your AWS Credentials handy, if you do not [Go to the AWS Management Console](https://console.aws.amazon.com/iam/)
 and create a new user or generate new credentials.
@@ -62,7 +62,7 @@ Default output format [None]:
 ➜  ~ aws s3 mb s3://my-unique-bucket-05262021
 make_bucket: my-unique-bucket-05262021
 ➜  ~ aws s3 ls
-2021-03-18 16:26:10 my-unique-bucket-05262021 
+2021-03-18 16:26:10 my-unique-bucket-05262021
 XXXX-XX-XX XX:XX:XX other-buckets
 ➜  ~
 ```

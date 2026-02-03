@@ -1,8 +1,8 @@
 ---
 title: "Tips and Tricks with Find"
-description: 'How to use the find command, to make your life easier on the linux or unix cli'
-tags: 
-    - linux
+description: "How to use the find command, to make your life easier on the linux or unix cli"
+tags:
+  - linux
 publishDate: "2022-05-16 21:05"
 ---
 

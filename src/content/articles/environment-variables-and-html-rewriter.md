@@ -1,14 +1,15 @@
 ---
 title: "Using environment variables and Cloudflare HTML Rewriter API "
-tags: 
-    - cloudflare
-    - cloudflare workers
-    - environment variables. 
-    - html-rewriter api
+tags:
+  - cloudflare
+  - cloudflare workers
+  - environment variables.
+  - html-rewriter api
 
 publishDate: "2022-05-16 21:05"
 description: "Using environment variables and HTML Rewriter API to create a dynamic ..static.. site"
 ---
+
 Here's how you can use environment variables, and the HTML Rewriter API of Cloudflare Worker sites, to generate
 a different static HTML page based on Cloudflare environment variables.
 
@@ -47,7 +48,7 @@ SASS_APP_URL = 'https://app.example.com/'
 
 #### Edit your HTML to use the Environment Variable
 
-I edited the HTML and marked the HTML that I want to modify with an id, and variable.  
+I edited the HTML and marked the HTML that I want to modify with an id, and variable.
 
 ```html
 <a class="main-btn rounded-one" id="signup" href="SIGNUP_VAR"/register>SIGN UP</a>
@@ -56,13 +57,13 @@ I edited the HTML and marked the HTML that I want to modify with an id, and vari
 
 #### Edit your index.js file
 
-Now you'll need to edit your actual Workers index.js file that's inside the ***./workers-site*** directory, you tell the file
+Now you'll need to edit your actual Workers index.js file that's inside the **_./workers-site_** directory, you tell the file
 to look for HTML with certain tags (in my case, signup and login), and then to replace the inner link for them.
 
-Remember, this file is in the  ***./workers-site/*** folder of your project.
+Remember, this file is in the **_./workers-site/_** folder of your project.
 
 ```javascript
-import { getAssetFromKV, mapRequestToAsset } from '@cloudflare/kv-asset-handler'
+import { getAssetFromKV, mapRequestToAsset } from "@cloudflare/kv-asset-handler";
 
 /**
  * The DEBUG flag will do two things that help during development:
@@ -71,23 +72,22 @@ import { getAssetFromKV, mapRequestToAsset } from '@cloudflare/kv-asset-handler'
  * 2. we will return an error message on exception in your Response rather
  *    than the default 404.html page.
  */
-const DEBUG = false
+const DEBUG = false;
 
-const SIGNUP_URL = SASS_APP_URL + 'register'; 
-const LOGIN_URL = SASS_APP_URL + 'login'; 
+const SIGNUP_URL = SASS_APP_URL + "register";
+const LOGIN_URL = SASS_APP_URL + "login";
 
-addEventListener('fetch', event => {
-  event.respondWith(handleEvent(event))
-})
+addEventListener("fetch", (event) => {
+  event.respondWith(handleEvent(event));
+});
 
 class SignupHandler {
   element(element) {
     // An incoming element, such as `div`
     console.log(`Incoming element: ${element.tagName}`);
-    const link = element.getAttribute('href');
+    const link = element.getAttribute("href");
 
-    element.setAttribute('href',link.replace('SIGNUP_VAR', SIGNUP_URL))
-
+    element.setAttribute("href", link.replace("SIGNUP_VAR", SIGNUP_URL));
   }
 }
 
@@ -95,63 +95,59 @@ class LoginHandler {
   element(element) {
     // An incoming element, such as `div`
     console.log(`Incoming element: ${element.tagName}`);
-    const link = element.getAttribute('href');
+    const link = element.getAttribute("href");
 
-   
-    element.setAttribute('href',link.replace('LOGIN_VAR', LOGIN_URL))
+    element.setAttribute("href", link.replace("LOGIN_VAR", LOGIN_URL));
   }
 }
 
-
 async function handleEvent(event) {
-  let options = {}
+  let options = {};
 
   try {
     if (DEBUG) {
       // customize caching
       options.cacheControl = {
         bypassCache: true,
-      }
+      };
     }
 
-    const page = await getAssetFromKV(event, options)
-    
+    const page = await getAssetFromKV(event, options);
+
     // console.log("SIGNUP_URL IS " + SIGNUP_URL)
     // console.log("LOGIN URL IS " + LOGIN_URL)
 
-    const response = new Response(page.body, page)
+    const response = new Response(page.body, page);
 
-    // Look for HTML tags that are either signup, or login, and send them to 
-    // their respective handlers. 
+    // Look for HTML tags that are either signup, or login, and send them to
+    // their respective handlers.
 
     return new HTMLRewriter()
-      .on('a#signup', new SignupHandler())
-      .on('a#login', new LoginHandler())
+      .on("a#signup", new SignupHandler())
+      .on("a#login", new LoginHandler())
       .transform(response);
 
-
     // allow headers to be altered
-    response.headers.set('X-XSS-Protection', '1; mode=block')
-    response.headers.set('X-Content-Type-Options', 'nosniff')
-    response.headers.set('X-Frame-Options', 'DENY')
-    response.headers.set('Referrer-Policy', 'unsafe-url')
-    response.headers.set('Feature-Policy', 'none')
+    response.headers.set("X-XSS-Protection", "1; mode=block");
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set("Referrer-Policy", "unsafe-url");
+    response.headers.set("Feature-Policy", "none");
 
-    return response
-
+    return response;
   } catch (e) {
     // if an error is thrown try to serve the asset at 404.html
     if (!DEBUG) {
       try {
         let notFoundResponse = await getAssetFromKV(event, {
-          mapRequestToAsset: req => new Request(`${new URL(req.url).origin}/404.html`, req),
-        })
+          mapRequestToAsset: (req) => new Request(`${new URL(req.url).origin}/404.html`, req),
+        });
 
-        return new Response(notFoundResponse.body, { ...notFoundResponse, status: 404 })
+        return new Response(notFoundResponse.body, { ...notFoundResponse, status: 404 });
       } catch (e) {}
     }
 
-    return new Response(e.message || e.toString(), { status: 500 })
+    return new Response(e.message || e.toString(), { status: 500 });
   }
 }
 ```

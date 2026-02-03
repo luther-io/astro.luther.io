@@ -4,13 +4,14 @@ show_date: true
 
 author_profile: true
 tags:
-    - markdown
-    - resumé
+  - markdown
+  - resumé
 classes: wide
 toc: true
 description: "How to keep your resumé in a Markdown file, but share it in HTML or PDF format"
 publishDate: 2021-10-05
 ---
+
 ## Introducing Markdown resumé
 
 [Markdown Resumé](https://github.com/vidluther/markdown-resume) is a Github Template repository that you can use to edit your resumé in Markdown, and once you're done, it will give you the resumé in HTML and PDF formats.
@@ -85,7 +86,7 @@ I'm going to work on this a little more in the coming weeks, because I would lik
 
 As I mentioned, there are other tools out there that may do a better job for you. So here they are.. YMMV.
 
-- [Sonya Sawtelle's Workflow](https://sdsawtelle.github.io/blog/output/simple-markdown-resume-with-pandoc-and-wkhtmltopdf.html) - I am literally using the same tools as she used, including the CSS, I just modified it by running it to through a formatter, so it's a little easier to read/edit. And then did the whole Github Actions thing.  She also has a Word document exporter.
+- [Sonya Sawtelle's Workflow](https://sdsawtelle.github.io/blog/output/simple-markdown-resume-with-pandoc-and-wkhtmltopdf.html) - I am literally using the same tools as she used, including the CSS, I just modified it by running it to through a formatter, so it's a little easier to read/edit. And then did the whole Github Actions thing. She also has a Word document exporter.
 - [JSON resumé](https://jsonresumé.org/schema/) - This seems like a cool concept, maybe one day I'll have something convert this Markdown to resumé schema..but I don't like the idea of manually editing/updating JSON.
 - [Dev resumé](https://themes.3rdwavemedia.com/bootstrap-templates/resume/devresume-free-bootstrap-5-resume-cv-template-for-developers/) - I think this is a really nice and clean template, I like the colors and layout a lot.. but it's not me.
 - [Google docs](https://docs.google.com)

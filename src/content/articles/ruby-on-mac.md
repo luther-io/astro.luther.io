@@ -1,20 +1,20 @@
 ---
 title: "How to install the latest Ruby on MacOS Sonoma (14.0)"
-description: 'How to install the latest version of Ruby on your local development environment'
+description: "How to install the latest version of Ruby on your local development environment"
 
 classes: wide
 toc: true
 categories:
-    - macos
+  - macos
 tags:
-    - ruby
-    - macos
+  - ruby
+  - macos
 show_related: true
 show_date: true
 publishDate: 2023-08-13
 last_modified_at: 2023-08-13
-
 ---
+
 This is an update to my older post on how to install the latest Ruby on MacOS Monterey. This post has been updated to reflect instructions for MacOS Sonoma (MacOS 14, which should be getting released or was released in the fall of 2023), depending on when you are reading this.
 
 ## Before you start
@@ -27,7 +27,7 @@ Before you copy/paste the following command, I highly recommend you verify that 
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-````
+```
 
 ## Install rbenv and helpers
 

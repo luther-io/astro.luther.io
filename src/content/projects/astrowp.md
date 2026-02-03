@@ -1,18 +1,19 @@
 ---
 title: "AstroWP - Astro and Headless WordPress"
 description: "Building very fast websites with Headless WordPress and Astro"
-tags: 
- - WordPress
- - Astro
+tags:
+  - WordPress
+  - Astro
 publishDate: 2023-12-03
 ---
+
 ## Experiments without a head...
 
 Headless WordPress, a new frontier in website development, separates the front-end presentation layer from the back-end content management system. But what does this mean for developers and content creators? I dove into the world of Headless WordPress to uncover its potentials and challenges.
 
 ### See it in action
 
-Checkout these pages that <a href="/astrowp/">  showcase AstroWP</a> , as of right now assume this page is like the "/blog" page of a website, where all the blog content is stored in a WordPress site, because the authors of the blog are already familiar with the backend of WordPress and you have all your assets (images/videos already in the media library).
+Checkout these pages that <a href="/astrowp/"> showcase AstroWP</a> , as of right now assume this page is like the "/blog" page of a website, where all the blog content is stored in a WordPress site, because the authors of the blog are already familiar with the backend of WordPress and you have all your assets (images/videos already in the media library).
 
 ### What is Headless WordPress?
 
@@ -37,8 +38,3 @@ If you were to ask ChatGPT what it is, here's the answer you would get.
 6. **Enhanced User Experience:** With the ability to use modern front-end technologies, developers can create more dynamic, interactive, and user-friendly websites, enhancing the overall user experience.
 
 ---
-
-
-
-
-

@@ -2,9 +2,9 @@
 title: "PriceOfGoods.com - Price Transparency Platform"
 description: "A website that tracks, compares, and understands the price of everyday goods across different regions in the USA"
 tags:
- - Data Analysis
- - AI
- - Perplexity
+  - Data Analysis
+  - AI
+  - Perplexity
 publishDate: 2024-03-14
 ---
 
@@ -22,6 +22,5 @@ The website features four main product categories:
 2. **Dairy** - Pricing for milk, cheese, and other dairy items
 3. **Fruits and Vegetables** - Current market prices for produce
 4. **Energy** - Price tracking for energy-related goods, likely including fuel and utilities
-
 
 Check it out at: [PriceOfGoods.com](https://priceofgoods.com)

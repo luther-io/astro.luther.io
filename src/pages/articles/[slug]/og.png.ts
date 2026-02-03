@@ -1,9 +1,9 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
-import sharp from 'sharp';
+import { getCollection, type CollectionEntry } from "astro:content";
+import sharp from "sharp";
 
 interface Props {
   params: { slug: string };
-  props: { post: CollectionEntry<'articles'> };
+  props: { post: CollectionEntry<"articles"> };
 }
 
 export async function GET({ props }: Props) {
@@ -21,7 +21,7 @@ export async function GET({ props }: Props) {
       </style>
       <rect width="1200" height="600" fill="#000000"/>
       <text x="60" y="100" class="title">${post.data.title}</text>
-      <text x="60" y="160" class="description">${post.data.description || ''}</text>
+      <text x="60" y="160" class="description">${post.data.description || ""}</text>
       <g transform="translate(1140, 560)">
         <text x="0" y="0" text-anchor="end" class="author">Vid Luther</text>
         <text x="-140" y="0" text-anchor="end" class="divider">|</text>
@@ -30,17 +30,15 @@ export async function GET({ props }: Props) {
     </svg>
   `;
 
-  const pngBuffer = await sharp(Buffer.from(svg))
-    .png()
-    .toBuffer();
+  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
 
   return new Response(pngBuffer, {
-    headers: { 'Content-Type': 'image/png' },
+    headers: { "Content-Type": "image/png" },
   });
 }
 
 export async function getStaticPaths() {
-  const articles = await getCollection('articles');
+  const articles = await getCollection("articles");
   return articles.map((post) => ({
     params: { slug: post.slug },
     props: { post },

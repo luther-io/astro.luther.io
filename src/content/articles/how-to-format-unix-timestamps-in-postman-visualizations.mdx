@@ -1,30 +1,29 @@
 ---
 title: "How to Format Unix Timestamps in Postman Visualizations"
-description: 'A Step-by-Step Guide to Formatting Unix Timestamps in Postman Visualizations'
+description: "A Step-by-Step Guide to Formatting Unix Timestamps in Postman Visualizations"
 tags:
-    - postman
+  - postman
 show_related: true
 show_date: true
 publishDate: 2023-12-25
 ---
-import { Image } from 'astro:assets';
-import unformattedTimestampImage from './images/postman-raw-unix-timestamps.png';
-import formattedTimestampImage from './images/postman-formatted-unix-timestamps.png';
 
-## Background 
+import { Image } from "astro:assets";
+import unformattedTimestampImage from "./images/postman-raw-unix-timestamps.png";
+import formattedTimestampImage from "./images/postman-formatted-unix-timestamps.png";
 
-I woke up this Christmas morning to find out that our Mailgun account had sent over 500 messages in an hour, and our account was suspended.  Since the account in question is still under development, the chances
-of a runaway script are high.. but before I did any fixing, I needed to see what messages were sent, to whom and when. I was able to get a list of messages using the Mailgun API, but since the response included the timestamp 
+## Background
+
+I woke up this Christmas morning to find out that our Mailgun account had sent over 500 messages in an hour, and our account was suspended. Since the account in question is still under development, the chances
+of a runaway script are high.. but before I did any fixing, I needed to see what messages were sent, to whom and when. I was able to get a list of messages using the Mailgun API, but since the response included the timestamp
 of when the message was sent, I needed to format the timestamp field so I could see the date and time of the event.
-
-
 
 ### Pull the relevant data from Mailgun
 
-First, I needed to get a list of messages that were sent via Mailgun.. since the system is still in development, I don't have an internal logging mechanism that would tell me this easily. So, I resorted to the Mailgun API, 
-specifially the [Events API](https://documentation.mailgun.com/en/latest/api-events.html#events). 
+First, I needed to get a list of messages that were sent via Mailgun.. since the system is still in development, I don't have an internal logging mechanism that would tell me this easily. So, I resorted to the Mailgun API,
+specifially the [Events API](https://documentation.mailgun.com/en/latest/api-events.html#events).
 
-Since I use [Postman](https://postman.com), and they have a [Postman collection](https://www.postman.com/api-evangelist/workspace/mailgun/overview) already, the query was made to the following url. 
+Since I use [Postman](https://postman.com), and they have a [Postman collection](https://www.postman.com/api-evangelist/workspace/mailgun/overview) already, the query was made to the following url.
 
 ```bash
 https://api.mailgun.net/v3/{{mydomain}}/events?event=accepted
@@ -50,7 +49,7 @@ The response from Mailgun looks something like this.. (actual data has been reda
                 "is-authenticated": true
             },
             ...
-        }, 
+        },
         {
             "envelope": {
                 "targets": "someuser@example.com",
@@ -64,37 +63,48 @@ The response from Mailgun looks something like this.. (actual data has been reda
                 "is-authenticated": true
             },
             ...
-        }, 
+        },
     ]
 }
 ```
 
 ### Visualize the data in Postman
 
-I asked Postbot to give me visualize this for me in a table and the timestamp column came out looking like this: 
-<Image src={unformattedTimestampImage} width="200" height="100" alt="output from postman without formatting the timestamp field" /> 
+I asked Postbot to give me visualize this for me in a table and the timestamp column came out looking like this:
+
+<Image
+  src={unformattedTimestampImage}
+  width="200"
+  height="100"
+  alt="output from postman without formatting the timestamp field"
+/>
 
 ### Formatting the timestamp field
 
-I had to format the timestamp field, so I could see the date and time of the event.  I used the following code to format the timestamp field. 
+I had to format the timestamp field, so I could see the date and time of the event. I used the following code to format the timestamp field.
 
 ```javascript
-    const responseData = pm.response.json();
-    
-    responseData.items.forEach(function(item) {
-        if (item.timestamp) {
-            // Convert Unix timestamp to a Date object and format it
-            item.timestamp = new Date(item.timestamp * 1000).toLocaleString();
-        }
+const responseData = pm.response.json();
 
-    });
+responseData.items.forEach(function (item) {
+  if (item.timestamp) {
+    // Convert Unix timestamp to a Date object and format it
+    item.timestamp = new Date(item.timestamp * 1000).toLocaleString();
+  }
+});
 
-     pm.visualizer.set(template, { response: responseData.items });
+pm.visualizer.set(template, { response: responseData.items });
 ```
 
 Which resulted in the following table:
-<Image src={formattedTimestampImage} width="200" height="100" alt="output from postman after the timestamp field is formatted first" />
+
+<Image
+  src={formattedTimestampImage}
+  width="200"
+  height="100"
+  alt="output from postman after the timestamp field is formatted first"
+/>
 
 ### Conclusion
 
-Now, I can run this query and see what messages were sent, to whom and when.  I can also see if there are any patterns in the data that would indicate a runaway script.
+Now, I can run this query and see what messages were sent, to whom and when. I can also see if there are any patterns in the data that would indicate a runaway script.
