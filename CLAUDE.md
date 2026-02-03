@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Build Commands
 
 - `pnpm install` - Install dependencies (pnpm 10.6.2+, Node v24.13.0 per .nvmrc)
@@ -9,6 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm run build` - Type check (`astro check`) then build static site to ./dist/
 - `pnpm run preview` - Preview production build locally
 - `pnpm run astro ...` - Run Astro CLI commands (e.g., `astro add`, `astro check`)
+- `pnpm run lint` - Run oxlint
+- `pnpm run fmt` - Format with oxfmt
+- `pnpm run fmt:check` - Check formatting without writing
 
 ## Architecture
 
@@ -29,7 +30,7 @@ File-based with dynamic routes:
 
 - `/articles/[...slug].astro` and `/projects/[...slug].astro` - Content pages using `getStaticPaths()`
 - `/articles/[slug]/og.png.ts` and `/projects/[slug]/og.png.ts` - Dynamic OG image generation via Sharp (SVG→PNG, 1200x600)
-- `/tags/[tag].astro` - Tag-filtered article listings
+- `/tags/[tag]/index.astro` - Tag-filtered article listings
 - `/astrowp/[slug].astro` - Legacy WordPress content pages
 
 ### Key Patterns
@@ -50,6 +51,11 @@ File-based with dynamic routes:
 ### Integrations
 
 Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_URL` env var (defaults to `https://luther.io`). Shiki syntax highlighting with line wrapping.
+
+## Environment
+
+Copy `.env` from a team member or create one. Key variables:
+- `SITE_URL` - Site base URL (defaults to `https://luther.io` if unset)
 
 ## Code Style
 
