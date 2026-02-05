@@ -1,0 +1,46 @@
+---
+interface Props {
+  title: string;
+  link: string;
+  pubDate?: Date | string;
+  contentSnippet?: string;
+  source?: string;
+}
+
+const { title, link, pubDate, contentSnippet, source } = Astro.props;
+
+let readableDate = "Recently";
+if (pubDate) {
+  const date = typeof pubDate === "string" ? new Date(pubDate) : pubDate;
+  readableDate = date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+---
+
+<article class="group">
+  <a
+    href={link}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="block p-4 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-accent/30 transition-all duration-300"
+  >
+    <h3 class="font-medium text-stone-100 group-hover:text-accent transition-colors duration-200 mb-2 leading-snug">
+      {title}
+    </h3>
+
+    <div class="flex items-center gap-2 text-xs text-stone-600 mb-2">
+      {source && <span>{source}</span>}
+      {source && <span class="text-stone-700">•</span>}
+      <time>{readableDate}</time>
+    </div>
+
+    {contentSnippet && (
+      <p class="text-sm text-stone-400 line-clamp-3 leading-relaxed">
+        {contentSnippet}
+      </p>
+    )}
+  </a>
+</article>
