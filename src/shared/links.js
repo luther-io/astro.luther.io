@@ -3,6 +3,7 @@
 export const textLinks = [
   { label: "Articles", href: "/articles/" },
   { label: "Projects", href: "/projects/" },
+  { label: "Blogroll", href: "/blogroll/" },
   { label: "About", href: "/about/" },
   // { label: "Resume", href: "/vidluther-resume.html" },
 ];
