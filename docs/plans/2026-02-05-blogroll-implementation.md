@@ -13,6 +13,7 @@
 ## Task 1: Install Dependencies
 
 **Files:**
+
 - Modify: `package.json`
 
 **Step 1: Install opml and rss-parser packages**
@@ -39,6 +40,7 @@ but commit blogroll-feature -m "deps: add opml and rss-parser for blogroll featu
 ## Task 2: Create BlogRollItem Component
 
 **Files:**
+
 - Create: `src/components/BlogRollItem.astro`
 
 **Step 1: Write the component**
@@ -95,6 +97,7 @@ but commit blogroll-feature -m "feat: add BlogRollItem component" --files <file-
 ## Task 3: Create HighlightedPost Component
 
 **Files:**
+
 - Create: `src/components/HighlightedPost.astro`
 
 **Step 1: Write the component**
@@ -168,6 +171,7 @@ but commit blogroll-feature -m "feat: add HighlightedPost component" --files <fi
 ## Task 4: Create Blogroll Page Structure
 
 **Files:**
+
 - Create: `src/pages/blogroll.astro`
 
 **Step 1: Create basic page skeleton**
@@ -284,6 +288,7 @@ but commit blogroll-feature -m "feat: add blogroll page skeleton with layout" --
 ## Task 5: Implement OPML Fetching
 
 **Files:**
+
 - Modify: `src/pages/blogroll.astro`
 
 **Step 1: Add OPML parsing imports and fetch logic**
@@ -336,9 +341,11 @@ try {
   };
 
   if (parsed.opml?.body?.outline) {
-    blogs = extractOutlines(Array.isArray(parsed.opml.body.outline)
-      ? parsed.opml.body.outline
-      : [parsed.opml.body.outline]);
+    blogs = extractOutlines(
+      Array.isArray(parsed.opml.body.outline)
+        ? parsed.opml.body.outline
+        : [parsed.opml.body.outline],
+    );
   }
 } catch (error) {
   console.error("Failed to fetch OPML:", error);
@@ -386,6 +393,7 @@ but commit blogroll-feature -m "feat: implement OPML fetching for blog roll" --f
 ## Task 6: Implement RSS Fetching
 
 **Files:**
+
 - Modify: `src/pages/blogroll.astro`
 
 **Step 1: Add RSS parser import and fetch logic**
@@ -468,6 +476,7 @@ but commit blogroll-feature -m "feat: implement RSS fetching for highlighted pos
 ## Task 7: Add Navigation Link
 
 **Files:**
+
 - Modify: `src/shared/links.js`
 
 **Step 1: Add blogroll to navigation**
@@ -504,6 +513,7 @@ but commit blogroll-feature -m "feat: add blogroll link to navigation" --files <
 ## Task 8: Manual Testing & Refinement
 
 **Files:**
+
 - Modify: `src/pages/blogroll.astro` (if adjustments needed)
 - Modify: `src/components/BlogRollItem.astro` (if adjustments needed)
 - Modify: `src/components/HighlightedPost.astro` (if adjustments needed)
@@ -513,6 +523,7 @@ but commit blogroll-feature -m "feat: add blogroll link to navigation" --files <
 Run: `pnpm run dev`
 
 Test checklist:
+
 - [ ] Desktop layout: two columns side by side
 - [ ] Mobile layout: stacks vertically (highlighted posts first)
 - [ ] Blog titles are clickable and open in new tab
@@ -546,6 +557,7 @@ but commit blogroll-feature -m "polish: refine blogroll styling and layout" --fi
 ## Task 9: Final Verification & Documentation
 
 **Files:**
+
 - Create: `docs/plans/2026-02-05-blogroll-verification.md`
 
 **Step 1: Run all checks**
@@ -566,9 +578,11 @@ Create `docs/plans/2026-02-05-blogroll-verification.md`:
 # Blogroll Feature Verification
 
 ## Completion Date
+
 [Current Date]
 
 ## Features Implemented
+
 - [x] OPML fetching from FeedLand
 - [x] RSS feed parsing for highlighted posts
 - [x] Two-column desktop layout
@@ -580,6 +594,7 @@ Create `docs/plans/2026-02-05-blogroll-verification.md`:
 - [x] Accent color generation
 
 ## Testing Results
+
 - Desktop layout: ✓
 - Mobile layout: ✓
 - External links: ✓
@@ -588,9 +603,11 @@ Create `docs/plans/2026-02-05-blogroll-verification.md`:
 - Error states: ✓
 
 ## Known Issues
+
 [List any issues or future improvements]
 
 ## Next Steps
+
 - Consider implementing option D (tabs/toggle) for comparison
 - Add RSS feed autodiscovery for blogs
 - Consider caching strategy for faster dev builds
@@ -608,6 +625,7 @@ but commit blogroll-feature -m "docs: add blogroll verification document" --file
 ## Task 10: Final Commit & Review
 
 **Files:**
+
 - All modified files
 
 **Step 1: Review all changes**
@@ -637,6 +655,7 @@ Expected: Branch pushed to remote
 **Step 4: Ready for PR or merge**
 
 Feature complete and ready for:
+
 - Creating a pull request (use @gitbutler:pr new)
 - Direct merge to main
 - Further testing before integration
