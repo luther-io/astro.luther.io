@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+  htmlUrl?: string;
+  xmlUrl?: string;
+  description?: string;
+}
+
+const { title, htmlUrl, xmlUrl, description } = Astro.props;
+const url = htmlUrl || xmlUrl || "#";
+---
+
+<div class="py-3 border-b border-white/[0.06] last:border-0">
+  <a
+    href={url}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="block group"
+  >
+    <h3 class="font-medium text-stone-100 group-hover:text-accent transition-colors duration-200 mb-1">
+      {title}
+    </h3>
+    {description && (
+      <p class="text-sm text-stone-500 leading-relaxed">
+        {description}
+      </p>
+    )}
+  </a>
+</div>
