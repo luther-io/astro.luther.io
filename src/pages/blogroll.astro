@@ -126,28 +126,10 @@ const accentColor = generateAccentColor("Blogroll");
       class="grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-8"
       style="animation: fade-up 0.5s ease-out 0.1s both;"
     >
-      <!-- Left: Blog Roll -->
-      <div>
+      <!-- Highlighted Posts (first on mobile, right on desktop) -->
+      <div class="md:order-2">
         <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
-          Blogs I'm Reading
-        </h2>
-        <div class="space-y-0">
-          {blogs.length === 0 && !opmlError && (
-            <p class="text-stone-500 text-sm">Loading blogs...</p>
-          )}
-          {opmlError && (
-            <p class="text-red-400 text-sm">Failed to load blogs: {opmlError}</p>
-          )}
-          {blogs.map((blog) => (
-            <BlogRollItem {...blog} />
-          ))}
-        </div>
-      </div>
-
-      <!-- Right: Highlighted Posts -->
-      <div>
-        <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
-          Posts Worth Sharing
+          Interesting Posts
         </h2>
         <div class="space-y-4">
           {posts.length === 0 && !rssError && (
@@ -158,6 +140,24 @@ const accentColor = generateAccentColor("Blogroll");
           )}
           {posts.map((post) => (
             <HighlightedPost {...post} />
+          ))}
+        </div>
+      </div>
+
+      <!-- Blog Roll (second on mobile, left on desktop) -->
+      <div class="md:order-1">
+        <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
+          Blogroll
+        </h2>
+        <div class="space-y-0">
+          {blogs.length === 0 && !opmlError && (
+            <p class="text-stone-500 text-sm">Loading blogs...</p>
+          )}
+          {opmlError && (
+            <p class="text-red-400 text-sm">Failed to load blogs: {opmlError}</p>
+          )}
+          {blogs.map((blog) => (
+            <BlogRollItem {...blog} />
           ))}
         </div>
       </div>
