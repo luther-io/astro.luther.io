@@ -7,160 +7,181 @@ import Parser from "rss-parser";
 
 // Fetch and parse OPML
 interface Blog {
-  title: string;
-  htmlUrl?: string;
-  xmlUrl?: string;
-  description?: string;
+    title: string;
+    htmlUrl?: string;
+    xmlUrl?: string;
+    description?: string;
 }
 
 let blogs: Blog[] = [];
 let opmlError: string | null = null;
 
 try {
-  const opmlResponse = await fetch("https://feedland.org/opml?screenname=V", {
-    signal: AbortSignal.timeout(15000),
-  });
-
-  if (!opmlResponse.ok) {
-    throw new Error(`OPML fetch failed: ${opmlResponse.status}`);
-  }
-
-  const opmlText = await opmlResponse.text();
-
-  // Parse OPML using callback-based API wrapped in Promise
-  const parsed = await new Promise((resolve, reject) => {
-    OPML.parse(opmlText, (err: any, result: any) => {
-      if (err) reject(err);
-      else resolve(result);
+    const opmlResponse = await fetch(import.meta.env.PUBLIC_FEEDLAND_OPML, {
+        signal: AbortSignal.timeout(15000),
     });
-  });
 
-  // Extract blog data from subs array
-  if (parsed.opml?.body?.subs && Array.isArray(parsed.opml.body.subs)) {
-    blogs = parsed.opml.body.subs
-      .filter((sub: any) => sub.text && sub.text !== "Things I'm Reading") // Skip the aggregated feed
-      .map((sub: any) => ({
-        title: sub.text,
-        htmlUrl: sub.htmlUrl,
-        xmlUrl: sub.xmlUrl,
-        description: sub.description,
-      }));
-  }
+    if (!opmlResponse.ok) {
+        throw new Error(`OPML fetch failed: ${opmlResponse.status}`);
+    }
+
+    const opmlText = await opmlResponse.text();
+
+    // Parse OPML using callback-based API wrapped in Promise
+    const parsed = await new Promise((resolve, reject) => {
+        OPML.parse(opmlText, (err: any, result: any) => {
+            if (err) reject(err);
+            else resolve(result);
+        });
+    });
+
+    // Extract blog data from subs array
+    if (parsed.opml?.body?.subs && Array.isArray(parsed.opml.body.subs)) {
+        blogs = parsed.opml.body.subs
+            .filter((sub: any) => sub.text && sub.text !== "Things I'm Reading") // Skip the aggregated feed
+            .map((sub: any) => ({
+                title: sub.text,
+                htmlUrl: sub.htmlUrl,
+                xmlUrl: sub.xmlUrl,
+                description: sub.description,
+            }));
+    }
 } catch (error) {
-  console.error("Failed to fetch OPML:", error);
-  opmlError = error instanceof Error ? error.message : "Unknown error";
+    console.error("Failed to fetch OPML:", error);
+    opmlError = error instanceof Error ? error.message : "Unknown error";
 }
 
 // Fetch and parse RSS feed
 interface Post {
-  title: string;
-  link: string;
-  pubDate?: string;
-  contentSnippet?: string;
-  source?: string;
+    title: string;
+    link: string;
+    pubDate?: string;
+    contentSnippet?: string;
+    source?: string;
 }
 
 let posts: Post[] = [];
 let rssError: string | null = null;
 
 try {
-  const parser = new Parser({
-    timeout: 15000,
-  });
+    const parser = new Parser({
+        timeout: 15000,
+    });
 
-  const feed = await parser.parseURL("http://data.feedland.org/feeds/V.xml");
+    const feed = await parser.parseURL(
+        import.meta.env.PUBLIC_INTERESTING_POSTS_FEED,
+    );
 
-  posts = (feed.items || []).map((item) => ({
-    title: item.title || "Untitled",
-    link: item.link || "#",
-    pubDate: item.pubDate || item.isoDate,
-    contentSnippet: item.contentSnippet || item.content,
-    source: item.creator || feed.title,
-  }));
+    posts = (feed.items || []).map((item) => ({
+        title: item.title || "Untitled",
+        link: item.link || "#",
+        pubDate: item.pubDate || item.isoDate,
+        contentSnippet: item.contentSnippet || item.content,
+        source: item.creator || feed.title,
+    }));
 } catch (error) {
-  console.error("Failed to fetch RSS:", error);
-  rssError = error instanceof Error ? error.message : "Unknown error";
+    console.error("Failed to fetch RSS:", error);
+    rssError = error instanceof Error ? error.message : "Unknown error";
 }
 
 function generateAccentColor(title: string) {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = title.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = hash % 360;
-  return `hsl(${hue}, 70%, 50%)`;
+    let hash = 0;
+    for (let i = 0; i < title.length; i++) {
+        hash = title.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const hue = hash % 360;
+    return `hsl(${hue}, 70%, 50%)`;
 }
 
 const accentColor = generateAccentColor("Blogroll");
 ---
 
 <BaseLayout
-  title="Blogroll - Blogs I'm Reading"
-  description="A collection of blogs I follow and posts worth sharing"
+    title="Blogroll - Blogs I'm Reading"
+    description="A collection of blogs I follow and posts I found interesting"
 >
-  <style define:vars={{ accentColor }}>
-    .accent {
-      color: var(--accentColor);
-    }
-    .bg-accent {
-      background-color: var(--accentColor);
-    }
-  </style>
+    <style define:vars={{ accentColor }}>
+        .accent {
+            color: var(--accentColor);
+        }
+        .bg-accent {
+            background-color: var(--accentColor);
+        }
+    </style>
 
-  <section class="max-w-7xl mx-auto px-6 py-12 sm:py-16">
-    <!-- Page Header -->
-    <div class="mb-10" style="animation: fade-up 0.5s ease-out both;">
-      <div class="flex items-center gap-4 mb-3">
-        <div class="w-8 h-[3px] rounded-full bg-accent"></div>
-        <h1 class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight">
-          Blogroll
-        </h1>
-      </div>
-      <p class="text-stone-500 text-sm sm:text-base max-w-lg leading-relaxed pl-12">
-        Blogs I'm reading and posts worth sharing.
-      </p>
-    </div>
-
-    <!-- Two Column Layout -->
-    <div
-      class="grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-8"
-      style="animation: fade-up 0.5s ease-out 0.1s both;"
-    >
-      <!-- Highlighted Posts (first on mobile, right on desktop) -->
-      <div class="md:order-2">
-        <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
-          Interesting Posts
-        </h2>
-        <div class="space-y-4">
-          {posts.length === 0 && !rssError && (
-            <p class="text-stone-500 text-sm">Loading posts...</p>
-          )}
-          {rssError && (
-            <p class="text-red-400 text-sm">Failed to load posts: {rssError}</p>
-          )}
-          {posts.map((post) => (
-            <HighlightedPost {...post} />
-          ))}
+    <section class="max-w-7xl mx-auto px-6 py-12 sm:py-16">
+        <!-- Page Header -->
+        <div class="mb-10" style="animation: fade-up 0.5s ease-out both;">
+            <div class="flex items-center gap-4 mb-3">
+                <div class="w-8 h-[3px] rounded-full bg-accent"></div>
+                <h1
+                    class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight"
+                >
+                    Blogroll
+                </h1>
+            </div>
+            <p
+                class="text-stone-500 text-sm sm:text-base max-w-lg leading-relaxed pl-12"
+            >
+                This is a collection of blogs I read regularly, along with some
+                posts that I found interesting. The interesting posts aren't
+                always from the list of blogs, but I thought they were worth
+                sharing.
+            </p>
         </div>
-      </div>
 
-      <!-- Blog Roll (second on mobile, left on desktop) -->
-      <div class="md:order-1">
-        <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
-          Blogroll
-        </h2>
-        <div class="space-y-0">
-          {blogs.length === 0 && !opmlError && (
-            <p class="text-stone-500 text-sm">Loading blogs...</p>
-          )}
-          {opmlError && (
-            <p class="text-red-400 text-sm">Failed to load blogs: {opmlError}</p>
-          )}
-          {blogs.map((blog) => (
-            <BlogRollItem {...blog} />
-          ))}
+        <!-- Two Column Layout -->
+        <div
+            class="grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-8"
+            style="animation: fade-up 0.5s ease-out 0.1s both;"
+        >
+            <!-- Highlighted Posts (first on mobile, right on desktop) -->
+            <div class="md:order-2">
+                <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
+                    Interesting Posts
+                </h2>
+                <div class="space-y-4">
+                    {
+                        posts.length === 0 && !rssError && (
+                            <p class="text-stone-500 text-sm">
+                                Loading posts...
+                            </p>
+                        )
+                    }
+                    {
+                        rssError && (
+                            <p class="text-red-400 text-sm">
+                                Failed to load posts: {rssError}
+                            </p>
+                        )
+                    }
+                    {posts.map((post) => <HighlightedPost {...post} />)}
+                </div>
+            </div>
+
+            <!-- Blog Roll (second on mobile, left on desktop) -->
+            <div class="md:order-1">
+                <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
+                    Blogroll
+                </h2>
+                <div class="space-y-0">
+                    {
+                        blogs.length === 0 && !opmlError && (
+                            <p class="text-stone-500 text-sm">
+                                Loading blogs...
+                            </p>
+                        )
+                    }
+                    {
+                        opmlError && (
+                            <p class="text-red-400 text-sm">
+                                Failed to load blogs: {opmlError}
+                            </p>
+                        )
+                    }
+                    {blogs.map((blog) => <BlogRollItem {...blog} />)}
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </section>
+    </section>
 </BaseLayout>
