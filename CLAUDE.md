@@ -55,6 +55,7 @@ Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_
 ## Environment
 
 Copy `.env` from a team member or create one. Key variables:
+
 - `SITE_URL` - Site base URL (defaults to `https://luther.io` if unset)
 
 ## Code Style
