@@ -3,6 +3,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import BlogRollItem from "@components/BlogRollItem.astro";
 import HighlightedPost from "@components/HighlightedPost.astro";
 import * as OPML from "opml";
+import Parser from "rss-parser";
 
 // Fetch and parse OPML
 interface Blog {
@@ -50,8 +51,36 @@ try {
   opmlError = error instanceof Error ? error.message : "Unknown error";
 }
 
-// Placeholder for posts - will implement next
-const posts = [];
+// Fetch and parse RSS feed
+interface Post {
+  title: string;
+  link: string;
+  pubDate?: string;
+  contentSnippet?: string;
+  source?: string;
+}
+
+let posts: Post[] = [];
+let rssError: string | null = null;
+
+try {
+  const parser = new Parser({
+    timeout: 15000,
+  });
+
+  const feed = await parser.parseURL("http://data.feedland.org/feeds/V.xml");
+
+  posts = (feed.items || []).map((item) => ({
+    title: item.title || "Untitled",
+    link: item.link || "#",
+    pubDate: item.pubDate || item.isoDate,
+    contentSnippet: item.contentSnippet || item.content,
+    source: item.creator || feed.title,
+  }));
+} catch (error) {
+  console.error("Failed to fetch RSS:", error);
+  rssError = error instanceof Error ? error.message : "Unknown error";
+}
 
 function generateAccentColor(title: string) {
   let hash = 0;
@@ -121,8 +150,11 @@ const accentColor = generateAccentColor("Blogroll");
           Posts Worth Sharing
         </h2>
         <div class="space-y-4">
-          {posts.length === 0 && (
+          {posts.length === 0 && !rssError && (
             <p class="text-stone-500 text-sm">Loading posts...</p>
+          )}
+          {rssError && (
+            <p class="text-red-400 text-sm">Failed to load posts: {rssError}</p>
           )}
           {posts.map((post) => (
             <HighlightedPost {...post} />
