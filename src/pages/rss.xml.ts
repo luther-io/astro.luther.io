@@ -1,7 +1,8 @@
+import type { APIContext } from "astro";
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 
-export async function GET(context) {
+export async function GET(context: APIContext) {
   const articles = await getCollection("articles");
   const projects = await getCollection("projects");
 
