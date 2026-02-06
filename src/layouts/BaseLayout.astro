@@ -8,37 +8,39 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 
 interface Props {
-  title?: string | undefined;
-  description?: string | undefined;
+    title?: string | undefined;
+    description?: string | undefined;
 }
 
 const { title, description, image, url, type } = Astro.props;
 ---
 
 <html lang="en">
-  <head>
-    <MetaData
-      title={title}
-      description={description}
-      image={image}
-      url={Astro.request.url}
-      type={type}
-    />
-    <script
-      defer
-      src="https://cloud.umami.is/script.js"
-      data-website-id="55b78c7d-2da3-43e6-8147-514118b68036"></script>
-  </head>
-  <body>
-    <Nav />
-    <slot />
-    <Footer />
+    <head>
+        <MetaData
+            title={title}
+            description={description}
+            image={image}
+            url={Astro.request.url}
+            type={type}
+        />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="EarthBound Misfit"
+            href={new URL("rss.xml", Astro.site)}
+        />
+    </head>
+    <body>
+        <Nav />
+        <slot />
+        <Footer />
 
-    <script>
-      // Add “loaded” class once the document has completely loaded.
-      addEventListener("load", () =>
-        document.documentElement.classList.add("loaded")
-      );
-    </script>
-  </body>
+        <script>
+            // Add “loaded” class once the document has completely loaded.
+            addEventListener("load", () =>
+                document.documentElement.classList.add("loaded"),
+            );
+        </script>
+    </body>
 </html>
