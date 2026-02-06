@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { generateOgImage } from "../../../lib/og";
 
 interface WPPost {
   slug: string;
@@ -27,32 +27,16 @@ export async function GET({ params }: AstroParams) {
     return new Response("Post not found", { status: 404 });
   }
 
-  const svg = `
-    <svg width="1200" height="600" xmlns="http://www.w3.org/2000/svg">
-      <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;display=swap');
-        .title { fill: #fff; font-size: 48px; font-weight: bold; font-family: 'Inter', sans-serif; }
-        .description { fill: #aaa; font-size: 24px; font-family: 'Inter', sans-serif; }
-        .author { fill: #4299E1; font-size: 30px; font-family: 'Inter', sans-serif; }
-        .divider { fill: #fff; font-size: 30px; font-family: 'Inter', sans-serif; }
-        .category { fill: #fff; font-size: 30px; font-family: 'Inter', sans-serif; }
-      </style>
-      <rect width="1200" height="600" fill="#000000"/>
-      <text x="60" y="100" class="title">${post.title.rendered}</text>
-      <text x="60" y="160" class="description">${post.excerpt.rendered.replace(/<[^>]*>?/gm, "").slice(0, 100)}...</text>
-      <g transform="translate(1140, 560)">
-        <text x="0" y="0" text-anchor="end" class="author">Vid Luther</text>
-        <text x="-140" y="0" text-anchor="end" class="divider">|</text>
-        <text x="-160" y="0" text-anchor="end" class="category">AstroWP</text>
-      </g>
-    </svg>
-  `;
+  const description = post.excerpt.rendered
+    .replace(/<[^>]*>?/gm, "")
+    .slice(0, 100);
 
-  const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
-
-  return new Response(pngBuffer, {
-    headers: { "Content-Type": "image/png" },
+  const buffer = await generateOgImage({
+    title: post.title.rendered,
+    description,
+    category: "AstroWP",
   });
+  return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }
 
 export async function getStaticPaths() {

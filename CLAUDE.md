@@ -2,7 +2,7 @@
 
 ## Build Commands
 
-- `pnpm install` - Install dependencies (pnpm 10.6.2+, Node v24.13.0 per .nvmrc)
+- `pnpm install` - Install dependencies (pnpm 10.28.2+, Node v24.13.0 per .nvmrc)
 - `pnpm run dev` - Start local dev server at localhost:4321
 - `pnpm run build` - Type check (`astro check`) then build static site to ./dist/
 - `pnpm run preview` - Preview production build locally
@@ -13,7 +13,7 @@
 
 ## Architecture
 
-**Static Astro site** (5.17+) deployed to Cloudflare. TypeScript strict mode, Tailwind CSS v4 (via Vite plugin), MDX for content.
+**Static Astro site** (5.17+) deployed to Netlify. TypeScript strict mode, Tailwind CSS v4 (via Vite plugin), MDX for content.
 
 ### Content Collections
 
@@ -29,15 +29,17 @@ Collections are queried via `getCollection("articles")` and rendered with `entry
 File-based with dynamic routes:
 
 - `/articles/[...slug].astro` and `/projects/[...slug].astro` - Content pages using `getStaticPaths()`
-- `/articles/[slug]/og.png.ts` and `/projects/[slug]/og.png.ts` - Dynamic OG image generation via Sharp (SVG→PNG, 1200x600)
+- `/articles/[slug]/og.png.ts`, `/projects/[slug]/og.png.ts`, `/astrowp/[slug]/og.png.ts` - OG image generation via Satori+Sharp (1200x630)
 - `/tags/[tag]/index.astro` - Tag-filtered article listings
 - `/astrowp/[slug].astro` - Legacy WordPress content pages
+- `/blogroll.astro` - Blogroll page (fetches OPML + RSS feeds at build time)
+- `/rss.xml.ts` - RSS feed endpoint for articles
 
 ### Key Patterns
 
 - **Accent colors**: Generated deterministically from content title via string hash → HSL. Passed as CSS variable `--accent-color` and used throughout prose styling.
 - **Icons**: `Icon.astro` wraps the `simple-icons` library. Pass kebab-case names (e.g., `icon="bluesky"`) which get converted to `siBluesky` format for lookup.
-- **OG images**: Each content type has an `og.png.ts` endpoint that renders an SVG template with Sharp. Uses Inter font from Google Fonts.
+- **OG images**: Shared `src/lib/og.ts` generates minimal typographic OG images using Satori + Sharp. Each content type has a thin `og.png.ts` wrapper. Inter fonts bundled in `src/lib/fonts/`.
 - **Navigation/social links**: Centralized in `src/shared/links.js` — edit there to update nav menu or social icons across the site.
 - **Reading time**: Calculated inline in article/project pages at 200 WPM.
 
@@ -48,6 +50,8 @@ File-based with dynamic routes:
 - `@pages/*` → `src/pages/`
 - `@assets/*` → `src/assets/`
 
+No alias for `src/lib/` — use relative imports for shared utilities (og.ts, og-fonts.ts).
+
 ### Integrations
 
 Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_URL` env var (defaults to `https://luther.io`). Shiki syntax highlighting with line wrapping.
@@ -57,6 +61,9 @@ Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_
 Copy `.env` from a team member or create one. Key variables:
 
 - `SITE_URL` - Site base URL (defaults to `https://luther.io` if unset)
+- `PUBLIC_WP_API_URL` - WordPress REST API base URL (used by astrowp pages)
+- `PUBLIC_FEEDLAND_OPML` - FeedLand OPML feed URL (used by blogroll)
+- `PUBLIC_INTERESTING_POSTS_FEED` - RSS feed URL for interesting posts (used by blogroll)
 
 ## Code Style
 
@@ -70,3 +77,7 @@ Copy `.env` from a team member or create one. Key variables:
 ## Skills
 
 Use the gitbutler skill to handle version control.
+
+## Gotchas
+
+- `@astrojs/cloudflare` and `@cloudflare/pages-plugin-vercel-og` are still in `package.json` from a previous Cloudflare deployment — safe to remove.
