@@ -17,6 +17,7 @@
     "@astrojs/check": "^0.9.6",
     "@astrojs/cloudflare": "^12.6.12",
     "@astrojs/mdx": "^4.3.13",
+    "@astrojs/rss": "^4.0.15",
     "@astrojs/sitemap": "^3.7.0",
     "@cloudflare/pages-plugin-vercel-og": "^0.1.2",
     "@tailwindcss/container-queries": "^0.1.1",
@@ -39,5 +40,5 @@
     "oxfmt": "^0.27.0",
     "oxlint": "latest"
   },
-  "packageManager": "pnpm@10.6.2+sha512.47870716bea1572b53df34ad8647b42962bc790ce2bf4562ba0f643237d7302a3d6a8ecef9e4bdfc01d23af1969aa90485d4cebb0b9638fa5ef1daef656f6c1b"
+  "packageManager": "pnpm@10.28.2"
 }
