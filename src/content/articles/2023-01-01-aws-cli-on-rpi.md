@@ -5,10 +5,9 @@ publishDate: "2023-01-01"
 description: How to install AWS CLI version 2 on Raspberry Pi 4"
 category: aws
 tags:
-  - linux
-  - aws-cli
+  - aws
+  - cli
   - raspberry-pi
-classes: wide
 ---
 
 The version of aws-cli that's available via apt on Raspberry Pi OS is 1.16, as [Amazon](https://docs.aws.amazon.com/cli/latest/userguide/welcome-versions.html) says version 1 is old, and is not getting new features.

@@ -26,9 +26,10 @@ const { title, description, image, url, type } = Astro.props;
         />
         <link
             rel="alternate"
-            type="application/rss+xml"
+            type="application/atom+xml"
             title="EarthBound Misfit"
-            href={new URL("rss.xml", Astro.site)}
+            href="/rss.xml"
+            )}
         />
     </head>
     <body>
