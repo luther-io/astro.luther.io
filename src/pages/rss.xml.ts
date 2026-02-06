@@ -7,18 +7,20 @@ export async function GET(context: APIContext) {
   const projects = await getCollection("projects");
 
   const allItems = [...articles, ...projects];
+  const site = context.site ?? new URL("https://luther.io");
   return rss({
     title: `Vid Luther's Corner of the Internet`,
     description: `Earthbound Misfit. I`,
-    site: context.site,
+    site: site,
+    xmlns: {
+      atom: "http://www.w3.org/2005/Atom",
+    },
     items: allItems.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
       link: `/${post.collection}/${post.slug}/`,
     })),
-
-    // (optional) inject custom xml
-    customData: `<language>en-us</language>`,
+    customData: `<language>en-us</language><atom:link href="${new URL("rss.xml", site)}" rel="self" type="application/rss+xml"/>`,
   });
 }
