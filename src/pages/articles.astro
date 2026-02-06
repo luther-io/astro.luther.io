@@ -11,6 +11,7 @@ const articles = (await getCollection("articles")).sort(
 <BaseLayout
   title="Articles written by Vid Luther on various topics"
   description="Articles written by me on various topics like aws, node, macos, php, etc."
+  image={`${import.meta.env.SITE}/articles/og.png`}
 >
   <section class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
     <!-- Page Header -->

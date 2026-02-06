@@ -29,7 +29,8 @@ Collections are queried via `getCollection("articles")` and rendered with `entry
 File-based with dynamic routes:
 
 - `/articles/[...slug].astro` and `/projects/[...slug].astro` - Content pages using `getStaticPaths()`
-- `/articles/[slug]/og.png.ts`, `/projects/[slug]/og.png.ts`, `/astrowp/[slug]/og.png.ts` - OG image generation via Satori+Sharp (1200x630)
+- `/articles/og.png.ts`, `/projects/og.png.ts` - Static OG images for listing pages (dynamic post count)
+- `/articles/[slug]/og.png.ts`, `/projects/[slug]/og.png.ts`, `/astrowp/[slug]/og.png.ts` - Per-post OG images via Satori+Sharp (1200x630)
 - `/tags/[tag]/index.astro` - Tag-filtered article listings
 - `/astrowp/[slug].astro` - Legacy WordPress content pages
 - `/blogroll.astro` - Blogroll page (fetches OPML + RSS feeds at build time)
@@ -81,3 +82,4 @@ Use the gitbutler skill to handle version control.
 ## Gotchas
 
 - `@astrojs/cloudflare` and `@cloudflare/pages-plugin-vercel-og` are still in `package.json` from a previous Cloudflare deployment — safe to remove.
+- New pages must pass `image` prop to `BaseLayout` — otherwise MetaData.astro falls back to a generic profile photo.
