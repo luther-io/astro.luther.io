@@ -3,10 +3,15 @@ import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 
 export async function GET(context: APIContext) {
-  const articles = await getCollection("articles");
-  const projects = await getCollection("projects");
+  const articles = (await getCollection("articles")).sort(
+    (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+  );
+  const projects = (await getCollection("projects")).sort(
+    (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
+  );
 
   const allItems = [...articles, ...projects];
+
   const site = context.site ?? new URL("https://luther.io");
   return rss({
     title: `EarthBound Misfit`,
@@ -17,7 +22,7 @@ export async function GET(context: APIContext) {
     },
     items: allItems.map((post) => ({
       title: post.data.title,
-      pubDate: post.data.pubDate,
+      pubDate: post.data.publishDate,
       description: post.data.description,
       link: `/${post.collection}/${post.slug}/`,
     })),
