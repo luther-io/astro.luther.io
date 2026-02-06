@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   const allItems = [...articles, ...projects];
   const site = context.site ?? new URL("https://luther.io");
   return rss({
-    title: `Vid Luther's Corner of the Internet`,
+    title: `EarthBound Misfit`,
     description: `Earthbound Misfit. I`,
     site: site,
     xmlns: {
