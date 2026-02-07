@@ -27,9 +27,7 @@ export async function GET({ params }: AstroParams) {
     return new Response("Post not found", { status: 404 });
   }
 
-  const description = post.excerpt.rendered
-    .replace(/<[^>]*>?/gm, "")
-    .slice(0, 100);
+  const description = post.excerpt.rendered.replace(/<[^>]*>?/gm, "").slice(0, 100);
 
   const buffer = await generateOgImage({
     title: post.title.rendered,

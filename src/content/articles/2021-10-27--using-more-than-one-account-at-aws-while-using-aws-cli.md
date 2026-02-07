@@ -10,8 +10,8 @@ classes: wide
 toc: false
 description: "How to switch between Amazon accounts while using the aws cli"
 publishDate: 2021-10-27
+slug: using-multiple-aws-cli-accounts
 ---
-
 I know I'm late to the game, but lately I've run into a situation where I am managing infrastructure for more than one client, and they both use AWS.
 While browsing, I've created different [Chrome profiles](https://www.techradar.com/how-to/how-to-use-profiles-in-chrome-to-keep-work-and-home-separate) for Personal,
 Client 1, and Client 2. I needed something similar for AWS, and fortunately I'm not the only one who ran into this issue.

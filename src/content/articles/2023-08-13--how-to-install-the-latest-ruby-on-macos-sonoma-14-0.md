@@ -12,9 +12,9 @@ tags:
 show_related: true
 show_date: true
 publishDate: 2023-08-13
+slug: ruby-on-mac
 last_modified_at: 2023-08-13
 ---
-
 This is an update to my older post on how to install the latest Ruby on MacOS Monterey. This post has been updated to reflect instructions for MacOS Sonoma (MacOS 14, which should be getting released or was released in the fall of 2023), depending on when you are reading this.
 
 ## Before you start

@@ -4,8 +4,8 @@ description: "How to use the find command, to make your life easier on the linux
 tags:
   - linux
 publishDate: "2022-05-16 21:05"
+slug: using-find
 ---
-
 Over the years, I've managed thousands of websites at once, so I've found myself in the position where I need to perform some investigative tasks like
 
 1. Find old directories and how big they are.

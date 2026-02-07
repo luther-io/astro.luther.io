@@ -10,12 +10,12 @@ author_profile: true
 toc: true
 date: 2021-05-25
 publishDate: 2021-08-26
+slug: tailscale-and-pihole
 description: "How to configure Tailscale with Pi-hole, so you can block ads even when you're not at home."
 header:
   #image: "/assets/images/pihole/pi-hole-stats.png"
   og_image: "/assets/images/pihole/pi-hole-stats.png"
 ---
-
 ## Intro
 
 Recently, I setup a Raspberry Pi 4 (rpi) with [Pi-hole](https://pi-hole.net) so that I wouldn't get bombarded with banner ads while I surfed the web. It works great, but only if I'm at the house using my Wifi.

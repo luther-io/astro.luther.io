@@ -9,17 +9,16 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "rename:articles": "node scripts/rename-articles.mjs",
     "lint": "oxlint",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",
-    "@astrojs/cloudflare": "^12.6.12",
     "@astrojs/mdx": "^4.3.13",
     "@astrojs/rss": "^4.0.15",
     "@astrojs/sitemap": "^3.7.0",
-    "@cloudflare/pages-plugin-vercel-og": "^0.1.2",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/vite": "^4.1.10",
     "@vercel/og": "^0.6.8",

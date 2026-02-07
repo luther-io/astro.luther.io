@@ -5,10 +5,10 @@ category: "pi-hole"
 tags:
   - "pi-hole"
 publishDate: "2022-05-16 21:05"
+slug: getting-past-adblocker-blockers
 
 description: "How to get around anti ad-block detection on sites that ask you to disable your ad blocker"
 ---
-
 As I've mentioned in a previous post I [use Pi-hole to block ads]({% post_url 2021-05-23-tailscale-pi-hole %}), but every now and then
 I run into a website that has "Anti-Adblocker technology", usually this means that as soon as I load the site, I get a modal
 window asking me to disable my ad-blocker, or pay a small fee to view the content. In this case, the site was businessinsider.com.

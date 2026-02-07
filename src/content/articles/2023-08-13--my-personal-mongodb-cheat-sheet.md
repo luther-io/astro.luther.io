@@ -6,9 +6,9 @@ tags:
 show_related: true
 show_date: true
 publishDate: 2023-08-13
+slug: mongodb-tips-and-tricks
 last_modified_at: 2023-08-13
 ---
-
 The following is my personal MongoDB Cheat Sheet
 
 ### Backups and Restores
