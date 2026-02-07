@@ -5,8 +5,8 @@ tags:
   - WordPress
   - Astro
 publishDate: 2023-12-03
+slug: astrowp
 ---
-
 ## Experiments without a head...
 
 Headless WordPress, a new frontier in website development, separates the front-end presentation layer from the back-end content management system. But what does this mean for developers and content creators? I dove into the world of Headless WordPress to uncover its potentials and challenges.

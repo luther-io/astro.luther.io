@@ -1,6 +1,7 @@
 ---
 title: "Debugging WordPress"
 publishDate: "2023-01-01"
+slug: debugging-wordpress
 description: "Tips and Tricks on how to debug WordPress sites"
 tags:
   - wordpress
@@ -11,7 +12,6 @@ categories:
 related: true
 show_date: false
 ---
-
 ### Changes to wp-config.php
 
 Copy/paste some or all of these lines into your wp-config.php

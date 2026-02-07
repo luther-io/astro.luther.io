@@ -2,13 +2,13 @@
 title: "AWS CLI Quick Reference"
 description: A cheatsheet/quick-reference on how to use the AWS CLI
 publishDate: "2023-01-01"
+slug: aws-cli-cheat-sheet
 category: aws
 tags:
   - aws
   - aws-cli
 classes: wide
 ---
-
 ### Official documentation
 
 First of all, this post is for me, and for things I do a lot, if you're trying to figure out if aws-cli is for you or not, checkout the [official documention for aws-cli](https://awscli.amazonaws.com/v2/documentation/api/latest/reference/index.html) .

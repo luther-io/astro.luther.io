@@ -8,8 +8,8 @@ tags:
   - AI
   - BrowseAbroad
 publishDate: 2026-02-01
+slug: browseabroad
 ---
-
 ## Navigating the Web Across Borders
 
 BrowseAbroad is a browser extension built for anyone living between countries. It automatically detects prices on web pages and shows currency conversions on hover.

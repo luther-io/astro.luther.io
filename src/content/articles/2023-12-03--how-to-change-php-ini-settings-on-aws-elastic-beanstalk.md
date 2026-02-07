@@ -2,11 +2,11 @@
 title: "How to change php.ini settings on AWS Elastic Beanstalk"
 description: "How to edit PHP.ini settings like upload_max_size and upload_post_size in elastic beanstalk "
 publishDate: 2023-12-03
+slug: changing-php-ini-settings-in-elastic-beanstalk
 tags:
   - aws beanstalk
   - php
 ---
-
 ## The Problem
 
 I was working on deploying an existing app from a simple EC2 instance to a managed Elastic Beanstalk Application, one of the things I needed to change was the **upload_max_size** and **post_max_size** .. unfortunately, the documentation for Beanstalk is notoriously lacking, but I was eventually able to figure out how to do this.. so here's how you would do it

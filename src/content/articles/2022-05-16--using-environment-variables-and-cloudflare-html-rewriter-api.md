@@ -7,9 +7,9 @@ tags:
   - html-rewriter api
 
 publishDate: "2022-05-16 21:05"
+slug: environment-variables-and-html-rewriter
 description: "Using environment variables and HTML Rewriter API to create a dynamic ..static.. site"
 ---
-
 Here's how you can use environment variables, and the HTML Rewriter API of Cloudflare Worker sites, to generate
 a different static HTML page based on Cloudflare environment variables.
 

@@ -56,10 +56,10 @@ Minimal typographic layout on dark background (1200x630):
 interface OgImageOptions {
   title: string;
   description?: string;
-  category: string;  // "Articles" | "Projects" | "AstroWP"
+  category: string; // "Articles" | "Projects" | "AstroWP"
 }
 
-export async function generateOgImage(options: OgImageOptions): Promise<Buffer>
+export async function generateOgImage(options: OgImageOptions): Promise<Buffer>;
 ```
 
 ### Dependencies
