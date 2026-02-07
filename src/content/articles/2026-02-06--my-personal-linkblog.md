@@ -1,64 +1,53 @@
 ---
 title: "I'm starting a linkblog"
-description: "Thoughts on netizenship, what it means to me, and some practical steps I'm taking to be a better netizen."
-author_profile: true
+description: "Resume Driven Development - Learning new tools, technologies and scratching a personal itch."
 publishDate: 2026-02-07
-slug: my-personal-linkblog
+slug: linkblog
 tags:
   - personal
-  - internet
+  - linkblog
 ---
-## What is a linkblog? 
+## What is a linkblog?
 
-According to Wikipedia (https://en.wikipedia.org/wiki/Linklog)
+A linkblog (sometimes called a **linklog**) is a blog where each post points to an external link, with a short note or summary. Here’s the definition from [Wikipedia](https://en.wikipedia.org/wiki/Linklog).
 
-> A linklog is a type of blog which is meant to act as a linked list. Common practice is for the post titles to link directly to an external URL, and the content of the post includes information to complement the associated URL
+Here are some examples and articles for context: 
+- [Micro.blog’s linkblogging guide](https://book.micro.blog/linkblogging/)
+- [Simon Willison on linkblogs](https://simonwillison.net/2024/Dec/22/link-blog/)
+- [Luke Alex Davis: why I started one](https://lukealexdavis.co.uk/posts/i-started-a-linkblog/)
 
-Here are some explanations of what and why people have a linkblog:
+## What Do I Hope to Accomplish?
 
-- https://book.micro.blog/linkblogging/
-- https://simonwillison.net/2024/Dec/22/link-blog/
-- https://lukealexdavis.co.uk/posts/i-started-a-linkblog/ 
+1. I want to be able to bookmark articles I find interesting with a summary or note of why I found it interesting. 
+1. I want to be able to look through those bookmarks based on my summary and notes.
+1. I want to populate the [blogroll](/blogroll) section of my site with those articles. Because sharing is caring. 
 
-## Yet Another Link Blog? 
+Basically, I want my own [Del.icio.us](https://en.wikipedia.org/wiki/Delicious_(website))
 
-Yes, I know there are many linkblogs out there, but I wanted to create one that is specifically tailored to my needs and interests. 
+## Why not use an existing service?
 
-I was reading a post by Anil Dash (https://anildash.com/) and he said something along the lines of 
-> "don't let your job get in the way of your career"
+1. **Feedland** — This is what gave me the lightbulb moment, but adding links on mobile is way too cumbersome.
+2. **Micro.blog** — I like the idea, but it does too much for my tastes. As antisocial as it is, it's too social for me. 
+3. **RDD** - Resume Driven Development. 
 
-I tried out multiple services, they're all have their own strengths and weaknesses, but they didn't do what I wanted. 
-I also have an interest in learning TypeScript, NestJS and I need to get better at using AI agents to help me with coding tasks.
+## Resume Driven Development 
 
-### What do I want? 
+As [Anil Dash says](https://www.anildash.com/2026/01/05/a-tech-career-in-2026/): 
+> “don’t let your job get in the way of your career.” 
 
-As I browse the web and find interesting articles, I want to share them on my website. Sometimes with a short summary of what I learned from the article.
+This is a great way for me to learn TypeScript, NestJS, Supabase, and AWS AppRunner. As I learn this stack, I'll be able to make more informed decisions on when and how to use them at my job. 
 
-Sounds simple enough, there are Feedland and Micro.blog are services that come to mind. But they have some issues that don't help me out. 
+I could have chosen a different stack, but this is what I think this is the natural progression for 
+someone like me. 
 
-1. Feedland - The bookmarklet is great, but it doesn't work on mobile devices and other apps like NetNewsWire. It's on brand for Dave though, since he's all about things being on the web and accessible through a simple browser. 
-2. Micro blog - Has an iOS app that works really well, but the RSS feed for the links sends you back to my micro.blog instance, which is not what I want. 
-3. I really want to learn some technology that is new to me, as Anil said, my job has kept me from advancing my career, So think of this as RDD (Resume Drive Development)
+Perl → PHP → MERN → TypeScript + NestJS + Supabase + AWS AppRunner
 
-### Old Stack 
+## Why not “vibe code” it?
 
-For the past 4 years, I've been working on a project that uses the MERN stack with JavaScript. It's 2026, lots has changed and 
-I want to learn new things. 
+Vibe coding is a great way to build proof of concepts, and I did actually do that in the beginning. But I want to understand the underlying principles and learn from the AI agents, as opposed to just conversing with them and having them build the entire thing for me.
 
-### The New Stack 
-After doing a lot of research (talking to Claude, ChatGPT, and Gemini) I've decided to use the following technologies:
+## Build In Public
 
-- TypeScript
-- NestJS
-- Supabase
-- AWS AppRunner
+I plan on building this in public — Here is the [Linblog](https://github.com/vidluther/linkblog) repository.
 
-### Why not Vibe Code it? 
-
-Since it's 2026, why don't I just "vibe code" the thing with claude code cli, or some other agent? 
-
-I'm definitely going to use AI to help me write the code, but it's not going to be vibe coded, because I need to learn and understand how to use AI agents effectively, this means I need to flesh out the requirements myself, and then be able to communicate those requirements effectively with AI. 
-
-The days of writing code line by line are over, being able to communicate with AI agents is the future.
-
-Before I write a single line of code, or have AI write it, I need to understand the requirements myself, set a goal, and then communicate the requirements with the world, and then an AI agent.
+I'd love any feedback along the way.
