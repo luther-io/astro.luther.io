@@ -13,7 +13,7 @@
 
 ## Architecture
 
-**Static Astro site** (5.17+) deployed to Netlify. TypeScript strict mode, Tailwind CSS v4 (via Vite plugin), MDX for content.
+**Static Astro site** (5.17+) outputting to `./dist`. Compatible with Cloudflare Pages (via `_redirects`). TypeScript strict mode, Tailwind CSS v4, MDX for content.
 
 ### Content Collections
 
@@ -40,7 +40,7 @@ File-based with dynamic routes:
 
 - **Accent colors**: Generated deterministically from content title via string hash → HSL. Passed as CSS variable `--accent-color` and used throughout prose styling.
 - **Icons**: `Icon.astro` wraps the `simple-icons` library. Pass kebab-case names (e.g., `icon="bluesky"`) which get converted to `siBluesky` format for lookup.
-- **OG images**: Shared `src/lib/og.ts` generates minimal typographic OG images using Satori + Sharp. Each content type has a thin `og.png.ts` wrapper. Inter fonts bundled in `src/lib/fonts/`.
+- **OG images**: Shared `src/lib/og.ts` generates minimal typographic OG images using Satori + Sharp directly. Each content type has a thin `og.png.ts` wrapper. Inter fonts bundled in `src/lib/fonts/`.
 - **Navigation/social links**: Centralized in `src/shared/links.js` — edit there to update nav menu or social icons across the site.
 - **Reading time**: Calculated inline in article/project pages at 200 WPM.
 
@@ -81,5 +81,4 @@ Use the gitbutler skill to handle version control.
 
 ## Gotchas
 
-- `@astrojs/cloudflare` and `@cloudflare/pages-plugin-vercel-og` are still in `package.json` from a previous Cloudflare deployment — safe to remove.
 - New pages must pass `image` prop to `BaseLayout` — otherwise MetaData.astro falls back to a generic profile photo.
