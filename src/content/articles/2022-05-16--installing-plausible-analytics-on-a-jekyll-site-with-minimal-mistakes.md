@@ -8,6 +8,7 @@ slug: plausible-analytics-with-jekyll
 description: "Installing Plausible Analytics with Jekyll and Minimal Mistakes"
 show_date: true
 ---
+
 It seems these days you need to be certified by Google to setup Google Analytics for your webiste. With [Plausible Analytics](https://plausible.io) you sign up, add less than 1KB of code to your site, and you're up and running.
 
 For those who don't know, [Plausible Analytics](https://plausible.io) is a relatively new, web analytics company/service, what makes them special to me aside from ease of use, is that they're committed to privacy first, GDPR compliance, and they aren't tracking you or I across the web. Their business model doesn't not have a free tier, website owners pay a very reasonable fee, and in return they get simple analytics about how well their website is doing. For the advanced SEO guys, they also [integrate with Google Search Console](https://plausible.io/docs/google-search-console-integration).

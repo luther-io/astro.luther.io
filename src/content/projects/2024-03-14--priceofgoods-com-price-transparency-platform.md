@@ -8,6 +8,7 @@ tags:
 publishDate: 2024-03-14
 slug: priceofgoods
 ---
+
 ## Tracking Price Trends in Real-Time
 
 This website provides insights into prices of goods in the USA, including meats, dairy, fruits and vegetables, and energy.

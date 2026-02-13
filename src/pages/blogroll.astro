@@ -56,7 +56,7 @@ interface Post {
     title: string;
     link: string;
     pubDate?: string;
-    contentSnippet?: string;
+    summary?: string;
     source?: string;
 }
 
@@ -76,7 +76,7 @@ try {
         title: item.title || "Untitled",
         link: item.link || "#",
         pubDate: item.pubDate || item.isoDate,
-        contentSnippet: item.contentSnippet || item.content,
+        summary: item.summary || item.content,
         source: item.creator || feed.title,
     }));
 } catch (error) {
@@ -94,6 +94,9 @@ function generateAccentColor(title: string) {
 }
 
 const accentColor = generateAccentColor("Blogroll");
+
+const POSTS_PER_PAGE = 7;
+const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
 ---
 
 <BaseLayout
@@ -140,7 +143,7 @@ const accentColor = generateAccentColor("Blogroll");
                 <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
                     Interesting Posts
                 </h2>
-                <div class="space-y-4">
+                <div class="space-y-4" id="posts-container">
                     {
                         posts.length === 0 && !rssError && (
                             <p class="text-stone-500 text-sm">
@@ -155,8 +158,56 @@ const accentColor = generateAccentColor("Blogroll");
                             </p>
                         )
                     }
-                    {posts.map((post) => <HighlightedPost {...post} />)}
+                    {
+                        posts.map((post, i) => (
+                            <div data-page={Math.floor(i / POSTS_PER_PAGE) + 1}>
+                                <HighlightedPost {...post} />
+                            </div>
+                        ))
+                    }
                 </div>
+
+                {
+                    totalPages > 1 && (
+                        <nav
+                            id="pagination"
+                            class="flex items-center justify-center gap-2 mt-6"
+                            aria-label="Interesting posts pagination"
+                        >
+                            <button
+                                id="prev-btn"
+                                class="px-3 py-1.5 text-sm rounded-md border border-white/[0.06] bg-white/[0.02] text-stone-400 hover:bg-white/[0.06] hover:text-stone-200 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.02] disabled:hover:text-stone-400"
+                                disabled
+                            >
+                                Prev
+                            </button>
+                            <div
+                                id="page-numbers"
+                                class="flex items-center gap-1"
+                            >
+                                {Array.from({ length: totalPages }, (_, i) => (
+                                    <button
+                                        class:list={[
+                                            "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200",
+                                            i === 0
+                                                ? "bg-accent/20 text-accent border border-accent/30"
+                                                : "text-stone-500 hover:text-stone-300 hover:bg-white/[0.04] border border-transparent",
+                                        ]}
+                                        data-page-btn={i + 1}
+                                    >
+                                        {i + 1}
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                id="next-btn"
+                                class="px-3 py-1.5 text-sm rounded-md border border-white/[0.06] bg-white/[0.02] text-stone-400 hover:bg-white/[0.06] hover:text-stone-200 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.02] disabled:hover:text-stone-400"
+                            >
+                                Next
+                            </button>
+                        </nav>
+                    )
+                }
             </div>
 
             <!-- Blog Roll (second on mobile, left on desktop) -->
@@ -184,4 +235,66 @@ const accentColor = generateAccentColor("Blogroll");
             </div>
         </div>
     </section>
+
+    <script>
+        function initPagination() {
+            const container = document.getElementById("posts-container");
+            const pagination = document.getElementById("pagination");
+            if (!container || !pagination) return;
+
+            const prevBtn = document.getElementById(
+                "prev-btn",
+            ) as HTMLButtonElement;
+            const nextBtn = document.getElementById(
+                "next-btn",
+            ) as HTMLButtonElement;
+            const pageBtns =
+                pagination.querySelectorAll<HTMLButtonElement>(
+                    "[data-page-btn]",
+                );
+            const allPosts =
+                container.querySelectorAll<HTMLElement>("[data-page]");
+            const totalPages = pageBtns.length;
+            let currentPage = 1;
+
+            function showPage(page: number) {
+                currentPage = page;
+
+                allPosts.forEach((post) => {
+                    post.style.display =
+                        post.dataset.page === String(page) ? "" : "none";
+                });
+
+                prevBtn.disabled = page === 1;
+                nextBtn.disabled = page === totalPages;
+
+                pageBtns.forEach((btn) => {
+                    const isActive = btn.dataset.pageBtn === String(page);
+                    btn.className = isActive
+                        ? "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 bg-accent/20 text-accent border border-accent/30"
+                        : "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 text-stone-500 hover:text-stone-300 hover:bg-white/[0.04] border border-transparent";
+                });
+            }
+
+            prevBtn.addEventListener("click", () => {
+                if (currentPage > 1) showPage(currentPage - 1);
+            });
+
+            nextBtn.addEventListener("click", () => {
+                if (currentPage < totalPages) showPage(currentPage + 1);
+            });
+
+            pageBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const page = Number(btn.dataset.pageBtn);
+                    if (page) showPage(page);
+                });
+            });
+
+            // Hide all except page 1 on load
+            showPage(1);
+        }
+
+        initPagination();
+    </script>
 </BaseLayout>

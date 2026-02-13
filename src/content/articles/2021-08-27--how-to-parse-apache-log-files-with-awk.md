@@ -11,6 +11,7 @@ slug: parsing-apache-logs
 tags:
   - awk
 ---
+
 Every now and then, I find myself looking at a bunch of apache/nginx webserver logs trying to make sense of some spike in traffic, or some odd behaviour on the server.
 In order to do that efficiently, I need to be able to extrapolate some information from the logs very quickly. The fastest way to do this in my opinion is by using awk.
 

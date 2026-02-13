@@ -9,6 +9,7 @@ publishDate: 2022-05-15
 slug: rpi-screenhacks
 description: "Screen hacks for your Raspberry Pi"
 ---
+
 The following are hacks I need to keep in mind while using my Raspberry Pi, these hacks work for me, they may or may not work for you.
 To help you make sure we're talking to apples, I'll give you a run down of my hardware setup.
 

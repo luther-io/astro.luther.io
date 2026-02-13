@@ -10,6 +10,7 @@ tags:
   - cli
   - raspberry-pi
 ---
+
 The version of aws-cli that's available via apt on Raspberry Pi OS is 1.16, as [Amazon](https://docs.aws.amazon.com/cli/latest/userguide/welcome-versions.html) says version 1 is old, and is not getting new features.
 
 Their install instructions have a version for ARM, but it's for aarch64, not armhf, so their instructions don't work on our rpi. So here's what you need to do to install the latest stable version on your pi.

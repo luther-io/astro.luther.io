@@ -7,6 +7,7 @@ tags:
   - aws beanstalk
   - php
 ---
+
 ## The Problem
 
 I was working on deploying an existing app from a simple EC2 instance to a managed Elastic Beanstalk Application, one of the things I needed to change was the **upload_max_size** and **post_max_size** .. unfortunately, the documentation for Beanstalk is notoriously lacking, but I was eventually able to figure out how to do this.. so here's how you would do it
