@@ -12,6 +12,7 @@ description: "How to keep your resumé in a Markdown file, but share it in HTML 
 publishDate: 2021-10-05
 slug: markdown-resume
 ---
+
 ## Introducing Markdown resumé
 
 [Markdown Resumé](https://github.com/vidluther/markdown-resume) is a Github Template repository that you can use to edit your resumé in Markdown, and once you're done, it will give you the resumé in HTML and PDF formats.

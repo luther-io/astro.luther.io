@@ -10,6 +10,7 @@ tags:
 header:
   og_image: "/assets/images/macos/list-of-hidden-emails.png"
 ---
+
 When Apple releases MacOS 12 (Monterey), and iOS 15 in the fall of 2021, it will also release "iCloud +" which has a handy feature called "Hide My Email". This post sheds some light into what it is, and how it works.
 
 According to [Apple](https://www.apple.com/macos/monterey-preview/features/)...

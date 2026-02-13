@@ -12,6 +12,7 @@ categories:
 related: true
 show_date: false
 ---
+
 ### Changes to wp-config.php
 
 Copy/paste some or all of these lines into your wp-config.php

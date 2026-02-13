@@ -8,6 +8,7 @@ tags:
   - personal
   - internet
 ---
+
 Andrej Karpathy recently [tweeted](https://x.com/karpathy/status/2018043254986703167) about using RSS again, and it resonated deeply with me. I realized that I went from being a netizen, to a lurker.
 
 #### [Netizen](https://en.wikipedia.org/wiki/Netizen)

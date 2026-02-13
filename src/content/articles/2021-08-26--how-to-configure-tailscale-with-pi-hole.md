@@ -16,6 +16,7 @@ header:
   #image: "/assets/images/pihole/pi-hole-stats.png"
   og_image: "/assets/images/pihole/pi-hole-stats.png"
 ---
+
 ## Intro
 
 Recently, I setup a Raspberry Pi 4 (rpi) with [Pi-hole](https://pi-hole.net) so that I wouldn't get bombarded with banner ads while I surfed the web. It works great, but only if I'm at the house using my Wifi.

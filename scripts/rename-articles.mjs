@@ -9,7 +9,7 @@ const root = process.cwd();
 const collectionDir = path.join(root, "src", "content", collection);
 
 const files = (await fs.readdir(collectionDir)).filter(
-  (file) => file.endsWith(".md") || file.endsWith(".mdx")
+  (file) => file.endsWith(".md") || file.endsWith(".mdx"),
 );
 
 const planned = [];
@@ -60,15 +60,9 @@ for (const file of files) {
   let updatedContent = raw;
 
   if (!existingSlug) {
-    const updatedLines = insertSlugLine(
-      frontmatter.lines,
-      desiredSlug
-    );
+    const updatedLines = insertSlugLine(frontmatter.lines, desiredSlug);
     const updatedFrontmatter = updatedLines.join("\n");
-    updatedContent = raw.replace(
-      frontmatter.rawBlock,
-      `---\n${updatedFrontmatter}\n---\n`
-    );
+    updatedContent = raw.replace(frontmatter.rawBlock, `---\n${updatedFrontmatter}\n---\n`);
     contentChanged = true;
   }
 
@@ -165,10 +159,7 @@ function getScalarValue(lines, key) {
   if (idx === -1) return null;
   const raw = lines[idx].replace(new RegExp(`^${key}\\s*:\\s*`), "").trim();
   if (!raw || raw.startsWith("|") || raw.startsWith(">")) return null;
-  if (
-    (raw.startsWith('"') && raw.endsWith('"')) ||
-    (raw.startsWith("'") && raw.endsWith("'"))
-  ) {
+  if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
     return raw.slice(1, -1);
   }
   return raw;
