@@ -3,6 +3,7 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "@components/Icon.astro";
 import Pill from "@components/Pill.astro";
+import RelatedArticles from "@components/RelatedArticles.astro";
 
 interface Props {
   entry: CollectionEntry<"articles">;
@@ -105,6 +106,8 @@ const accentColor = generateAccentColor(entry.data.title);
       <div class="prose prose-lg max-w-none">
         <Content />
       </div>
+
+      <RelatedArticles entry={entry} />
 
       <!-- Footer -->
       <footer class="mt-14 pt-6 border-t border-white/[0.06]">

@@ -1,0 +1,45 @@
+---
+import { type CollectionEntry, getCollection, getEntries } from "astro:content";
+import ArticlePreview from "@components/ArticlePreview.astro";
+
+interface Props {
+  entry: CollectionEntry<"articles">;
+}
+
+const { entry } = Astro.props;
+const MAX_RELATED = 3;
+
+let related: CollectionEntry<"articles">[] = [];
+
+if (entry.data.relatedArticles) {
+  related = await getEntries(entry.data.relatedArticles);
+} else {
+  const allArticles = await getCollection("articles");
+  const currentTags = new Set(entry.data.tags);
+
+  const scored = allArticles
+    .filter((a) => a.slug !== entry.slug)
+    .map((a) => ({
+      article: a,
+      sharedTags: a.data.tags.filter((t) => currentTags.has(t)).length,
+    }))
+    .filter((a) => a.sharedTags > 0)
+    .sort((a, b) =>
+      b.sharedTags - a.sharedTags ||
+      b.article.data.publishDate.getTime() - a.article.data.publishDate.getTime()
+    );
+
+  related = scored.slice(0, MAX_RELATED).map((s) => s.article);
+}
+---
+
+{related.length > 0 && (
+  <section class="mt-14 pt-8 border-t border-white/[0.06]">
+    <h2 class="font-display font-bold text-lg text-stone-200 mb-6">Related Articles</h2>
+    <div class="grid gap-4">
+      {related.map((article) => (
+        <ArticlePreview article={article} />
+      ))}
+    </div>
+  </section>
+)}

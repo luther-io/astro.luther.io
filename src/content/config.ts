@@ -1,4 +1,4 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection, reference, z } from "astro:content";
 
 export const collections = {
   articles: defineCollection({
@@ -9,6 +9,7 @@ export const collections = {
       tags: z.array(z.string()),
       img: z.string().optional(),
       img_alt: z.string().optional(),
+      relatedArticles: z.array(reference("articles")).optional(),
     }),
   }),
   projects: defineCollection({
