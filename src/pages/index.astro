@@ -5,6 +5,8 @@ import FeedLinkCard from "@components/FeedLinkCard.astro";
 import { getFeedItems } from "../lib/feed";
 
 const items = await getFeedItems();
+const articles = items.filter((item) => item.type === "article");
+const links = items.filter((item) => item.type === "link");
 ---
 
 <BaseLayout
@@ -12,7 +14,7 @@ const items = await getFeedItems();
   description="Articles and interesting links from Vid Luther"
 >
   <!-- Hero -->
-  <section class="relative border-b border-white/[0.06]">
+  <section class="relative border-b border-[#e0dcd5]">
     <div class="max-w-6xl mx-auto px-6 py-10 sm:py-14">
       <div
         class="flex flex-col sm:flex-row items-center sm:items-start gap-6"
@@ -22,28 +24,28 @@ const items = await getFeedItems();
         <img
           src="/assets/me-polo.webp"
           alt="Vid Luther"
-          class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-[#0c0a09] shrink-0"
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-[#faf9f7] shrink-0"
         />
 
         <!-- Text -->
         <div class="text-center sm:text-left">
           <h1
-            class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-stone-50 mb-2"
+            class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#1a1a1a] mb-2"
           >
             Vid Luther
           </h1>
           <p
-            class="font-accent italic text-base sm:text-lg text-stone-500 mb-3 leading-relaxed"
+            class="font-accent italic text-base sm:text-lg text-[#6b6b6b] mb-3 leading-relaxed"
           >
             "Tongue Tied and Twisted, just an earthbound misfit, I."
           </p>
           <div
-            class="flex items-center justify-center sm:justify-start gap-2 text-xs text-stone-600 font-medium tracking-wide"
+            class="flex items-center justify-center sm:justify-start gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide"
           >
             <span>DevOps</span>
-            <span class="text-accent/40">&middot;</span>
+            <span class="text-accent/60">&middot;</span>
             <span>Infrastructure</span>
-            <span class="text-accent/40">&middot;</span>
+            <span class="text-accent/60">&middot;</span>
             <span>Open Source</span>
           </div>
         </div>
@@ -51,43 +53,15 @@ const items = await getFeedItems();
     </div>
   </section>
 
-  <section class="max-w-[760px] mx-auto px-6 py-10">
-    <!-- Section label -->
-    <p class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
-      Articles and Links I Found Interesting
-    </p>
-
-    <!-- Filter pills -->
-    <div class="flex gap-2 flex-wrap mb-8" id="filter-pills">
-      <button
-        class="filter-pill active font-display text-xs px-3.5 py-1.5 border rounded-full cursor-pointer transition-all duration-200 bg-text text-bg border-text"
-        data-filter="all"
-      >
-        All
-      </button>
-      <button
-        class="filter-pill font-display text-xs px-3.5 py-1.5 border rounded-full cursor-pointer transition-all duration-200 bg-transparent text-muted border-border-subtle hover:border-text hover:text-text"
-        data-filter="article"
-      >
-        Articles
-      </button>
-      <button
-        class="filter-pill font-display text-xs px-3.5 py-1.5 border rounded-full cursor-pointer transition-all duration-200 bg-transparent text-muted border-border-subtle hover:border-text hover:text-text"
-        data-filter="link"
-      >
-        Links
-      </button>
-    </div>
-
-    <!-- Feed -->
-    <div class="flex flex-col gap-0" id="feed">
-      {items.map((item) => (
-        <div
-          data-type={item.type}
-          data-tags={item.tags.join(",")}
-          class="feed-entry"
-        >
-          {item.type === "article" && item.slug ? (
+  <section class="max-w-6xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-10">
+      <!-- Articles -->
+      <div>
+        <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
+          Articles
+        </h2>
+        <div class="flex flex-col gap-0">
+          {articles.map((item) => item.slug && (
             <FeedArticleCard
               title={item.title}
               slug={item.slug}
@@ -95,7 +69,17 @@ const items = await getFeedItems();
               date={item.date}
               tags={item.tags}
             />
-          ) : item.type === "link" && item.url ? (
+          ))}
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
+          Links I Found Interesting
+        </h2>
+        <div class="flex flex-col gap-2">
+          {links.map((item) => item.url && (
             <FeedLinkCard
               title={item.title}
               url={item.url}
@@ -104,42 +88,9 @@ const items = await getFeedItems();
               date={item.date}
               tags={item.tags}
             />
-          ) : null}
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   </section>
-
-  <script>
-    function initFilters() {
-      const pills = document.querySelectorAll<HTMLButtonElement>(".filter-pill");
-      const entries = document.querySelectorAll<HTMLElement>(".feed-entry");
-
-      function setActive(pill: HTMLButtonElement) {
-        pills.forEach((p) => {
-          p.classList.remove("active", "bg-text", "text-bg", "border-text");
-          p.classList.add("bg-transparent", "text-muted", "border-border-subtle");
-        });
-        pill.classList.remove("bg-transparent", "text-muted", "border-border-subtle");
-        pill.classList.add("active", "bg-text", "text-bg", "border-text");
-      }
-
-      function applyFilter(filter: string) {
-        entries.forEach((entry) => {
-          const type = entry.dataset.type || "";
-          const show = filter === "all" || type === filter;
-          entry.style.display = show ? "" : "none";
-        });
-      }
-
-      pills.forEach((pill) => {
-        pill.addEventListener("click", () => {
-          setActive(pill);
-          applyFilter(pill.dataset.filter || "all");
-        });
-      });
-    }
-
-    initFilters();
-  </script>
 </BaseLayout>

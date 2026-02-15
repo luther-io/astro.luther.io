@@ -118,13 +118,13 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
             <div class="flex items-center gap-4 mb-3">
                 <div class="w-8 h-[3px] rounded-full bg-accent"></div>
                 <h1
-                    class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight"
+                    class="font-display font-bold text-2xl sm:text-3xl text-[#1a1a1a] tracking-tight"
                 >
                     Blogroll
                 </h1>
             </div>
             <p
-                class="text-stone-500 text-sm sm:text-base max-w-lg leading-relaxed pl-12"
+                class="text-[#6b6b6b] text-sm sm:text-base max-w-lg leading-relaxed pl-12"
             >
                 This is a collection of blogs I read regularly, along with some
                 posts that I found interesting. The interesting posts aren't
@@ -140,13 +140,13 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
         >
             <!-- Highlighted Posts (first on mobile, right on desktop) -->
             <div class="md:order-2">
-                <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
+                <h2 class="font-display font-bold text-xl text-[#1a1a1a] mb-4">
                     Interesting Posts
                 </h2>
                 <div class="space-y-4" id="posts-container">
                     {
                         posts.length === 0 && !rssError && (
-                            <p class="text-stone-500 text-sm">
+                            <p class="text-[#6b6b6b] text-sm">
                                 Loading posts...
                             </p>
                         )
@@ -176,7 +176,7 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                         >
                             <button
                                 id="prev-btn"
-                                class="px-3 py-1.5 text-sm rounded-md border border-white/[0.06] bg-white/[0.02] text-stone-400 hover:bg-white/[0.06] hover:text-stone-200 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.02] disabled:hover:text-stone-400"
+                                class="px-3 py-1.5 text-sm rounded-md border border-[#e0dcd5] bg-transparent text-[#6b6b6b] hover:bg-[#f0ede8] hover:text-[#1a1a1a] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#6b6b6b]"
                                 disabled
                             >
                                 Prev
@@ -191,7 +191,7 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                                             "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200",
                                             i === 0
                                                 ? "bg-accent/20 text-accent border border-accent/30"
-                                                : "text-stone-500 hover:text-stone-300 hover:bg-white/[0.04] border border-transparent",
+                                                : "text-[#6b6b6b] hover:text-[#1a1a1a] hover:bg-[#f0ede8] border border-transparent",
                                         ]}
                                         data-page-btn={i + 1}
                                     >
@@ -201,7 +201,7 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                             </div>
                             <button
                                 id="next-btn"
-                                class="px-3 py-1.5 text-sm rounded-md border border-white/[0.06] bg-white/[0.02] text-stone-400 hover:bg-white/[0.06] hover:text-stone-200 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.02] disabled:hover:text-stone-400"
+                                class="px-3 py-1.5 text-sm rounded-md border border-[#e0dcd5] bg-transparent text-[#6b6b6b] hover:bg-[#f0ede8] hover:text-[#1a1a1a] transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#6b6b6b]"
                             >
                                 Next
                             </button>
@@ -212,13 +212,13 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
 
             <!-- Blog Roll (second on mobile, left on desktop) -->
             <div class="md:order-1">
-                <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
+                <h2 class="font-display font-bold text-xl text-[#1a1a1a] mb-4">
                     Blogroll
                 </h2>
                 <div class="space-y-0">
                     {
                         blogs.length === 0 && !opmlError && (
-                            <p class="text-stone-500 text-sm">
+                            <p class="text-[#6b6b6b] text-sm">
                                 Loading blogs...
                             </p>
                         )
@@ -272,7 +272,7 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                     const isActive = btn.dataset.pageBtn === String(page);
                     btn.className = isActive
                         ? "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 bg-accent/20 text-accent border border-accent/30"
-                        : "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 text-stone-500 hover:text-stone-300 hover:bg-white/[0.04] border border-transparent";
+                        : "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 text-[#6b6b6b] hover:text-[#1a1a1a] hover:bg-[#f0ede8] border border-transparent";
                 });
             }
 

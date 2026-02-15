@@ -45,11 +45,11 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
 >
   <article style={`--accent-color: ${accentColor}`}>
     <!-- Project Header -->
-    <header class="bg-surface border-b border-white/[0.08]">
+    <header class="bg-surface border-b border-[#e0dcd5]">
       <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
         <!-- Breadcrumb -->
         <nav class="flex items-center gap-2 text-sm mb-8">
-          <a href="/projects/" class="text-stone-500 hover:text-accent transition-colors flex items-center gap-1.5">
+          <a href="/projects/" class="text-[#6b6b6b] hover:text-accent transition-colors flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
@@ -61,11 +61,11 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
         <div class="flex items-start gap-4">
           <div class="w-[3px] rounded-full shrink-0 mt-1 self-stretch" style={`background-color: ${accentColor}`}></div>
           <div>
-            <h1 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-stone-50 mb-4 leading-snug">
+            <h1 class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-[#1a1a1a] mb-4 leading-snug">
               {entry.data.title}
             </h1>
             {entry.data.description && (
-              <p class="text-stone-400 text-base sm:text-lg leading-relaxed max-w-2xl mb-6">
+              <p class="text-[#6b6b6b] text-base sm:text-lg leading-relaxed max-w-2xl mb-6">
                 {entry.data.description}
               </p>
             )}
@@ -79,8 +79,8 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
                   </a>
                 ))}
               </div>
-              <span class="text-stone-700">&middot;</span>
-              <span class="text-xs text-stone-500 font-medium tracking-wide uppercase">{formattedDate}</span>
+              <span class="text-[#e0dcd5]">&middot;</span>
+              <span class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase">{formattedDate}</span>
             </div>
           </div>
         </div>
@@ -94,10 +94,10 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
       </div>
 
       <!-- Footer -->
-      <footer class="mt-14 pt-6 border-t border-white/[0.06]">
+      <footer class="mt-14 pt-6 border-t border-[#e0dcd5]">
         <a
           href="/projects/"
-          class="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-accent transition-colors"
+          class="inline-flex items-center gap-2 text-sm font-medium text-[#6b6b6b] hover:text-accent transition-colors"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
@@ -110,20 +110,20 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
 </BaseLayout>
 
 <style>
-  /* Dark prose overrides */
+  /* Light prose overrides */
   :global(.prose) {
     font-size: 1.125rem;
     line-height: 1.8;
   }
 
   :global(.prose p) {
-    color: #d6d3d1;
+    color: #333;
     margin-top: 1.5rem;
     margin-bottom: 1.5rem;
   }
 
   :global(.prose h2) {
-    color: #f5f5f4;
+    color: #1a1a1a;
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.6rem;
@@ -141,12 +141,12 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     bottom: 0;
     height: 2px;
     width: 1.5rem;
-    background-color: var(--accent-color, #f97316);
+    background-color: var(--accent-color, #c44d2b);
     border-radius: 1px;
   }
 
   :global(.prose h3) {
-    color: #e7e5e4;
+    color: #1a1a1a;
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 1.35rem;
@@ -156,7 +156,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   }
 
   :global(.prose h4) {
-    color: #e7e5e4;
+    color: #1a1a1a;
     font-weight: 600;
     font-size: 1.15rem;
     margin-top: 1.75rem;
@@ -164,7 +164,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   }
 
   :global(.prose strong) {
-    color: #f5f5f4;
+    color: #1a1a1a;
     font-weight: 600;
   }
 
@@ -180,35 +180,35 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   }
 
   :global(.prose li) {
-    color: #d6d3d1;
+    color: #333;
     margin-top: 0.4rem;
     margin-bottom: 0.4rem;
     padding-left: 0.25rem;
   }
 
   :global(.prose a) {
-    color: var(--accent-color, #f97316);
+    color: var(--accent-color, #c44d2b);
     text-decoration: none;
     font-weight: 500;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent-color, #f97316) 40%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-color, #c44d2b) 40%, transparent);
     transition: all 0.2s ease;
   }
 
   :global(.prose a:hover) {
-    color: color-mix(in srgb, var(--accent-color, #f97316) 80%, white);
-    border-bottom-color: var(--accent-color, #f97316);
+    color: color-mix(in srgb, var(--accent-color, #c44d2b) 80%, black);
+    border-bottom-color: var(--accent-color, #c44d2b);
   }
 
   :global(.prose blockquote) {
     font-style: italic;
-    border-left: 3px solid var(--accent-color, #f97316);
+    border-left: 3px solid var(--accent-color, #c44d2b);
     padding-left: 1.25rem;
     margin: 1.5rem 0;
-    color: #a8a29e;
+    color: #6b6b6b;
   }
 
   :global(.prose blockquote p) {
-    color: #a8a29e;
+    color: #6b6b6b;
   }
 
   :global(.prose pre) {
@@ -217,7 +217,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     margin: 2rem 0;
     border-radius: 0.75rem;
     background-color: #1c1917;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid #e0dcd5;
     overflow-x: auto;
   }
 
@@ -246,8 +246,8 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   }
 
   :global(.prose code) {
-    color: #e7e5e4;
-    background-color: rgba(255, 255, 255, 0.06);
+    color: #1a1a1a;
+    background-color: rgba(0, 0, 0, 0.05);
     padding: 0.15rem 0.4rem;
     border-radius: 0.25rem;
     font-size: 0.875em;
@@ -261,19 +261,19 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
   }
 
   :global(.prose table) {
-    color: #d6d3d1;
+    color: #333;
   }
 
   :global(.prose th) {
-    color: #f5f5f4;
-    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: #1a1a1a;
+    border-bottom-color: #e0dcd5;
   }
 
   :global(.prose td) {
-    border-bottom-color: rgba(255, 255, 255, 0.06);
+    border-bottom-color: #e0dcd5;
   }
 
   :global(.prose hr) {
-    border-color: rgba(255, 255, 255, 0.06);
+    border-color: #e0dcd5;
   }
 </style>

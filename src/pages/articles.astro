@@ -18,12 +18,12 @@ const articles = (await getCollection("articles")).sort(
     <div class="mb-10" style="animation: fade-up 0.5s ease-out both;">
       <div class="flex items-center gap-4 mb-3">
         <div class="w-8 h-[3px] rounded-full bg-accent"></div>
-        <h1 class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight">
+        <h1 class="font-display font-bold text-2xl sm:text-3xl text-[#1a1a1a] tracking-tight">
           Articles
         </h1>
-        <span class="text-xs font-medium text-stone-600 tracking-wide">{articles.length} posts</span>
+        <span class="text-xs font-medium text-[#6b6b6b] tracking-wide">{articles.length} posts</span>
       </div>
-      <p class="text-stone-500 text-sm sm:text-base max-w-lg leading-relaxed pl-12">
+      <p class="text-[#6b6b6b] text-sm sm:text-base max-w-lg leading-relaxed pl-12">
         Thoughts on dev, infrastructure, and the things I'm learning along the way.
       </p>
     </div>
