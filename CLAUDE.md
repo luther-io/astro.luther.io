@@ -43,6 +43,7 @@ File-based with dynamic routes:
 - **OG images**: Shared `src/lib/og.ts` generates minimal typographic OG images using Satori + Sharp directly. Each content type has a thin `og.png.ts` wrapper. Inter fonts bundled in `src/lib/fonts/`.
 - **Navigation/social links**: Centralized in `src/shared/links.js` — edit there to update nav menu or social icons across the site.
 - **Reading time**: Calculated inline in article/project pages at 200 WPM.
+- **RSS data source**: `PUBLIC_INTERESTING_POSTS_FEED` is fetched via `rss-parser` at build time. Used on blogroll page and planned for unified homepage feed. Shared fetch logic in `src/lib/feed.ts`.
 
 ### Path Aliases (tsconfig.json)
 
@@ -79,6 +80,11 @@ Copy `.env` from a team member or create one. Key variables:
 ## Skills
 
 Use the gitbutler skill to handle version control.
+Use the frontend-design skill for visual/styling work (reskins, new UI components, page layouts).
+
+## Plans
+
+Implementation plans live in `docs/plans/YYYY-MM-DD-<feature-name>.md`. One plan per feature — don't combine multiple features into a single plan file. HTML mockups may also live in `docs/plans/` as design references.
 
 ## Gotchas
 
