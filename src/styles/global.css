@@ -5,6 +5,8 @@
   --font-body: "Outfit", system-ui, sans-serif;
   --font-accent: "Newsreader", Georgia, serif;
 
+  --color-text: #fafaf9;
+  --color-bg: #0c0a09;
   --color-surface: #1c1917;
   --color-surface-raised: #292524;
   --color-border-subtle: #292524;

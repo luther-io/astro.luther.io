@@ -1,0 +1,54 @@
+---
+interface Props {
+  title: string;
+  url: string;
+  domain?: string;
+  commentary?: string;
+  date: Date;
+  tags: string[];
+}
+
+const { title, url, domain, commentary, date, tags } = Astro.props;
+
+const readableDate = date.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+---
+
+<div class="relative bg-surface rounded-lg px-5 py-4 my-2">
+  <span class="absolute top-4 right-4 text-accent font-semibold text-lg" aria-hidden="true">
+    ↗
+  </span>
+
+  {domain && (
+    <div class="font-display text-[0.7rem] text-muted mb-1.5">
+      {domain}
+    </div>
+  )}
+
+  <h2 class="text-[1.05rem] font-semibold leading-snug mb-1 pr-7">
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-accent no-underline hover:underline"
+    >
+      {title}
+    </a>
+  </h2>
+
+  {commentary && (
+    <p class="text-[0.9rem] text-text leading-relaxed italic">
+      {commentary}
+    </p>
+  )}
+
+  <div class="flex items-center gap-3 font-display text-[0.7rem] text-muted mt-2.5">
+    <time datetime={date.toISOString()}>{readableDate}</time>
+    {tags.map((tag) => (
+      <span class="bg-surface-raised px-2 py-0.5 rounded">{tag}</span>
+    ))}
+  </div>
+</div>

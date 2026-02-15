@@ -1,17 +1,16 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import ArticlePreview from "@components/ArticlePreview.astro";
+import FeedArticleCard from "@components/FeedArticleCard.astro";
+import FeedLinkCard from "@components/FeedLinkCard.astro";
+import { getFeedItems } from "../lib/feed";
 
-const articles = (await getCollection("articles"))
-  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
-  .slice(0, 4);
-
-const featured = articles[0];
-const rest = articles.slice(1);
+const items = await getFeedItems();
 ---
 
-<BaseLayout>
+<BaseLayout
+  title="Vid Luther — Writing & Links"
+  description="Articles and interesting links from Vid Luther"
+>
   <!-- Hero -->
   <section class="relative border-b border-white/[0.06]">
     <div class="max-w-6xl mx-auto px-6 py-10 sm:py-14">
@@ -52,94 +51,95 @@ const rest = articles.slice(1);
     </div>
   </section>
 
-  <!-- Recent Writing -->
-  <section class="relative py-12 sm:py-16">
-    <div class="max-w-6xl mx-auto px-6">
-      <!-- Section Header -->
-      <div
-        class="flex items-center gap-4 mb-12"
-        style="animation: fade-up 0.6s ease-out 0.4s both;"
+  <section class="max-w-[760px] mx-auto px-6 py-10">
+    <!-- Section label -->
+    <p class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
+      Articles and Links I Found Interesting
+    </p>
+
+    <!-- Filter pills -->
+    <div class="flex gap-2 flex-wrap mb-8" id="filter-pills">
+      <button
+        class="filter-pill active font-display text-xs px-3.5 py-1.5 border rounded-full cursor-pointer transition-all duration-200 bg-text text-bg border-text"
+        data-filter="all"
       >
-        <div class="w-8 h-[3px] rounded-full bg-accent"></div>
-        <h2
-          class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight"
-        >
-          Recent Articles
-        </h2>
-      </div>
-
-      <!-- Featured Article -->
-      {
-        featured && (
-          <a
-            href={`/articles/${featured.slug}/`}
-            class="group block mb-8 p-6 sm:p-8 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300 hover:border-white/[0.12]"
-            style="animation: fade-up 0.6s ease-out 0.5s both;"
-          >
-            <div class="flex items-center gap-3 mb-4">
-              <span class="text-xs font-medium tracking-widest uppercase text-accent">
-                Latest
-              </span>
-              <span class="text-stone-700">&middot;</span>
-              <time
-                datetime={featured.data.publishDate.toISOString()}
-                class="text-xs text-stone-500 font-medium tracking-wide uppercase"
-              >
-                {featured.data.publishDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </time>
-            </div>
-            <h3 class="font-display font-bold text-xl sm:text-2xl text-stone-100 group-hover:text-accent transition-colors duration-200 mb-3">
-              {featured.data.title}
-            </h3>
-            <p class="text-stone-500 leading-relaxed max-w-2xl">
-              {featured.data.description}
-            </p>
-          </a>
-        )
-      }
-
-      <!-- More Articles Grid -->
-      {
-        rest.length > 0 && (
-          <div
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            style="animation: fade-up 0.6s ease-out 0.6s both;"
-          >
-            {rest.map((article) => (
-              <ArticlePreview article={article} />
-            ))}
-          </div>
-        )
-      }
-
-      <!-- View All Link -->
-      <div
-        class="mt-10 text-center"
-        style="animation: fade-up 0.6s ease-out 0.7s both;"
+        All
+      </button>
+      <button
+        class="filter-pill font-display text-xs px-3.5 py-1.5 border rounded-full cursor-pointer transition-all duration-200 bg-transparent text-muted border-border-subtle hover:border-text hover:text-text"
+        data-filter="article"
       >
-        <a
-          href="/articles/"
-          class="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 hover:text-accent transition-colors duration-200 group"
+        Articles
+      </button>
+      <button
+        class="filter-pill font-display text-xs px-3.5 py-1.5 border rounded-full cursor-pointer transition-all duration-200 bg-transparent text-muted border-border-subtle hover:border-text hover:text-text"
+        data-filter="link"
+      >
+        Links
+      </button>
+    </div>
+
+    <!-- Feed -->
+    <div class="flex flex-col gap-0" id="feed">
+      {items.map((item) => (
+        <div
+          data-type={item.type}
+          data-tags={item.tags.join(",")}
+          class="feed-entry"
         >
-          View all articles
-          <svg
-            class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="1.5"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
-          </svg>
-        </a>
-      </div>
+          {item.type === "article" && item.slug ? (
+            <FeedArticleCard
+              title={item.title}
+              slug={item.slug}
+              description={item.description}
+              date={item.date}
+              tags={item.tags}
+            />
+          ) : item.type === "link" && item.url ? (
+            <FeedLinkCard
+              title={item.title}
+              url={item.url}
+              domain={item.domain}
+              commentary={item.commentary}
+              date={item.date}
+              tags={item.tags}
+            />
+          ) : null}
+        </div>
+      ))}
     </div>
   </section>
+
+  <script>
+    function initFilters() {
+      const pills = document.querySelectorAll<HTMLButtonElement>(".filter-pill");
+      const entries = document.querySelectorAll<HTMLElement>(".feed-entry");
+
+      function setActive(pill: HTMLButtonElement) {
+        pills.forEach((p) => {
+          p.classList.remove("active", "bg-text", "text-bg", "border-text");
+          p.classList.add("bg-transparent", "text-muted", "border-border-subtle");
+        });
+        pill.classList.remove("bg-transparent", "text-muted", "border-border-subtle");
+        pill.classList.add("active", "bg-text", "text-bg", "border-text");
+      }
+
+      function applyFilter(filter: string) {
+        entries.forEach((entry) => {
+          const type = entry.dataset.type || "";
+          const show = filter === "all" || type === filter;
+          entry.style.display = show ? "" : "none";
+        });
+      }
+
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          setActive(pill);
+          applyFilter(pill.dataset.filter || "all");
+        });
+      });
+    }
+
+    initFilters();
+  </script>
 </BaseLayout>
