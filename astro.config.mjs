@@ -20,6 +20,6 @@ export default defineConfig({
       wrap: true,
     },
   },
-  output: "static",
+  output: "server",
   adapter: netlify({ edgeMiddleware: true }),
 });
