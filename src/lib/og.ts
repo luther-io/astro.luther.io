@@ -23,8 +23,8 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           width: "100%",
           height: "100%",
           padding: "60px",
-          backgroundColor: "#0c0a09",
-          fontFamily: "Inter",
+          backgroundColor: "#faf9f7",
+          fontFamily: "Source Serif 4",
         },
         children: [
           // Top section: category + title + description
@@ -39,10 +39,11 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                   props: {
                     style: {
                       fontSize: "16px",
+                      fontFamily: "JetBrains Mono",
                       fontWeight: 700,
                       letterSpacing: "0.12em",
                       textTransform: "uppercase" as const,
-                      color: "#78716c",
+                      color: "#c44d2b",
                       marginBottom: "24px",
                     },
                     children: category,
@@ -55,7 +56,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                     style: {
                       fontSize: "48px",
                       fontWeight: 700,
-                      color: "#ffffff",
+                      color: "#1a1a1a",
                       lineHeight: 1.2,
                       overflow: "hidden",
                       textOverflow: "ellipsis",
@@ -72,7 +73,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                           style: {
                             fontSize: "24px",
                             fontWeight: 400,
-                            color: "#a8a29e",
+                            color: "#6b6b6b",
                             lineHeight: 1.5,
                             marginTop: "20px",
                             overflow: "hidden",
@@ -99,7 +100,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                     style: {
                       width: "60px",
                       height: "2px",
-                      backgroundColor: "#44403c",
+                      backgroundColor: "#e0dcd5",
                       marginBottom: "20px",
                     },
                   },
@@ -113,8 +114,9 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                       justifyContent: "space-between",
                       alignItems: "center",
                       fontSize: "20px",
+                      fontFamily: "JetBrains Mono",
                       fontWeight: 400,
-                      color: "#78716c",
+                      color: "#6b6b6b",
                     },
                     children: [
                       { type: "div", props: { children: "luther.io" } },
@@ -132,8 +134,10 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
       width: 1200,
       height: 630,
       fonts: [
-        { name: "Inter", data: fonts.regular, weight: 400, style: "normal" },
-        { name: "Inter", data: fonts.bold, weight: 700, style: "normal" },
+        { name: "JetBrains Mono", data: fonts.jetbrainsMonoRegular, weight: 400, style: "normal" },
+        { name: "JetBrains Mono", data: fonts.jetbrainsMonoBold, weight: 700, style: "normal" },
+        { name: "Source Serif 4", data: fonts.sourceSerifRegular, weight: 400, style: "normal" },
+        { name: "Source Serif 4", data: fonts.sourceSerifBold, weight: 700, style: "normal" },
       ],
     },
   );
