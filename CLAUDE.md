@@ -73,6 +73,7 @@ Copy `.env` from a team member or create one. Key variables:
 - PascalCase for `.astro` components, camelCase for variables/functions
 - Tailwind CSS for styling; `@tailwindcss/typography` for prose, `@tailwindcss/forms`, `@tailwindcss/container-queries`
 - oxfmt (formatting), oxlint (linting)
+- oxlint uses `.eslintignore` to exclude files (e.g., third-party scripts like PostHog)
 - 2-space indentation
 
 ## Skills
@@ -82,3 +83,4 @@ Use the gitbutler skill to handle version control.
 ## Gotchas
 
 - New pages must pass `image` prop to `BaseLayout` — otherwise MetaData.astro falls back to a generic profile photo.
+- `.github/workflows/lint-and-format.yml` runs on PRs — ensure `pnpm run lint` and `pnpm run fmt:check` pass before pushing
