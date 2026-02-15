@@ -41,12 +41,12 @@ const links = items.filter((item) => item.type === "link");
           </p>
           <div
             class="flex items-center justify-center sm:justify-start gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide"
-          >
-            <span>DevOps</span>
+          > My ramblings about 
+            <span>Agentic Coding</span>
             <span class="text-accent/60">&middot;</span>
-            <span>Infrastructure</span>
+            <span>Technology</span>
             <span class="text-accent/60">&middot;</span>
-            <span>Open Source</span>
+            <span>Stuff</span>
           </div>
         </div>
       </div>
@@ -58,7 +58,7 @@ const links = items.filter((item) => item.type === "link");
       <!-- Articles -->
       <div>
         <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
-          Articles
+          Articles I Wrote
         </h2>
         <div class="flex flex-col gap-0">
           {articles.map((item) => item.slug && (
@@ -76,7 +76,7 @@ const links = items.filter((item) => item.type === "link");
       <!-- Links -->
       <div>
         <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
-          Links I Found Interesting
+          Articles and Things I  Found Interesting
         </h2>
         <div class="flex flex-col gap-2">
           {links.map((item) => item.url && (
