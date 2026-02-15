@@ -1,9 +1,8 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
 import BlogRollItem from "@components/BlogRollItem.astro";
-import HighlightedPost from "@components/HighlightedPost.astro";
+import InterestingPostsIsland from "@components/InterestingPostsIsland.astro";
 import * as OPML from "opml";
-import Parser from "rss-parser";
 
 // Fetch and parse OPML
 interface Blog {
@@ -16,72 +15,46 @@ interface Blog {
 let blogs: Blog[] = [];
 let opmlError: string | null = null;
 
-try {
-    const opmlResponse = await fetch(import.meta.env.PUBLIC_FEEDLAND_OPML, {
-        signal: AbortSignal.timeout(15000),
-    });
+const opmlUrl = import.meta.env.PUBLIC_FEEDLAND_OPML;
 
-    if (!opmlResponse.ok) {
-        throw new Error(`OPML fetch failed: ${opmlResponse.status}`);
-    }
-
-    const opmlText = await opmlResponse.text();
-
-    // Parse OPML using callback-based API wrapped in Promise
-    const parsed = await new Promise((resolve, reject) => {
-        OPML.parse(opmlText, (err: any, result: any) => {
-            if (err) reject(err);
-            else resolve(result);
+if (!opmlUrl) {
+    opmlError = "PUBLIC_FEEDLAND_OPML environment variable is not configured";
+    console.error(opmlError);
+} else {
+    try {
+        const opmlResponse = await fetch(opmlUrl, {
+            signal: AbortSignal.timeout(15000),
         });
-    });
 
-    // Extract blog data from subs array
-    if (parsed.opml?.body?.subs && Array.isArray(parsed.opml.body.subs)) {
-        blogs = parsed.opml.body.subs
-            .filter((sub: any) => sub.text && sub.text !== "Things I'm Reading") // Skip the aggregated feed
-            .map((sub: any) => ({
-                title: sub.text,
-                htmlUrl: sub.htmlUrl,
-                xmlUrl: sub.xmlUrl,
-                description: sub.description,
-            }));
+        if (!opmlResponse.ok) {
+            throw new Error(`OPML fetch failed: ${opmlResponse.status}`);
+        }
+
+        const opmlText = await opmlResponse.text();
+
+        // Parse OPML using callback-based API wrapped in Promise
+        const parsed = await new Promise((resolve, reject) => {
+            OPML.parse(opmlText, (err: any, result: any) => {
+                if (err) reject(err);
+                else resolve(result);
+            });
+        });
+
+        // Extract blog data from subs array
+        if (parsed.opml?.body?.subs && Array.isArray(parsed.opml.body.subs)) {
+            blogs = parsed.opml.body.subs
+                .filter((sub: any) => sub.text && sub.text !== "Things I'm Reading") // Skip the aggregated feed
+                .map((sub: any) => ({
+                    title: sub.text,
+                    htmlUrl: sub.htmlUrl,
+                    xmlUrl: sub.xmlUrl,
+                    description: sub.description,
+                }));
+        }
+    } catch (error) {
+        console.error("Failed to fetch OPML:", error);
+        opmlError = error instanceof Error ? error.message : "Unknown error";
     }
-} catch (error) {
-    console.error("Failed to fetch OPML:", error);
-    opmlError = error instanceof Error ? error.message : "Unknown error";
-}
-
-// Fetch and parse RSS feed
-interface Post {
-    title: string;
-    link: string;
-    pubDate?: string;
-    summary?: string;
-    source?: string;
-}
-
-let posts: Post[] = [];
-let rssError: string | null = null;
-
-try {
-    const parser = new Parser({
-        timeout: 15000,
-    });
-
-    const feed = await parser.parseURL(
-        import.meta.env.PUBLIC_INTERESTING_POSTS_FEED,
-    );
-
-    posts = (feed.items || []).map((item) => ({
-        title: item.title || "Untitled",
-        link: item.link || "#",
-        pubDate: item.pubDate || item.isoDate,
-        summary: item.summary || item.content,
-        source: item.creator || feed.title,
-    }));
-} catch (error) {
-    console.error("Failed to fetch RSS:", error);
-    rssError = error instanceof Error ? error.message : "Unknown error";
 }
 
 function generateAccentColor(title: string) {
@@ -94,9 +67,6 @@ function generateAccentColor(title: string) {
 }
 
 const accentColor = generateAccentColor("Blogroll");
-
-const POSTS_PER_PAGE = 7;
-const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
 ---
 
 <BaseLayout
@@ -143,71 +113,7 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                 <h2 class="font-display font-bold text-xl text-stone-100 mb-4">
                     Interesting Posts
                 </h2>
-                <div class="space-y-4" id="posts-container">
-                    {
-                        posts.length === 0 && !rssError && (
-                            <p class="text-stone-500 text-sm">
-                                Loading posts...
-                            </p>
-                        )
-                    }
-                    {
-                        rssError && (
-                            <p class="text-red-400 text-sm">
-                                Failed to load posts: {rssError}
-                            </p>
-                        )
-                    }
-                    {
-                        posts.map((post, i) => (
-                            <div data-page={Math.floor(i / POSTS_PER_PAGE) + 1}>
-                                <HighlightedPost {...post} />
-                            </div>
-                        ))
-                    }
-                </div>
-
-                {
-                    totalPages > 1 && (
-                        <nav
-                            id="pagination"
-                            class="flex items-center justify-center gap-2 mt-6"
-                            aria-label="Interesting posts pagination"
-                        >
-                            <button
-                                id="prev-btn"
-                                class="px-3 py-1.5 text-sm rounded-md border border-white/[0.06] bg-white/[0.02] text-stone-400 hover:bg-white/[0.06] hover:text-stone-200 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.02] disabled:hover:text-stone-400"
-                                disabled
-                            >
-                                Prev
-                            </button>
-                            <div
-                                id="page-numbers"
-                                class="flex items-center gap-1"
-                            >
-                                {Array.from({ length: totalPages }, (_, i) => (
-                                    <button
-                                        class:list={[
-                                            "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200",
-                                            i === 0
-                                                ? "bg-accent/20 text-accent border border-accent/30"
-                                                : "text-stone-500 hover:text-stone-300 hover:bg-white/[0.04] border border-transparent",
-                                        ]}
-                                        data-page-btn={i + 1}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))}
-                            </div>
-                            <button
-                                id="next-btn"
-                                class="px-3 py-1.5 text-sm rounded-md border border-white/[0.06] bg-white/[0.02] text-stone-400 hover:bg-white/[0.06] hover:text-stone-200 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.02] disabled:hover:text-stone-400"
-                            >
-                                Next
-                            </button>
-                        </nav>
-                    )
-                }
+                <InterestingPostsIsland server:defer />
             </div>
 
             <!-- Blog Roll (second on mobile, left on desktop) -->
@@ -235,66 +141,4 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
             </div>
         </div>
     </section>
-
-    <script>
-        function initPagination() {
-            const container = document.getElementById("posts-container");
-            const pagination = document.getElementById("pagination");
-            if (!container || !pagination) return;
-
-            const prevBtn = document.getElementById(
-                "prev-btn",
-            ) as HTMLButtonElement;
-            const nextBtn = document.getElementById(
-                "next-btn",
-            ) as HTMLButtonElement;
-            const pageBtns =
-                pagination.querySelectorAll<HTMLButtonElement>(
-                    "[data-page-btn]",
-                );
-            const allPosts =
-                container.querySelectorAll<HTMLElement>("[data-page]");
-            const totalPages = pageBtns.length;
-            let currentPage = 1;
-
-            function showPage(page: number) {
-                currentPage = page;
-
-                allPosts.forEach((post) => {
-                    post.style.display =
-                        post.dataset.page === String(page) ? "" : "none";
-                });
-
-                prevBtn.disabled = page === 1;
-                nextBtn.disabled = page === totalPages;
-
-                pageBtns.forEach((btn) => {
-                    const isActive = btn.dataset.pageBtn === String(page);
-                    btn.className = isActive
-                        ? "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 bg-accent/20 text-accent border border-accent/30"
-                        : "page-btn px-2.5 py-1.5 text-sm rounded-md transition-all duration-200 text-stone-500 hover:text-stone-300 hover:bg-white/[0.04] border border-transparent";
-                });
-            }
-
-            prevBtn.addEventListener("click", () => {
-                if (currentPage > 1) showPage(currentPage - 1);
-            });
-
-            nextBtn.addEventListener("click", () => {
-                if (currentPage < totalPages) showPage(currentPage + 1);
-            });
-
-            pageBtns.forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const page = Number(btn.dataset.pageBtn);
-                    if (page) showPage(page);
-                });
-            });
-
-            // Hide all except page 1 on load
-            showPage(1);
-        }
-
-        initPagination();
-    </script>
 </BaseLayout>

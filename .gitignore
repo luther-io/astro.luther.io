@@ -23,3 +23,6 @@ pnpm-debug.log*
 # editor/AI tool configs
 .codex/
 .claude/
+
+# Local Netlify folder
+.netlify

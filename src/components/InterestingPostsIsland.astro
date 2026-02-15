@@ -1,0 +1,73 @@
+---
+import HighlightedPost from "@components/HighlightedPost.astro";
+import Parser from "rss-parser";
+
+// This is a server island - it runs on-demand at the edge
+// Set cache headers to cache for 10 minutes (600 seconds)
+if (Astro.response.headers) {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=600, s-maxage=600"
+  );
+}
+
+interface Post {
+  title: string;
+  link: string;
+  pubDate?: string;
+  summary?: string;
+  source?: string;
+}
+
+let posts: Post[] = [];
+let rssError: string | null = null;
+
+const rssFeedUrl = import.meta.env.PUBLIC_INTERESTING_POSTS_FEED;
+
+if (!rssFeedUrl) {
+  rssError = "PUBLIC_INTERESTING_POSTS_FEED environment variable is not configured";
+  console.error(rssError);
+} else {
+  try {
+    const parser = new Parser({
+      timeout: 15000,
+    });
+
+    const feed = await parser.parseURL(rssFeedUrl);
+
+    posts = (feed.items || []).map((item) => ({
+      title: item.title || "Untitled",
+      link: item.link || "#",
+      pubDate: item.pubDate || item.isoDate,
+      summary: item.summary || item.content,
+      source: item.creator || feed.title,
+    }));
+  } catch (error) {
+    console.error("Failed to fetch RSS:", error);
+    rssError = error instanceof Error ? error.message : "Unknown error";
+  }
+}
+
+function generateAccentColor(title: string) {
+  let hash = 0;
+  for (let i = 0; i < title.length; i++) {
+    hash = title.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = hash % 360;
+  return `hsl(${hue}, 70%, 50%)`;
+}
+---
+
+<div class="space-y-4">
+  {
+    posts.length === 0 && !rssError && (
+      <p class="text-stone-500 text-sm">Loading posts...</p>
+    )
+  }
+  {
+    rssError && (
+      <p class="text-red-400 text-sm">Failed to load posts: {rssError}</p>
+    )
+  }
+  {posts.map((post) => <HighlightedPost {...post} />)}
+</div>
