@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>luther.io — Homepage Mockup</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #faf9f7;
+        --text: #1a1a1a;
+        --muted: #6b6b6b;
+        --accent: #c44d2b;
+        --link-bg: #f0ede8;
+        --border: #e0dcd5;
+        --tag-bg: #e8e4dd;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Source Serif 4", Georgia, serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-bottom: 32px;
+        border-bottom: 2px solid var(--text);
+        margin-bottom: 40px;
+      }
+
+      .site-name {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      nav a {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-decoration: none;
+        margin-left: 24px;
+        text-transform: lowercase;
+      }
+
+      nav a:hover {
+        color: var(--accent);
+      }
+      nav a.active {
+        color: var(--text);
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 2px;
+      }
+
+      /* Section Label */
+      .section-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+
+      /* Filter pills */
+      .filters {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+      }
+
+      .filter-pill {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        padding: 6px 14px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .filter-pill:hover {
+        border-color: var(--text);
+        color: var(--text);
+      }
+      .filter-pill.active {
+        background: var(--text);
+        color: var(--bg);
+        border-color: var(--text);
+      }
+
+      /* Feed */
+      .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      /* Article card */
+      .feed-item {
+        padding: 24px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .feed-item:first-child {
+        padding-top: 0;
+      }
+
+      /* Article type: full article */
+      .feed-item--article .item-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.35;
+        margin-bottom: 8px;
+      }
+
+      .feed-item--article .item-title a {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .feed-item--article .item-title a:hover {
+        color: var(--accent);
+      }
+
+      .feed-item--article .item-excerpt {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+        line-height: 1.55;
+      }
+
+      /* Article type: link post */
+      .feed-item--link {
+        background: var(--link-bg);
+        border-radius: 8px;
+        padding: 18px 20px;
+        margin: 8px 0;
+        border-bottom: none;
+        position: relative;
+      }
+
+      .feed-item--link::before {
+        content: "↗";
+        position: absolute;
+        top: 16px;
+        right: 18px;
+        font-size: 1.1rem;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .feed-item--link .item-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.35;
+        margin-bottom: 4px;
+        padding-right: 28px;
+      }
+
+      .feed-item--link .item-title a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .feed-item--link .item-title a:hover {
+        text-decoration: underline;
+      }
+
+      .feed-item--link .link-domain {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .feed-item--link .item-note {
+        font-size: 0.9rem;
+        color: var(--text);
+        line-height: 1.5;
+        font-style: italic;
+      }
+
+      /* Meta row */
+      .item-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+      }
+
+      .item-tag {
+        background: var(--tag-bg);
+        padding: 2px 8px;
+        border-radius: 3px;
+      }
+
+      .feed-item--link .item-meta {
+        margin-top: 10px;
+      }
+
+      .type-badge {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-weight: 600;
+      }
+
+      .type-badge--article {
+        background: var(--text);
+        color: var(--bg);
+      }
+
+      .type-badge--link {
+        background: var(--accent);
+        color: white;
+      }
+
+      /* Legend */
+      .legend {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        margin-bottom: 28px;
+        padding: 12px 16px;
+        border: 1px dashed var(--border);
+        border-radius: 6px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+      }
+
+      .legend-swatch {
+        width: 28px;
+        height: 16px;
+        border-radius: 4px;
+      }
+
+      .legend-swatch--article {
+        background: var(--bg);
+        border: 1px solid var(--border);
+      }
+      .legend-swatch--link {
+        background: var(--link-bg);
+      }
+
+      /* Annotation callouts */
+      .annotation {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--accent);
+        border: 1px dashed var(--accent);
+        border-radius: 4px;
+        padding: 6px 10px;
+        margin: 12px 0;
+        line-height: 1.5;
+        background: rgba(196, 77, 43, 0.04);
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 60px;
+        padding-top: 24px;
+        border-top: 2px solid var(--text);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="#" class="site-name">luther.io</a>
+      <nav>
+        <a href="#" class="active">writing</a>
+        <a href="#">projects</a>
+        <a href="#">blogroll</a>
+        <a href="#">about</a>
+      </nav>
+    </header>
+
+    <p class="section-label">Writing &amp; Links</p>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-swatch legend-swatch--article"></div>
+        Your original articles
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch legend-swatch--link"></div>
+        Linkblog — stuff you found interesting
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-pill active">All</button>
+      <button class="filter-pill">Articles</button>
+      <button class="filter-pill">Links</button>
+      <button class="filter-pill">aws</button>
+      <button class="filter-pill">devops</button>
+      <button class="filter-pill">personal</button>
+      <button class="filter-pill">agentic-coding</button>
+    </div>
+
+    <div class="annotation">
+      ↓ Mockup: Combined chronological feed — articles and link posts are visually distinct but live
+      together
+    </div>
+
+    <div class="feed">
+      <!-- ARTICLE -->
+      <div class="feed-item feed-item--article">
+        <h2 class="item-title"><a href="#">I'm starting a linkblog</a></h2>
+        <p class="item-excerpt">
+          Resume Driven Development — Learning new tools, technologies and scratching a personal
+          itch. A linkblog is a blog where each post points to an external link...
+        </p>
+        <div class="item-meta">
+          <span>Feb 7, 2026</span>
+          <span class="item-tag">personal</span>
+          <span class="item-tag">linkblog</span>
+        </div>
+      </div>
+
+      <!-- LINK POST -->
+      <div class="feed-item feed-item--link">
+        <div class="link-domain">simonwillison.net</div>
+        <h2 class="item-title"><a href="#">Simon Willison on why he linkblogs</a></h2>
+        <p class="item-note">
+          Great breakdown of the value of linkblogging as a thinking tool. His point about linkblogs
+          as a public notebook resonated with me.
+        </p>
+        <div class="item-meta">
+          <span>Feb 6, 2026</span>
+          <span class="item-tag">linkblog</span>
+          <span class="item-tag">internet</span>
+        </div>
+      </div>
+
+      <!-- ARTICLE -->
+      <div class="feed-item feed-item--article">
+        <h2 class="item-title"><a href="#">Being a Good Netizen</a></h2>
+        <p class="item-excerpt">
+          Andrej Karpathy recently tweeted about using RSS again, and it resonated deeply with me. I
+          realized that I went from being a netizen, to a lurker.
+        </p>
+        <div class="item-meta">
+          <span>Feb 6, 2026</span>
+          <span class="item-tag">personal</span>
+          <span class="item-tag">internet</span>
+        </div>
+      </div>
+
+      <!-- LINK POST -->
+      <div class="feed-item feed-item--link">
+        <div class="link-domain">anildash.com</div>
+        <h2 class="item-title"><a href="#">A Tech Career in 2026 — Anil Dash</a></h2>
+        <p class="item-note">
+          "Don't let your job get in the way of your career." This piece nails the RDD mindset.
+          Building side projects isn't about shipping products, it's about staying sharp.
+        </p>
+        <div class="item-meta">
+          <span>Feb 5, 2026</span>
+          <span class="item-tag">career</span>
+        </div>
+      </div>
+
+      <!-- LINK POST -->
+      <div class="feed-item feed-item--link">
+        <div class="link-domain">nofilmschool.com</div>
+        <h2 class="item-title"><a href="#">How Streaming is Changing Screenwriting</a></h2>
+        <p class="item-note">
+          Interesting take on how short-form content consumption is affecting long-form
+          storytelling. Feels related to the attention economy problem.
+        </p>
+        <div class="item-meta">
+          <span>Feb 4, 2026</span>
+          <span class="item-tag">media</span>
+        </div>
+      </div>
+
+      <!-- ARTICLE -->
+      <div class="feed-item feed-item--article">
+        <h2 class="item-title"><a href="#">Installing the latest Neovim on Raspberry Pi OS</a></h2>
+        <p class="item-excerpt">
+          The version of Neovim available via apt on Raspberry Pi OS is often outdated. If you're
+          looking to use LazyVim, you'll need to compile from source.
+        </p>
+        <div class="item-meta">
+          <span>Jul 6, 2024</span>
+          <span class="item-tag">neovim</span>
+          <span class="item-tag">raspberry-pi</span>
+        </div>
+      </div>
+
+      <!-- LINK POST -->
+      <div class="feed-item feed-item--link">
+        <div class="link-domain">lukealexdavis.co.uk</div>
+        <h2 class="item-title"><a href="#">Why I Started a Linkblog — Luke Alex Davis</a></h2>
+        <p class="item-note">
+          Another person who went down the linkblog rabbit hole. His reasoning about owning your
+          curation is spot on.
+        </p>
+        <div class="item-meta">
+          <span>Jul 2, 2024</span>
+          <span class="item-tag">linkblog</span>
+        </div>
+      </div>
+
+      <!-- ARTICLE -->
+      <div class="feed-item feed-item--article">
+        <h2 class="item-title">
+          <a href="#">How to Format Unix Timestamps in Postman Visualizations</a>
+        </h2>
+        <p class="item-excerpt">
+          I woke up this Christmas morning to find out that our Mailgun account had sent over 500
+          messages in an hour, and our account was suspended...
+        </p>
+        <div class="item-meta">
+          <span>Dec 25, 2023</span>
+          <span class="item-tag">postman</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="annotation" style="margin-top: 24px">
+      ↑ Key design decisions in this mockup:<br />
+      • Link posts use a warm background tint + ↗ arrow to distinguish from articles at a glance<br />
+      • Link posts show the source domain prominently<br />
+      • Your commentary on link posts is in italics — it's your voice, not the original<br />
+      • Filter pills let visitors narrow to just articles, just links, or by tag<br />
+      • /blogroll stays as a separate page — it's "who you read" not "what you found"<br />
+      • Chronological feed means fresh content always rises to the top
+    </div>
+
+    <footer>luther.io — mockup / wireframe — not final design</footer>
+  </body>
+</html>

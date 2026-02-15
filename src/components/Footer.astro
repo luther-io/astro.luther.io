@@ -4,7 +4,7 @@ import { socialLinks } from "../shared/links.js";
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="border-t border-white/[0.06] mt-auto">
+<footer class="border-t-2 border-[#1a1a1a] mt-auto">
   <div class="max-w-6xl mx-auto px-6 py-12">
     <div class="flex flex-col items-center gap-6">
       <div class="flex items-center gap-6">
@@ -12,7 +12,7 @@ const currentYear = new Date().getFullYear();
           socialLinks.map((link) => (
             <a
               href={link.href}
-              class="text-stone-600 hover:text-accent transition-colors duration-200"
+              class="text-[#6b6b6b] hover:text-accent transition-colors duration-200"
               target="_blank"
               rel="noopener noreferrer"
               aria-label={link.label}
@@ -22,7 +22,7 @@ const currentYear = new Date().getFullYear();
           ))
         }
       </div>
-      <p class="text-sm text-stone-600">
+      <p class="text-sm font-display text-[#6b6b6b]">
         &copy; {currentYear} Vid Luther &middot; Corpus Christi, TX
       </p>
     </div>

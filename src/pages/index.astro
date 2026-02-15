@@ -1,19 +1,20 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import ArticlePreview from "@components/ArticlePreview.astro";
+import FeedArticleCard from "@components/FeedArticleCard.astro";
+import FeedLinkCard from "@components/FeedLinkCard.astro";
+import { getFeedItems } from "../lib/feed";
 
-const articles = (await getCollection("articles"))
-  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
-  .slice(0, 4);
-
-const featured = articles[0];
-const rest = articles.slice(1);
+const items = await getFeedItems();
+const articles = items.filter((item) => item.type === "article");
+const links = items.filter((item) => item.type === "link");
 ---
 
-<BaseLayout>
+<BaseLayout
+  title="Vid Luther — Writing & Links"
+  description="Articles and interesting links from Vid Luther"
+>
   <!-- Hero -->
-  <section class="relative border-b border-white/[0.06]">
+  <section class="relative border-b border-[#e0dcd5]">
     <div class="max-w-6xl mx-auto px-6 py-10 sm:py-14">
       <div
         class="flex flex-col sm:flex-row items-center sm:items-start gap-6"
@@ -23,28 +24,28 @@ const rest = articles.slice(1);
         <img
           src="/assets/me-polo.webp"
           alt="Vid Luther"
-          class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-[#0c0a09] shrink-0"
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-[#faf9f7] shrink-0"
         />
 
         <!-- Text -->
         <div class="text-center sm:text-left">
           <h1
-            class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-stone-50 mb-2"
+            class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#1a1a1a] mb-2"
           >
             Vid Luther
           </h1>
           <p
-            class="font-accent italic text-base sm:text-lg text-stone-500 mb-3 leading-relaxed"
+            class="font-accent italic text-base sm:text-lg text-[#6b6b6b] mb-3 leading-relaxed"
           >
             "Tongue Tied and Twisted, just an earthbound misfit, I."
           </p>
           <div
-            class="flex items-center justify-center sm:justify-start gap-2 text-xs text-stone-600 font-medium tracking-wide"
+            class="flex items-center justify-center sm:justify-start gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide"
           >
             <span>DevOps</span>
-            <span class="text-accent/40">&middot;</span>
+            <span class="text-accent/60">&middot;</span>
             <span>Infrastructure</span>
-            <span class="text-accent/40">&middot;</span>
+            <span class="text-accent/60">&middot;</span>
             <span>Open Source</span>
           </div>
         </div>
@@ -52,93 +53,43 @@ const rest = articles.slice(1);
     </div>
   </section>
 
-  <!-- Recent Writing -->
-  <section class="relative py-12 sm:py-16">
-    <div class="max-w-6xl mx-auto px-6">
-      <!-- Section Header -->
-      <div
-        class="flex items-center gap-4 mb-12"
-        style="animation: fade-up 0.6s ease-out 0.4s both;"
-      >
-        <div class="w-8 h-[3px] rounded-full bg-accent"></div>
-        <h2
-          class="font-display font-bold text-2xl sm:text-3xl text-stone-100 tracking-tight"
-        >
-          Recent Articles
+  <section class="max-w-6xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-10">
+      <!-- Articles -->
+      <div>
+        <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
+          Articles
         </h2>
+        <div class="flex flex-col gap-0">
+          {articles.map((item) => item.slug && (
+            <FeedArticleCard
+              title={item.title}
+              slug={item.slug}
+              description={item.description}
+              date={item.date}
+              tags={item.tags}
+            />
+          ))}
+        </div>
       </div>
 
-      <!-- Featured Article -->
-      {
-        featured && (
-          <a
-            href={`/articles/${featured.slug}/`}
-            class="group block mb-8 p-6 sm:p-8 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300 hover:border-white/[0.12]"
-            style="animation: fade-up 0.6s ease-out 0.5s both;"
-          >
-            <div class="flex items-center gap-3 mb-4">
-              <span class="text-xs font-medium tracking-widest uppercase text-accent">
-                Latest
-              </span>
-              <span class="text-stone-700">&middot;</span>
-              <time
-                datetime={featured.data.publishDate.toISOString()}
-                class="text-xs text-stone-500 font-medium tracking-wide uppercase"
-              >
-                {featured.data.publishDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </time>
-            </div>
-            <h3 class="font-display font-bold text-xl sm:text-2xl text-stone-100 group-hover:text-accent transition-colors duration-200 mb-3">
-              {featured.data.title}
-            </h3>
-            <p class="text-stone-500 leading-relaxed max-w-2xl">
-              {featured.data.description}
-            </p>
-          </a>
-        )
-      }
-
-      <!-- More Articles Grid -->
-      {
-        rest.length > 0 && (
-          <div
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            style="animation: fade-up 0.6s ease-out 0.6s both;"
-          >
-            {rest.map((article) => (
-              <ArticlePreview article={article} />
-            ))}
-          </div>
-        )
-      }
-
-      <!-- View All Link -->
-      <div
-        class="mt-10 text-center"
-        style="animation: fade-up 0.6s ease-out 0.7s both;"
-      >
-        <a
-          href="/articles/"
-          class="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-stone-500 hover:text-accent transition-colors duration-200 group"
-        >
-          View all articles
-          <svg
-            class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="1.5"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
-          </svg>
-        </a>
+      <!-- Links -->
+      <div>
+        <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
+          Links I Found Interesting
+        </h2>
+        <div class="flex flex-col gap-2">
+          {links.map((item) => item.url && (
+            <FeedLinkCard
+              title={item.title}
+              url={item.url}
+              domain={item.domain}
+              commentary={item.commentary}
+              date={item.date}
+              tags={item.tags}
+            />
+          ))}
+        </div>
       </div>
     </div>
   </section>

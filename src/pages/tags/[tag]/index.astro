@@ -37,7 +37,7 @@ const { tag } = Astro.params;
     <div class="mb-12">
       <a
         href="/tags/"
-        class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-accent transition-colors mb-6"
+        class="inline-flex items-center gap-1.5 text-sm text-[#6b6b6b] hover:text-accent transition-colors mb-6"
       >
         <svg
           class="w-4 h-4"
@@ -54,11 +54,11 @@ const { tag } = Astro.params;
         All tags
       </a>
       <h1
-        class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-stone-50 mb-4"
+        class="font-display font-extrabold text-4xl sm:text-5xl tracking-tight text-[#1a1a1a] mb-4"
       >
         {tag}
       </h1>
-      <p class="text-stone-500 text-lg">
+      <p class="text-[#6b6b6b] text-lg">
         {pages.length} article{pages.length !== 1 ? "s" : ""} tagged with "{
           tag
         }"
