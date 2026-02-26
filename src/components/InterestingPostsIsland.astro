@@ -22,10 +22,10 @@ interface Post {
 let posts: Post[] = [];
 let rssError: string | null = null;
 
-const rssFeedUrl = import.meta.env.PUBLIC_INTERESTING_POSTS_FEED;
+const rssFeedUrl = import.meta.env.PUBLIC_LINKBLOG_FEED;
 
 if (!rssFeedUrl) {
-  rssError = "PUBLIC_INTERESTING_POSTS_FEED environment variable is not configured";
+  rssError = "PUBLIC_LINKBLOG_FEED environment variable is not configured";
   console.error(rssError);
 } else {
   try {

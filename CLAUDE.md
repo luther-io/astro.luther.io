@@ -43,7 +43,7 @@ File-based with dynamic routes:
 - **OG images**: Shared `src/lib/og.ts` generates minimal typographic OG images using Satori + Sharp directly. Each content type has a thin `og.png.ts` wrapper. Inter fonts bundled in `src/lib/fonts/`.
 - **Navigation/social links**: Centralized in `src/shared/links.js` — edit there to update nav menu or social icons across the site.
 - **Reading time**: Calculated inline in article/project pages at 200 WPM.
-- **RSS data source**: `PUBLIC_INTERESTING_POSTS_FEED` is fetched via `rss-parser` at build time. Used on blogroll page and planned for unified homepage feed. Shared fetch logic in `src/lib/feed.ts`.
+- **RSS data source**: `PUBLIC_LINKBLOG_FEED` is fetched via `rss-parser` at build time. Used on blogroll page and planned for unified homepage feed. Shared fetch logic in `src/lib/feed.ts`.
 
 ### Path Aliases (tsconfig.json)
 
@@ -65,7 +65,7 @@ Copy `.env` from a team member or create one. Key variables:
 - `SITE_URL` - Site base URL (defaults to `https://luther.io` if unset)
 - `PUBLIC_WP_API_URL` - WordPress REST API base URL (used by astrowp pages)
 - `PUBLIC_FEEDLAND_OPML` - FeedLand OPML feed URL (used by blogroll)
-- `PUBLIC_INTERESTING_POSTS_FEED` - RSS feed URL for interesting posts (used by blogroll)
+- `PUBLIC_LINKBLOG_FEED` - RSS feed URL for interesting posts (used by blogroll)
 
 ## Code Style
 
