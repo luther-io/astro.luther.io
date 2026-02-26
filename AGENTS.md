@@ -50,6 +50,7 @@ but -h                    # Help / list commands
 ### Content Collections (`src/content/config.ts`)
 
 Two Astro content collections with Zod schemas:
+
 - `src/content/articles/` — blog articles (MDX/Markdown)
 - `src/content/projects/` — project writeups (MDX/Markdown)
 
@@ -139,6 +140,7 @@ function generateAccentColor(title: string) {
 ### Icons
 
 `Icon.astro` wraps the `simple-icons` library. Pass kebab-case names:
+
 ```astro
 <Icon icon="bluesky" />   <!-- resolved to siBluesky -->
 ```

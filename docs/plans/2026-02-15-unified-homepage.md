@@ -95,7 +95,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
   let linkItems: FeedItem[] = [];
   try {
     const parser = new Parser({ timeout: 15000 });
-const feed = await parser.parseURL(import.meta.env.PUBLIC_LINKBLOG_FEED);
+    const feed = await parser.parseURL(import.meta.env.PUBLIC_LINKBLOG_FEED);
     linkItems = (feed.items || []).map((item) => ({
       type: "link" as const,
       title: item.title || "Untitled",
