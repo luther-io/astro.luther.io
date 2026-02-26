@@ -1,4 +1,5 @@
 # build output
+deno.lock
 dist/
 # generated types
 .astro/
