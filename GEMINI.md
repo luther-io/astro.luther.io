@@ -20,13 +20,13 @@
 ## Project Architecture
 
 - **Framework**: Astro 5.17+ with TypeScript and Tailwind CSS
-- **Deployment**: Static site output (compatible with Cloudflare Pages via `_redirects`)
+- **Deployment**: `output: "static"` with `@astrojs/netlify` adapter, deployed to Netlify. Most pages are statically prerendered; the homepage links column is a server island (`server:defer`) that fetches fresh on each request. Compatible with Netlify redirects (via `_redirects`).
 - **Content**: MDX/Markdown files for articles and projects in `src/content/`
 - **Data Schema**: Content collections defined in `src/content/config.ts`
 - **Routing**: File-based routing with dynamic routes for articles and projects
 - **Image Optimization**: Uses Sharp for image processing
 - **Analytics**: Umami analytics integration
-- **OG Images**: Dynamic OG image generation using Satori + Sharp (no Cloudflare plugin)
+- **OG Images**: Dynamic OG image generation using Satori + Sharp
 
 ## Code Style & Conventions
 

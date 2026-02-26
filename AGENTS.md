@@ -1,7 +1,9 @@
 # AGENTS.md — Agentic Coding Guide
 
 Static Astro site (5.17+) with TypeScript strict mode, Tailwind CSS v4, and MDX content.
-Deployed as a static site to Cloudflare Pages.
+Deployed to Netlify using `output: "static"` with `@astrojs/netlify` (Astro 5 unified static+hybrid mode).
+Most pages are statically prerendered; the homepage links column is a server island (`server:defer`)
+that fetches fresh from the linkblog RSS feed on each request (edge-cached per `LINKS_CACHE_TTL`).
 
 ---
 
@@ -195,6 +197,7 @@ SITE_URL                      # Base URL (defaults to https://luther.io if unset
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
 PUBLIC_FEEDLAND_OPML          # FeedLand OPML URL (blogroll)
 PUBLIC_LINKBLOG_FEED          # RSS feed URL (blogroll + homepage feed)
+LINKS_CACHE_TTL               # CDN cache TTL in seconds for the homepage links island (default: 3600)
 ```
 
 ---

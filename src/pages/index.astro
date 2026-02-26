@@ -1,12 +1,11 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
 import FeedArticleCard from "@components/FeedArticleCard.astro";
-import FeedLinkCard from "@components/FeedLinkCard.astro";
+import InterestingPostsIsland from "@components/InterestingPostsIsland.astro";
 import { getFeedItems } from "../lib/feed";
 
 const items = await getFeedItems();
 const articles = items.filter((item) => item.type === "article");
-const links = items.filter((item) => item.type === "link");
 ---
 
 <BaseLayout
@@ -73,23 +72,25 @@ const links = items.filter((item) => item.type === "link");
         </div>
       </div>
 
-      <!-- Links -->
+      <!-- Links (server island — loads fresh on each request, cached at the edge) -->
       <div>
         <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
-          Articles and Things I  Found Interesting
+          Articles and Things I Found Interesting
         </h2>
-        <div class="flex flex-col gap-2">
-          {links.map((item) => item.url && (
-            <FeedLinkCard
-              title={item.title}
-              url={item.url}
-              domain={item.domain}
-              commentary={item.commentary}
-              date={item.date}
-              tags={item.tags}
-            />
-          ))}
-        </div>
+        <InterestingPostsIsland server:defer>
+          <!-- Skeleton shown while the island loads -->
+          <div slot="fallback" class="flex flex-col gap-2">
+            {[0, 1, 2, 3].map(() => (
+              <div class="relative bg-surface rounded-lg px-5 py-4 my-2 animate-pulse">
+                <div class="h-2.5 w-20 bg-muted/20 rounded mb-3"></div>
+                <div class="h-4 w-4/5 bg-muted/20 rounded mb-2"></div>
+                <div class="h-3 w-full bg-muted/20 rounded mb-1"></div>
+                <div class="h-3 w-3/4 bg-muted/20 rounded mb-3"></div>
+                <div class="h-2.5 w-24 bg-muted/20 rounded"></div>
+              </div>
+            ))}
+          </div>
+        </InterestingPostsIsland>
       </div>
     </div>
   </section>
