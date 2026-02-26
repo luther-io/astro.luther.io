@@ -2,7 +2,7 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Replace the current homepage with a unified chronological feed that interleaves original articles (from the `articles` content collection) with link posts (from `PUBLIC_INTERESTING_POSTS_FEED` RSS), with visual distinction between post types and client-side filtering.
+**Goal:** Replace the current homepage with a unified chronological feed that interleaves original articles (from the `articles` content collection) with link posts (from `PUBLIC_LINKBLOG_FEED` RSS), with visual distinction between post types and client-side filtering.
 
 **Architecture:** The homepage fetches both data sources at build time — articles via `getCollection("articles")`, link posts via `rss-parser` from the same RSS feed already used on `/blogroll/`. Both are normalized into a common `FeedItem` type, merged, sorted by date, and rendered with two distinct card treatments. Client-side vanilla JS handles filtering by type and tag. The `/blogroll/` page remains separate (it's "who you read," this is "what you found interesting").
 
@@ -16,13 +16,13 @@
 
 1. **Articles** — `getCollection("articles")` returns entries with `{ data: { title, description, publishDate, tags[] }, slug }`. Already used on current homepage.
 
-2. **Link Posts** — `PUBLIC_INTERESTING_POSTS_FEED` RSS feed. Already fetched on `/blogroll/` using `rss-parser`. Each RSS item has `{ title, link, pubDate/isoDate, summary/content, creator }`.
+2. **Link Posts** — `PUBLIC_LINKBLOG_FEED` RSS feed. Already fetched on `/blogroll/` using `rss-parser`. Each RSS item has `{ title, link, pubDate/isoDate, summary/content, creator }`.
 
 ### How blogroll.astro Currently Fetches RSS (lines 66-85)
 
 ```typescript
 const parser = new Parser({ timeout: 15000 });
-const feed = await parser.parseURL(import.meta.env.PUBLIC_INTERESTING_POSTS_FEED);
+const feed = await parser.parseURL(import.meta.env.PUBLIC_LINKBLOG_FEED);
 posts = (feed.items || []).map((item) => ({
   title: item.title || "Untitled",
   link: item.link || "#",
@@ -95,7 +95,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
   let linkItems: FeedItem[] = [];
   try {
     const parser = new Parser({ timeout: 15000 });
-    const feed = await parser.parseURL(import.meta.env.PUBLIC_INTERESTING_POSTS_FEED);
+    const feed = await parser.parseURL(import.meta.env.PUBLIC_LINKBLOG_FEED);
     linkItems = (feed.items || []).map((item) => ({
       type: "link" as const,
       title: item.title || "Untitled",
