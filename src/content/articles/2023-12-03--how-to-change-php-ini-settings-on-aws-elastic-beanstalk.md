@@ -1,5 +1,5 @@
 ---
-title: "How to change php.ini settings on AWS Elastic Beanstalk"
+title: "How to Change php.ini Settings on AWS Elastic Beanstalk"
 description: "How to edit PHP.ini settings like upload_max_size and upload_post_size in elastic beanstalk "
 publishDate: 2023-12-03
 slug: changing-php-ini-settings-in-elastic-beanstalk

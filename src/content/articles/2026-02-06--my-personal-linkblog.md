@@ -1,5 +1,5 @@
 ---
-title: "I'm starting a linkblog"
+title: "I'm Starting a Linkblog"
 description: "Resume Driven Development - Learning new tools, technologies and scratching a personal itch."
 publishDate: 2026-02-07
 slug: linkblog
