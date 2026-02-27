@@ -57,7 +57,7 @@ if (!rssFeedUrl) {
 }
 ---
 
-<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-2 island-content">
   {fetchError && (
     <p class="text-sm text-[#6b6b6b]">Could not load links: {fetchError}</p>
   )}
@@ -72,3 +72,20 @@ if (!rssFeedUrl) {
     />
   ))}
 </div>
+
+<style>
+  .island-content {
+    animation: islandFadeIn 0.4s ease-out both;
+  }
+
+  @keyframes islandFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
