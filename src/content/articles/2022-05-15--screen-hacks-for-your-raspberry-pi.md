@@ -1,5 +1,5 @@
 ---
-title: "Screen hacks for your Raspberry Pi"
+title: "Screen Hacks for Your Raspberry Pi"
 tags:
   - linux
   - raspberry-pi

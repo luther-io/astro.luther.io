@@ -1,5 +1,5 @@
 ---
-title: "How to parse apache log files with Awk"
+title: "How to Parse Apache Log Files with Awk"
 description: "Using awk to get information from text files"
 
 author_profile: true

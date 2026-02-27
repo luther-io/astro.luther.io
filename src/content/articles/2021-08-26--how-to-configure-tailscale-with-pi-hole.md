@@ -1,5 +1,5 @@
 ---
-title: "How to configure Tailscale with Pi-Hole"
+title: "How to Configure Tailscale with Pi-Hole"
 show_date: true
 tags:
   - tailscale

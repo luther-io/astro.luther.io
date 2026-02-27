@@ -1,5 +1,5 @@
 ---
-title: "My Personal MongoDB cheat sheet"
+title: "My Personal MongoDB Cheat Sheet"
 description: "My personal cheatsheet on how to query data in mongodb."
 tags:
   - mongodb

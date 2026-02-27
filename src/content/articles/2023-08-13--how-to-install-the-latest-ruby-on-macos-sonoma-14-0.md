@@ -1,5 +1,5 @@
 ---
-title: "How to install the latest Ruby on MacOS Sonoma (14.0)"
+title: "How to Install the Latest Ruby on MacOS Sonoma (14.0)"
 description: "How to install the latest version of Ruby on your local development environment"
 
 classes: wide

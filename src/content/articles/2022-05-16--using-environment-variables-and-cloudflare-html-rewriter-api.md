@@ -1,5 +1,5 @@
 ---
-title: "Using environment variables and Cloudflare HTML Rewriter API "
+title: "Using Environment Variables and Cloudflare HTML Rewriter API"
 tags:
   - cloudflare
   - cloudflare workers

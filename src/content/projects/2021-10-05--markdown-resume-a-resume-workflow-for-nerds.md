@@ -1,5 +1,5 @@
 ---
-title: "Markdown Resumé: A resumé workflow for nerds"
+title: "Markdown Resumé: A Resumé Workflow for Nerds"
 show_date: true
 
 author_profile: true

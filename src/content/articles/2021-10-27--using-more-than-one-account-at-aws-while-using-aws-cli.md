@@ -1,5 +1,5 @@
 ---
-title: "Using more than one account at AWS while using aws-cli"
+title: "Using More Than One Account at AWS While Using aws-cli"
 show_date: true
 
 author_profile: true

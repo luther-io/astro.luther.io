@@ -1,4 +1,6 @@
 ---
+export const prerender = true;
+
 import { type CollectionEntry, getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "@components/Icon.astro";
@@ -132,6 +134,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     line-height: 1.3;
     position: relative;
     padding-bottom: 0.5rem;
+    text-transform: capitalize;
   }
 
   :global(.prose h2::after) {
@@ -153,6 +156,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     margin-top: 2rem;
     margin-bottom: 0.75rem;
     line-height: 1.35;
+    text-transform: capitalize;
   }
 
   :global(.prose h4) {
@@ -161,6 +165,7 @@ const formattedDate = new Date(entry.data.publishDate).toLocaleDateString("en-US
     font-size: 1.15rem;
     margin-top: 1.75rem;
     margin-bottom: 0.5rem;
+    text-transform: capitalize;
   }
 
   :global(.prose strong) {
