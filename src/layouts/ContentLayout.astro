@@ -1,0 +1,372 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Icon from "@components/Icon.astro";
+import Pill from "@components/Pill.astro";
+import TableOfContents from "@components/TableOfContents.astro";
+
+interface Props {
+    title: string;
+    description: string;
+    tags: string[];
+    publishDate: Date;
+    accentColor: string;
+    headings: Array<{ depth: number; slug: string; text: string }>;
+    backLink: string;
+    backLabel: string;
+    image: string;
+    url: string;
+    readingTime?: number;
+    shareUrl?: string;
+}
+
+const {
+    title,
+    description,
+    tags,
+    publishDate,
+    accentColor,
+    headings,
+    backLink,
+    backLabel,
+    image,
+    url,
+    readingTime,
+    shareUrl,
+} = Astro.props;
+
+const formattedDate = new Date(publishDate).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+});
+
+const showToc =
+    headings.filter((h) => h.depth === 2 || h.depth === 3).length >= 2;
+---
+
+<BaseLayout
+    title={title}
+    image={image}
+    description={description}
+    url={url}
+    type="article"
+>
+    <article style={`--accent-color: ${accentColor}`}>
+        <!-- Header -->
+        <header class="border-b border-[#e0dcd5]">
+            <div class="max-w-3xl mx-auto px-6 pt-8 pb-6 sm:pt-10 sm:pb-8">
+                <!-- Breadcrumb -->
+                <nav class="flex items-center gap-2 text-sm mb-4">
+                    <a
+                        href={backLink}
+                        class="text-[#6b6b6b] hover:text-accent transition-colors flex items-center gap-1.5"
+                    >
+                        <svg
+                            class="w-4 h-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+                        </svg>
+                        {backLabel}
+                    </a>
+                </nav>
+
+                <h1
+                    class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[#1a1a1a] mb-3 leading-snug"
+                >
+                    {title}
+                </h1>
+
+                <!-- Meta -->
+                <div class="flex flex-wrap items-center gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide uppercase">
+                    <span>{formattedDate}</span>
+                    {readingTime && (
+                        <>
+                            <span class="text-[#e0dcd5]">&middot;</span>
+                            <span>{readingTime} min read</span>
+                        </>
+                    )}
+                    <span class="text-[#e0dcd5]">&middot;</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        {tags.map((tag) => (
+                            <a href={`/tags/${tag}`} title={`View all content with tag: ${tag}`}>
+                                <Pill>{tag}</Pill>
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content area: two-column grid on xl when TOC present, centered single column otherwise -->
+        <div
+            class:list={[
+                "mx-auto px-6 py-10 sm:py-14",
+                showToc
+                    ? "max-w-6xl xl:grid xl:grid-cols-[220px_1fr] xl:gap-10"
+                    : "max-w-3xl",
+            ]}
+        >
+            {showToc && <TableOfContents headings={headings} />}
+
+            <div class={showToc ? "max-w-3xl" : ""}>
+                <div class="prose prose-lg max-w-none">
+                    <slot />
+                </div>
+
+                <slot name="after-content" />
+
+                <!-- Footer -->
+                <footer class="mt-14 pt-6 border-t border-[#e0dcd5]">
+                    <div
+                        class="flex flex-wrap justify-between items-center gap-4"
+                    >
+                        <a
+                            href={backLink}
+                            class="inline-flex items-center gap-2 text-sm font-medium text-[#6b6b6b] hover:text-accent transition-colors"
+                        >
+                            <svg
+                                class="w-4 h-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+                                ></path>
+                            </svg>
+                            Back to all {backLabel.toLowerCase()}
+                        </a>
+
+                        {
+                            shareUrl && (
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs text-[#6b6b6b]">
+                                        Share:
+                                    </span>
+                                    <a
+                                        href={`https://bsky.app/intent/compose?text=${encodeURIComponent(title + " " + shareUrl)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-[#6b6b6b] hover:text-accent transition-colors"
+                                        aria-label="Share on Bluesky"
+                                    >
+                                        <Icon icon="bluesky" size="1.1em" />
+                                    </a>
+                                    <a
+                                        href={`https://mastodon.social/share?text=${encodeURIComponent(title)}&url=${encodeURIComponent(shareUrl)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-[#6b6b6b] hover:text-accent transition-colors"
+                                        aria-label="Share on Mastodon"
+                                    >
+                                        <Icon icon="mastodon" size="1.1em" />
+                                    </a>
+                                </div>
+                            )
+                        }
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </article>
+</BaseLayout>
+
+<style>
+    /* Prose overrides — single source of truth for articles and projects */
+    :global(.prose) {
+        font-size: 1.125rem;
+        line-height: 1.8;
+    }
+
+    :global(.prose p) {
+        color: #333;
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    :global(.prose h2) {
+        color: #1a1a1a;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.6rem;
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+        position: relative;
+        padding-bottom: 0.5rem;
+        text-transform: capitalize;
+    }
+
+    :global(.prose h2::after) {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: 1.5rem;
+        background-color: var(--accent-color, #c44d2b);
+        border-radius: 1px;
+    }
+
+    :global(.prose h3) {
+        color: #1a1a1a;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.35rem;
+        margin-top: 2rem;
+        margin-bottom: 0.75rem;
+        line-height: 1.35;
+        text-transform: capitalize;
+    }
+
+    :global(.prose h4) {
+        color: #1a1a1a;
+        font-weight: 600;
+        font-size: 1.15rem;
+        margin-top: 1.75rem;
+        margin-bottom: 0.5rem;
+        text-transform: capitalize;
+    }
+
+    :global(.prose strong) {
+        color: #1a1a1a;
+        font-weight: 600;
+    }
+
+    :global(.prose ul),
+    :global(.prose ol) {
+        margin-top: 1.25rem;
+        margin-bottom: 1.25rem;
+        padding-left: 1.5rem;
+    }
+
+    :global(.prose ul) {
+        list-style-type: disc;
+    }
+
+    :global(.prose ol) {
+        list-style-type: decimal;
+    }
+
+    :global(.prose li) {
+        color: #333;
+        margin-top: 0.4rem;
+        margin-bottom: 0.4rem;
+        padding-left: 0.25rem;
+    }
+
+    :global(.prose a) {
+        color: var(--accent-color, #c44d2b);
+        text-decoration: none;
+        font-weight: 500;
+        border-bottom: 1px solid
+            color-mix(in srgb, var(--accent-color, #c44d2b) 40%, transparent);
+        transition: all 0.2s ease;
+    }
+
+    :global(.prose a:hover) {
+        color: color-mix(in srgb, var(--accent-color, #c44d2b) 80%, black);
+        border-bottom-color: var(--accent-color, #c44d2b);
+    }
+
+    :global(.prose blockquote) {
+        font-style: italic;
+        border-left: 3px solid var(--accent-color, #c44d2b);
+        padding-left: 1.25rem;
+        margin: 1.5rem 0;
+        color: #6b6b6b;
+    }
+
+    :global(.prose blockquote p) {
+        color: #6b6b6b;
+    }
+
+    /* Code blocks */
+    :global(.prose pre) {
+        position: relative;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        border-radius: 0.75rem;
+        background-color: #1c1917;
+        border: 1px solid #e0dcd5;
+        overflow-x: auto;
+    }
+
+    :global(.prose pre:before) {
+        content: "";
+        position: absolute;
+        top: 0.75rem;
+        left: 1rem;
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background-color: #fc625d;
+        box-shadow:
+            1rem 0 0 #fdbc40,
+            2rem 0 0 #35cd4b;
+    }
+
+    :global(.prose pre code) {
+        display: block;
+        padding-top: 0.5rem;
+        font-family:
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.85rem;
+        line-height: 1.7;
+        background-color: transparent;
+        color: #e7e5e4;
+        border-radius: 0;
+    }
+
+    :global(.prose code) {
+        color: #1a1a1a;
+        background-color: rgba(0, 0, 0, 0.05);
+        padding: 0.15rem 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.875em;
+    }
+
+    :global(.prose pre code) {
+        background-color: transparent;
+        color: #e7e5e4;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    /* Images */
+    :global(.prose img) {
+        border-radius: 0.75rem;
+        margin: 2rem auto;
+        display: block;
+        max-width: 100%;
+    }
+
+    /* Tables */
+    :global(.prose table) {
+        color: #333;
+    }
+
+    :global(.prose th) {
+        color: #1a1a1a;
+        border-bottom-color: #e0dcd5;
+    }
+
+    :global(.prose td) {
+        border-bottom-color: #e0dcd5;
+    }
+
+    /* Horizontal rules */
+    :global(.prose hr) {
+        border-color: #e0dcd5;
+    }
+</style>

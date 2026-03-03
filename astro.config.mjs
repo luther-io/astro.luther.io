@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import robotsTxt from "astro-robots-txt";
 import tailwindcss from "@tailwindcss/vite";
 import netlify from "@astrojs/netlify";
+import remarkToc from "remark-toc";
 
 import mdx from "@astrojs/mdx";
 import dotenv from "dotenv";
@@ -19,6 +20,7 @@ export default defineConfig({
     shikiConfig: {
       wrap: true,
     },
+    remarkPlugins: [[remarkToc, { heading: "toc", maxDepth: 3 }]],
   },
   adapter: netlify(),
   output: "server",
