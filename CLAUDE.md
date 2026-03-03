@@ -13,7 +13,7 @@
 
 ## Architecture
 
-**Static Astro site** (5.17+) outputting to `./dist`. Deployed to Netlify (`output: "static"` with `@astrojs/netlify` adapter — Astro 5 unified mode). Most pages are statically prerendered; the homepage links column is a server island (`server:defer`) that fetches fresh on each request. Compatible with Netlify redirects (via `_redirects`). TypeScript strict mode, Tailwind CSS v4, MDX for content.
+**Astro site** (5.18+) outputting to `./dist`. Deployed to Netlify (`output: "server"` with `@astrojs/netlify` adapter — Astro 5 unified mode). Most pages are statically prerendered; the homepage links column is a server island (`server:defer`) that fetches fresh on each request. Compatible with Netlify redirects (via `_redirects`). TypeScript strict mode, Tailwind CSS v4, MDX for content.
 
 ### Content Collections
 
@@ -22,7 +22,7 @@ Two collections defined in `src/content/config.ts` with identical Zod schemas (t
 - `src/content/articles/` - Blog articles (MDX/Markdown)
 - `src/content/projects/` - Project writeups (MDX/Markdown)
 
-Collections are queried via `getCollection("articles")` and rendered with `entry.render()` returning a `{ Content }` component.
+Collections are queried via `getCollection("articles")` and rendered with `entry.render()` returning `{ Content, headings }`. The `headings` array (`Array<{ depth, slug, text }>`) drives the sticky sidebar TOC.
 
 ### Routing
 
@@ -38,11 +38,13 @@ File-based with dynamic routes:
 
 ### Key Patterns
 
-- **Accent colors**: Generated deterministically from content title via string hash → HSL. Passed as CSS variable `--accent-color` and used throughout prose styling.
+- **Accent colors**: `generateAccentColor()` in `src/lib/content-utils.ts` — deterministic string hash → HSL. Passed as CSS variable `--accent-color` and used throughout prose styling.
 - **Icons**: `Icon.astro` wraps the `simple-icons` library. Pass kebab-case names (e.g., `icon="bluesky"`) which get converted to `siBluesky` format for lookup.
 - **OG images**: Shared `src/lib/og.ts` generates minimal typographic OG images using Satori + Sharp directly. Each content type has a thin `og.png.ts` wrapper. Inter fonts bundled in `src/lib/fonts/`.
 - **Navigation/social links**: Centralized in `src/shared/links.js` — edit there to update nav menu or social icons across the site.
-- **Reading time**: Calculated inline in article/project pages at 200 WPM.
+- **Reading time**: `getReadingTime()` in `src/lib/content-utils.ts` — 200 WPM, rounded up.
+- **Content layout**: `ContentLayout.astro` wraps `BaseLayout` with article/project chrome (header, prose CSS, footer, optional TOC sidebar). Both `articles/[...slug]` and `projects/[...slug]` are thin data-fetching wrappers that delegate to it.
+- **Table of contents**: `TableOfContents.astro` renders a sticky left-sidebar TOC from pre-filtered `headings` (h2+h3). Only shown at `xl` breakpoint (>=1280px) and only when the page has 2+ headings. Uses `IntersectionObserver` for active section highlighting with `--accent-color`.
 - **RSS data source**: `PUBLIC_LINKBLOG_FEED` is fetched via `rss-parser` at build time. Used on blogroll page and planned for unified homepage feed. Shared fetch logic in `src/lib/feed.ts`.
 
 ### Path Aliases (tsconfig.json)
@@ -52,11 +54,11 @@ File-based with dynamic routes:
 - `@pages/*` → `src/pages/`
 - `@assets/*` → `src/assets/`
 
-No alias for `src/lib/` — use relative imports for shared utilities (og.ts, og-fonts.ts).
+No alias for `src/lib/` — use relative imports for shared utilities (og.ts, og-fonts.ts, content-utils.ts, feed.ts).
 
 ### Integrations
 
-Configured in `astro.config.mjs`: sitemap, robots-txt, MDX. Site URL from `SITE_URL` env var (defaults to `https://luther.io`). Shiki syntax highlighting with line wrapping.
+Configured in `astro.config.mjs`: sitemap, robots-txt, MDX, remark-toc (inline TOC when `## toc` heading present). Site URL from `SITE_URL` env var (defaults to `https://luther.io`). Shiki syntax highlighting with line wrapping.
 
 ## Environment
 
@@ -91,3 +93,4 @@ Implementation plans live in `docs/plans/YYYY-MM-DD-<feature-name>.md`. One plan
 
 - New pages must pass `image` prop to `BaseLayout` — otherwise MetaData.astro falls back to a generic profile photo.
 - `.github/workflows/lint-and-format.yml` runs on PRs — ensure `pnpm run lint` and `pnpm run fmt:check` pass before pushing
+- Article/project pages delegate to `ContentLayout` — to add a new content type, pass the required props (title, description, tags, publishDate, accentColor, headings, backLink, backLabel, image, url) and optional ones (readingTime, shareUrl).
