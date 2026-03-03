@@ -2,6 +2,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import BlogRollItem from "@components/BlogRollItem.astro";
 import HighlightedPost from "@components/HighlightedPost.astro";
+import { generateAccentColor } from "../../lib/content-utils";
 import * as OPML from "opml";
 import Parser from "rss-parser";
 
@@ -82,15 +83,6 @@ try {
 } catch (error) {
     console.error("Failed to fetch RSS:", error);
     rssError = error instanceof Error ? error.message : "Unknown error";
-}
-
-function generateAccentColor(title: string) {
-    let hash = 0;
-    for (let i = 0; i < title.length; i++) {
-        hash = title.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const hue = hash % 360;
-    return `hsl(${hue}, 70%, 50%)`;
 }
 
 const accentColor = generateAccentColor("Blogroll");

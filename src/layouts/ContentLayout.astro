@@ -40,8 +40,8 @@ const formattedDate = new Date(publishDate).toLocaleDateString("en-US", {
     day: "numeric",
 });
 
-const showToc =
-    headings.filter((h) => h.depth === 2 || h.depth === 3).length >= 2;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocHeadings.length >= 2;
 ---
 
 <BaseLayout
@@ -113,7 +113,7 @@ const showToc =
                     : "max-w-3xl",
             ]}
         >
-            {showToc && <TableOfContents headings={headings} />}
+            {showToc && <TableOfContents headings={tocHeadings} />}
 
             <div class={showToc ? "max-w-3xl" : ""}>
                 <div class="prose prose-lg max-w-none">
