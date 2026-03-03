@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { generateAccentColor } from "../lib/content-utils";
 
 interface Props {
   article: CollectionEntry<"articles">;
@@ -15,15 +16,6 @@ const readableDate = publishDate.toLocaleDateString("en-US", {
   month: "short",
   day: "numeric",
 });
-
-function generateAccentColor(title: string) {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = title.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = hash % 360;
-  return `hsl(${hue}, 70%, 50%)`;
-}
 
 const accentColor = generateAccentColor(data.title);
 ---
