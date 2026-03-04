@@ -1,131 +1,110 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { generateAccentColor } from "../../lib/content-utils";
-import type { WPPost, WPPage, WPContent } from "../../lib/wp-types";
+import { generateAccentColor, stripHtml } from "../../lib/content-utils";
+import type { WPPost, WPContent, WPContentType } from "../../lib/wp-types";
+import { fetchAllWPContent } from "../../lib/wp-types";
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const WP_API = import.meta.env.PUBLIC_WP_API_URL;
-
-  const [postsRes, pagesRes] = await Promise.all([
-    fetch(`${WP_API}/posts`),
-    fetch(`${WP_API}/pages`),
-  ]);
-
-  const posts = (await postsRes.json()) as WPPost[];
-  const pages = (await pagesRes.json()) as WPPage[];
+  const { posts, pages } = await fetchAllWPContent();
 
   const postPaths = posts.map((post) => ({
     params: { slug: post.slug },
-    props: { contentType: "post" as const },
+    props: { contentType: "post" as const, content: post as WPContent },
   }));
 
   const pagePaths = pages.map((page) => ({
     params: { slug: page.slug },
-    props: { contentType: "page" as const },
+    props: { contentType: "page" as const, content: page as WPContent },
   }));
 
   return [...postPaths, ...pagePaths];
 }
 
-const { slug } = Astro.params;
-const { contentType } = Astro.props;
-
-const WP_API = import.meta.env.PUBLIC_WP_API_URL;
-const endpoint = contentType === "post" ? "posts" : "pages";
-
-const res = await fetch(`${WP_API}/${endpoint}?slug=${slug}`);
-const [content] = (await res.json()) as WPContent[];
+const { contentType, content } = Astro.props as {
+  contentType: WPContentType;
+  content: WPContent;
+};
 
 // Only fetch author & categories for posts
 let authorName = "";
 let categoryNames: string[] = [];
 
-if (contentType === "post" && content) {
+if (contentType === "post") {
   const post = content as WPPost;
+  const WP_API = import.meta.env.PUBLIC_WP_API_URL;
 
-  const authorRes = await fetch(`${WP_API}/users/${post.author}`);
-  const authorData = await authorRes.json();
+  const [authorData, ...categoryData] = await Promise.all([
+    fetch(`${WP_API}/users/${post.author}`).then((r) => r.json()),
+    ...post.categories.map((id) =>
+      fetch(`${WP_API}/categories/${id}`).then((r) => r.json()),
+    ),
+  ]);
+
   authorName = authorData.name;
-
-  for (const categoryId of post.categories) {
-    const categoryRes = await fetch(`${WP_API}/categories/${categoryId}`);
-    const categoryData = await categoryRes.json();
-    categoryNames.push(categoryData.name);
-  }
+  categoryNames = categoryData.map((c: { name: string }) => c.name);
 }
 
-const accentColor = content ? generateAccentColor(content.title.rendered) : "";
-
-const readableDate = content
-  ? new Date(content.modified).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-  : "";
-
+const accentColor = generateAccentColor(content.title.rendered);
+const dateObj = new Date(content.modified);
+const readableDate = dateObj.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const isoDate = dateObj.toISOString();
 const typeBadgeLabel = contentType === "post" ? "Post" : "Page";
 ---
 
 <BaseLayout
-  title={content?.title.rendered ?? "Not Found"}
-  image={`${import.meta.env.SITE}/astrowp/${slug}/og.png`}
-  description={content?.excerpt.rendered.replace(/<[^>]*>/g, "").slice(0, 160) ?? ""}
+  title={content.title.rendered}
+  image={`${import.meta.env.SITE}/astrowp/${content.slug}/og.png`}
+  description={stripHtml(content.excerpt.rendered).slice(0, 160)}
 >
   <section class="max-w-3xl mx-auto px-6 py-12 sm:py-16">
-    {content ? (
-      <article>
-        <!-- Back link -->
-        <a
-          href="/astrowp"
-          class="inline-flex items-center gap-1 text-sm text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors mb-8"
-        >
-          &larr; Back to AstroWP
-        </a>
+    <article>
+      <!-- Back link -->
+      <a
+        href="/astrowp"
+        class="inline-flex items-center gap-1 text-sm text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors mb-8"
+      >
+        &larr; Back to AstroWP
+      </a>
 
-        <!-- Header -->
-        <header class="mb-8">
-          <div class="flex items-center gap-3 mb-4">
-            <div
-              class="w-8 h-[3px] rounded-full"
-              style={`background-color: ${accentColor}`}
-            ></div>
-            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
-              {typeBadgeLabel}
-            </span>
-          </div>
+      <!-- Header -->
+      <header class="mb-8">
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-8 h-[3px] rounded-full"
+            style={`background-color: ${accentColor}`}
+          ></div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
+            {typeBadgeLabel}
+          </span>
+        </div>
 
-          <h1
-            class="font-display font-bold text-3xl sm:text-4xl text-[#1a1a1a] tracking-tight leading-tight mb-4"
-            set:html={content.title.rendered}
-          />
-
-          <div class="flex flex-wrap items-center gap-3 text-sm text-[#6b6b6b]">
-            <time datetime={new Date(content.modified).toISOString()}>
-              {readableDate}
-            </time>
-            {authorName && <span>&middot; {authorName}</span>}
-            {categoryNames.length > 0 && (
-              <span>&middot; {categoryNames.join(", ")}</span>
-            )}
-          </div>
-        </header>
-
-        <!-- Content -->
-        <div
-          class="prose prose-lg max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-accent prose-img:rounded-lg"
-          set:html={content.content.rendered}
+        <h1
+          class="font-display font-bold text-3xl sm:text-4xl text-[#1a1a1a] tracking-tight leading-tight mb-4"
+          set:html={content.title.rendered}
         />
-      </article>
-    ) : (
-      <div class="text-center py-20">
-        <p class="text-[#6b6b6b] text-lg">Content not found.</p>
-        <a href="/astrowp" class="text-accent hover:underline mt-4 inline-block">
-          &larr; Back to AstroWP
-        </a>
-      </div>
-    )}
+
+        <div class="flex flex-wrap items-center gap-3 text-sm text-[#6b6b6b]">
+          <time datetime={isoDate}>
+            {readableDate}
+          </time>
+          {authorName && <span>&middot; {authorName}</span>}
+          {categoryNames.length > 0 && (
+            <span>&middot; {categoryNames.join(", ")}</span>
+          )}
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div
+        class="prose prose-lg max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-accent prose-img:rounded-lg"
+        set:html={content.content.rendered}
+      />
+    </article>
   </section>
 </BaseLayout>

@@ -2,30 +2,23 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import WPContentCard from "@components/WPContentCard.astro";
 import { generateAccentColor } from "../../lib/content-utils";
-import type { WPPost, WPPage } from "../../lib/wp-types";
+import type { WPContentType, WPContent } from "../../lib/wp-types";
+import { fetchAllWPContent } from "../../lib/wp-types";
 
 export const prerender = true;
 
-const WP_API = import.meta.env.PUBLIC_WP_API_URL;
-
-let posts: WPPost[] = [];
-let pages: WPPage[] = [];
+let posts: WPContent[] = [];
+let pages: WPContent[] = [];
 let fetchError: string | null = null;
 
 try {
-  const [postsRes, pagesRes] = await Promise.all([
-    fetch(`${WP_API}/posts`),
-    fetch(`${WP_API}/pages`),
-  ]);
+  const result = await fetchAllWPContent();
 
-  if (!postsRes.ok) throw new Error(`Posts fetch failed: ${postsRes.status}`);
-  if (!pagesRes.ok) throw new Error(`Pages fetch failed: ${pagesRes.status}`);
-
-  posts = ((await postsRes.json()) as WPPost[]).sort(
+  posts = result.posts.sort(
     (a, b) => new Date(b.modified).getTime() - new Date(a.modified).getTime(),
   );
 
-  pages = ((await pagesRes.json()) as WPPage[]).sort(
+  pages = result.pages.sort(
     (a, b) => new Date(b.modified).getTime() - new Date(a.modified).getTime(),
   );
 } catch (error) {
@@ -35,6 +28,11 @@ try {
 
 const accentColor = generateAccentColor("AstroWP");
 const totalItems = posts.length + pages.length;
+
+const columns: { label: string; items: WPContent[]; contentType: WPContentType }[] = [
+  { label: "Posts", items: posts, contentType: "post" },
+  { label: "Pages", items: pages, contentType: "page" },
+];
 ---
 
 <BaseLayout
@@ -83,55 +81,31 @@ const totalItems = posts.length + pages.length;
       class="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-8"
       style="animation: fade-up 0.5s ease-out 0.1s both;"
     >
-      <!-- Posts Column -->
-      <div>
-        <div class="flex items-center gap-3 mb-4">
-          <h2 class="font-display font-bold text-xl text-[#1a1a1a]">Posts</h2>
-          <span class="text-xs font-medium text-[#6b6b6b] tracking-wide">
-            {posts.length}
-          </span>
-        </div>
-        {posts.length === 0 && !fetchError ? (
-          <p class="text-[#6b6b6b] text-sm">No posts found.</p>
-        ) : (
-          <div class="space-y-4">
-            {posts.map((post) => (
-              <WPContentCard
-                title={post.title.rendered}
-                slug={post.slug}
-                excerpt={post.excerpt.rendered}
-                date={post.modified}
-                contentType="post"
-              />
-            ))}
+      {columns.map(({ label, items, contentType }) => (
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <h2 class="font-display font-bold text-xl text-[#1a1a1a]">{label}</h2>
+            <span class="text-xs font-medium text-[#6b6b6b] tracking-wide">
+              {items.length}
+            </span>
           </div>
-        )}
-      </div>
-
-      <!-- Pages Column -->
-      <div>
-        <div class="flex items-center gap-3 mb-4">
-          <h2 class="font-display font-bold text-xl text-[#1a1a1a]">Pages</h2>
-          <span class="text-xs font-medium text-[#6b6b6b] tracking-wide">
-            {pages.length}
-          </span>
+          {items.length === 0 && !fetchError ? (
+            <p class="text-[#6b6b6b] text-sm">No {label.toLowerCase()} found.</p>
+          ) : (
+            <div class="space-y-4">
+              {items.map((item) => (
+                <WPContentCard
+                  title={item.title.rendered}
+                  slug={item.slug}
+                  excerpt={item.excerpt.rendered}
+                  date={item.modified}
+                  contentType={contentType}
+                />
+              ))}
+            </div>
+          )}
         </div>
-        {pages.length === 0 && !fetchError ? (
-          <p class="text-[#6b6b6b] text-sm">No pages found.</p>
-        ) : (
-          <div class="space-y-4">
-            {pages.map((page) => (
-              <WPContentCard
-                title={page.title.rendered}
-                slug={page.slug}
-                excerpt={page.excerpt.rendered}
-                date={page.modified}
-                contentType="page"
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      ))}
     </div>
   </section>
 </BaseLayout>

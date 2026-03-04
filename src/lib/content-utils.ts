@@ -12,6 +12,11 @@ export function generateAccentColor(title: string): string {
   return `hsl(${hue}, 70%, 50%)`;
 }
 
+/** Strip HTML tags from a rendered string (e.g. WordPress excerpt.rendered). */
+export function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, "").trim();
+}
+
 /** Estimated reading time at 200 WPM, rounded up. */
 export function getReadingTime(content: string): number {
   const wordsPerMinute = 200;
