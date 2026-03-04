@@ -1,0 +1,62 @@
+---
+import { generateAccentColor } from "../lib/content-utils";
+
+interface Props {
+  title: string;
+  slug: string;
+  excerpt: string;
+  date: string;
+  contentType: "post" | "page";
+}
+
+const { title, slug, excerpt, date, contentType } = Astro.props;
+
+const linkTo = `/astrowp/${slug}/`;
+const accentColor = generateAccentColor(title);
+
+const readableDate = new Date(date).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
+// Strip HTML tags from WP excerpt (comes with <p> wrappers and entities)
+const plainExcerpt = excerpt.replace(/<[^>]*>/g, "").trim();
+---
+
+<article class="group relative">
+  <a
+    href={linkTo}
+    class="block p-5 sm:p-6 rounded-xl border border-[#e0dcd5] bg-transparent hover:bg-[#f0ede8] transition-all duration-300 hover:border-[#c4bfb6] h-full"
+  >
+    <div
+      class="absolute left-0 top-5 bottom-5 sm:top-6 sm:bottom-6 w-[3px] rounded-full transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--stripe-color)]"
+      style={`background-color: ${accentColor}; --stripe-color: ${accentColor}`}
+    ></div>
+
+    <div class="pl-4">
+      <div class="flex items-center gap-3 mb-3">
+        <time
+          datetime={new Date(date).toISOString()}
+          class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase font-body"
+        >
+          {readableDate}
+        </time>
+        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
+          {contentType === "post" ? "Post" : "Page"}
+        </span>
+      </div>
+
+      <h3
+        class="font-display font-bold text-lg text-[#1a1a1a] group-hover:text-accent transition-colors duration-200 mb-2 leading-snug"
+        set:html={title}
+      />
+
+      {plainExcerpt && (
+        <p class="text-sm text-[#6b6b6b] line-clamp-2 leading-relaxed">
+          {plainExcerpt}
+        </p>
+      )}
+    </div>
+  </a>
+</article>
