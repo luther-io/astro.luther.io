@@ -1,27 +1,27 @@
 ---
-import { generateAccentColor } from "../lib/content-utils";
+import { generateAccentColor, stripHtml } from "../lib/content-utils";
+import type { WPContentType } from "../lib/wp-types";
 
 interface Props {
   title: string;
   slug: string;
   excerpt: string;
   date: string;
-  contentType: "post" | "page";
+  contentType: WPContentType;
 }
 
 const { title, slug, excerpt, date, contentType } = Astro.props;
 
 const linkTo = `/astrowp/${slug}/`;
 const accentColor = generateAccentColor(title);
-
-const readableDate = new Date(date).toLocaleDateString("en-US", {
+const dateObj = new Date(date);
+const readableDate = dateObj.toLocaleDateString("en-US", {
   year: "numeric",
   month: "short",
   day: "numeric",
 });
-
-// Strip HTML tags from WP excerpt (comes with <p> wrappers and entities)
-const plainExcerpt = excerpt.replace(/<[^>]*>/g, "").trim();
+const isoDate = dateObj.toISOString();
+const plainExcerpt = stripHtml(excerpt);
 ---
 
 <article class="group relative">
@@ -37,7 +37,7 @@ const plainExcerpt = excerpt.replace(/<[^>]*>/g, "").trim();
     <div class="pl-4">
       <div class="flex items-center gap-3 mb-3">
         <time
-          datetime={new Date(date).toISOString()}
+          datetime={isoDate}
           class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase font-body"
         >
           {readableDate}
