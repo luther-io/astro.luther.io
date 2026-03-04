@@ -8,9 +8,10 @@ interface Props {
   excerpt: string;
   date: string;
   contentType: WPContentType;
+  imageUrl?: string;
 }
 
-const { title, slug, excerpt, date, contentType } = Astro.props;
+const { title, slug, excerpt, date, contentType, imageUrl } = Astro.props;
 
 const linkTo = `/astrowp/${slug}/`;
 const accentColor = generateAccentColor(title);
@@ -34,28 +35,39 @@ const plainExcerpt = stripHtml(excerpt);
       style={`background-color: ${accentColor}; --stripe-color: ${accentColor}`}
     ></div>
 
-    <div class="pl-4">
-      <div class="flex items-center gap-3 mb-3">
-        <time
-          datetime={isoDate}
-          class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase font-body"
-        >
-          {readableDate}
-        </time>
-        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
-          {contentType === "post" ? "Post" : "Page"}
-        </span>
+    <div class="flex items-start gap-4 pl-4">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-3 mb-3">
+          <time
+            datetime={isoDate}
+            class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase font-body"
+          >
+            {readableDate}
+          </time>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
+            {contentType === "post" ? "Post" : "Page"}
+          </span>
+        </div>
+
+        <h3
+          class="font-display font-bold text-lg text-[#1a1a1a] group-hover:text-accent transition-colors duration-200 mb-2 leading-snug"
+          set:html={title}
+        />
+
+        {plainExcerpt && (
+          <p class="text-sm text-[#6b6b6b] line-clamp-2 leading-relaxed">
+            {plainExcerpt}
+          </p>
+        )}
       </div>
 
-      <h3
-        class="font-display font-bold text-lg text-[#1a1a1a] group-hover:text-accent transition-colors duration-200 mb-2 leading-snug"
-        set:html={title}
-      />
-
-      {plainExcerpt && (
-        <p class="text-sm text-[#6b6b6b] line-clamp-2 leading-relaxed">
-          {plainExcerpt}
-        </p>
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt=""
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg object-cover flex-shrink-0"
+          loading="lazy"
+        />
       )}
     </div>
   </a>

@@ -2,7 +2,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { generateAccentColor, stripHtml } from "../../lib/content-utils";
 import type { WPPost, WPContent, WPContentType } from "../../lib/wp-types";
-import { fetchAllWPContent } from "../../lib/wp-types";
+import { fetchAllWPContent, getFeaturedImageUrl } from "../../lib/wp-types";
 
 export const prerender = true;
 
@@ -46,6 +46,10 @@ if (contentType === "post") {
   categoryNames = categoryData.map((c: { name: string }) => c.name);
 }
 
+const featuredImageUrl = getFeaturedImageUrl(content, "large");
+const featuredImageAlt = content._embedded?.["wp:featuredmedia"]?.[0]?.alt_text ?? "";
+const ogImage = getFeaturedImageUrl(content, "full") ?? `${import.meta.env.SITE}/astrowp/${content.slug}/og.png`;
+
 const accentColor = generateAccentColor(content.title.rendered);
 const dateObj = new Date(content.modified);
 const readableDate = dateObj.toLocaleDateString("en-US", {
@@ -59,7 +63,7 @@ const typeBadgeLabel = contentType === "post" ? "Post" : "Page";
 
 <BaseLayout
   title={content.title.rendered}
-  image={`${import.meta.env.SITE}/astrowp/${content.slug}/og.png`}
+  image={ogImage}
   description={stripHtml(content.excerpt.rendered).slice(0, 160)}
 >
   <section class="max-w-3xl mx-auto px-6 py-12 sm:py-16">
@@ -99,6 +103,16 @@ const typeBadgeLabel = contentType === "post" ? "Post" : "Page";
           )}
         </div>
       </header>
+
+      {featuredImageUrl && (
+        <div class="mb-8">
+          <img
+            src={featuredImageUrl}
+            alt={featuredImageAlt}
+            class="w-full rounded-lg max-h-96 object-cover"
+          />
+        </div>
+      )}
 
       <!-- Content -->
       <div
