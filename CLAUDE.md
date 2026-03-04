@@ -32,8 +32,9 @@ File-based with dynamic routes:
 - `/articles/og.png.ts`, `/projects/og.png.ts` - Static OG images for listing pages (dynamic post count)
 - `/articles/[slug]/og.png.ts`, `/projects/[slug]/og.png.ts`, `/astrowp/[slug]/og.png.ts` - Per-post OG images via Satori+Sharp (1200x630)
 - `/tags/[tag]/index.astro` - Tag-filtered article listings
-- `/astrowp/[slug].astro` - Legacy WordPress content pages
-- `/blogroll.astro` - Blogroll page (fetches OPML + RSS feeds at build time)
+- `/astrowp/index.astro` - WordPress index showing posts and pages side by side (prerendered)
+- `/astrowp/[slug].astro` - WordPress posts and pages detail view (prerendered, type-aware)
+- `/blogroll/index.astro` - Blogroll page (fetches OPML + RSS feeds at build time)
 - `/rss.xml.ts` - RSS feed endpoint for articles
 
 ### Key Patterns
@@ -54,7 +55,7 @@ File-based with dynamic routes:
 - `@pages/*` → `src/pages/`
 - `@assets/*` → `src/assets/`
 
-No alias for `src/lib/` — use relative imports for shared utilities (og.ts, og-fonts.ts, content-utils.ts, feed.ts).
+No alias for `src/lib/` — use relative imports for shared utilities (og.ts, og-fonts.ts, content-utils.ts, feed.ts, wp-types.ts).
 
 ### Integrations
 
@@ -72,7 +73,7 @@ Copy `.env` from a team member or create one. Key variables:
 
 ## Code Style
 
-- TypeScript strict with `strictNullChecks`, `importsNotUsedAsValues: "error"`
+- TypeScript strict (extends `astro/tsconfigs/strict`) with `strictNullChecks`
 - Absolute imports via path aliases (`@components/Icon.astro`, not `../../components/Icon.astro`)
 - PascalCase for `.astro` components, camelCase for variables/functions
 - Tailwind CSS for styling; `@tailwindcss/typography` for prose, `@tailwindcss/forms`, `@tailwindcss/container-queries`
@@ -94,3 +95,4 @@ Implementation plans live in `docs/plans/YYYY-MM-DD-<feature-name>.md`. One plan
 - New pages must pass `image` prop to `BaseLayout` — otherwise MetaData.astro falls back to a generic profile photo.
 - `.github/workflows/lint-and-format.yml` runs on PRs — ensure `pnpm run lint` and `pnpm run fmt:check` pass before pushing
 - Article/project pages delegate to `ContentLayout` — to add a new content type, pass the required props (title, description, tags, publishDate, accentColor, headings, backLink, backLabel, image, url) and optional ones (readingTime, shareUrl).
+- Pages using `getStaticPaths()` in `output: "server"` mode **must** export `export const prerender = true;` — otherwise Astro silently ignores the static paths and treats the page as a dynamic server route.
