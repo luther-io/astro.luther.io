@@ -1,14 +1,7 @@
 import { generateOgImage } from "../../../lib/og";
+import type { WPPost, WPPage, WPContent } from "../../../lib/wp-types";
 
-interface WPPost {
-  slug: string;
-  title: {
-    rendered: string;
-  };
-  excerpt: {
-    rendered: string;
-  };
-}
+export const prerender = true;
 
 interface AstroParams {
   params: {
@@ -18,19 +11,31 @@ interface AstroParams {
 
 export async function GET({ params }: AstroParams) {
   const { slug } = params;
-  const WP_POST_URL = `${import.meta.env.PUBLIC_WP_API_URL}/posts?slug=${slug}`;
+  const WP_API = import.meta.env.PUBLIC_WP_API_URL;
 
-  const res = await fetch(WP_POST_URL);
-  const [post] = (await res.json()) as WPPost[];
+  // Try posts first, then pages
+  let content: WPContent | undefined;
 
-  if (!post) {
-    return new Response("Post not found", { status: 404 });
+  const postsRes = await fetch(`${WP_API}/posts?slug=${slug}`);
+  const posts = (await postsRes.json()) as WPPost[];
+  if (posts.length > 0) {
+    content = posts[0];
+  } else {
+    const pagesRes = await fetch(`${WP_API}/pages?slug=${slug}`);
+    const pages = (await pagesRes.json()) as WPPage[];
+    if (pages.length > 0) {
+      content = pages[0];
+    }
   }
 
-  const description = post.excerpt.rendered.replace(/<[^>]*>?/gm, "").slice(0, 100);
+  if (!content) {
+    return new Response("Content not found", { status: 404 });
+  }
+
+  const description = content.excerpt.rendered.replace(/<[^>]*>?/gm, "").slice(0, 100);
 
   const buffer = await generateOgImage({
-    title: post.title.rendered,
+    title: content.title.rendered,
     description,
     category: "AstroWP",
   });
@@ -38,10 +43,18 @@ export async function GET({ params }: AstroParams) {
 }
 
 export async function getStaticPaths() {
-  const WP_API_URL = `${import.meta.env.PUBLIC_WP_API_URL}/posts`;
-  const data = await fetch(WP_API_URL);
-  const posts = (await data.json()) as WPPost[];
-  return posts.map((post: WPPost) => ({
-    params: { slug: post.slug },
-  }));
+  const WP_API = import.meta.env.PUBLIC_WP_API_URL;
+
+  const [postsRes, pagesRes] = await Promise.all([
+    fetch(`${WP_API}/posts`),
+    fetch(`${WP_API}/pages`),
+  ]);
+
+  const posts = (await postsRes.json()) as WPPost[];
+  const pages = (await pagesRes.json()) as WPPage[];
+
+  return [
+    ...posts.map((post) => ({ params: { slug: post.slug } })),
+    ...pages.map((page) => ({ params: { slug: page.slug } })),
+  ];
 }

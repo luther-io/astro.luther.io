@@ -1,90 +1,131 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
+import { generateAccentColor } from "../../lib/content-utils";
+import type { WPPost, WPPage, WPContent } from "../../lib/wp-types";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const WP_API = import.meta.env.PUBLIC_WP_API_URL;
+
+  const [postsRes, pagesRes] = await Promise.all([
+    fetch(`${WP_API}/posts`),
+    fetch(`${WP_API}/pages`),
+  ]);
+
+  const posts = (await postsRes.json()) as WPPost[];
+  const pages = (await pagesRes.json()) as WPPage[];
+
+  const postPaths = posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { contentType: "post" as const },
+  }));
+
+  const pagePaths = pages.map((page) => ({
+    params: { slug: page.slug },
+    props: { contentType: "page" as const },
+  }));
+
+  return [...postPaths, ...pagePaths];
+}
 
 const { slug } = Astro.params;
+const { contentType } = Astro.props;
 
-const WP_POST_URL = import.meta.env.PUBLIC_WP_API_URL + "/posts?slug=" + slug;
+const WP_API = import.meta.env.PUBLIC_WP_API_URL;
+const endpoint = contentType === "post" ? "posts" : "pages";
 
-let res = await fetch(WP_POST_URL);
-let [post] = await res.json();
+const res = await fetch(`${WP_API}/${endpoint}?slug=${slug}`);
+const [content] = (await res.json()) as WPContent[];
 
-// Fetch additional details like author name and category names
+// Only fetch author & categories for posts
 let authorName = "";
-let categoryNames = [];
+let categoryNames: string[] = [];
 
-if (post) {
-  // Fetch Author Name
-  const authorRes = await fetch(
-    import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`
-  );
+if (contentType === "post" && content) {
+  const post = content as WPPost;
+
+  const authorRes = await fetch(`${WP_API}/users/${post.author}`);
   const authorData = await authorRes.json();
   authorName = authorData.name;
-  //console.log(import.meta.env.PUBLIC_WP_API_URL + `/users/${post.author}`);
-  // Fetch Category Names
+
   for (const categoryId of post.categories) {
-    const categoryRes = await fetch(
-      import.meta.env.PUBLIC_WP_API_URL + `/categories/${categoryId}`
-    );
+    const categoryRes = await fetch(`${WP_API}/categories/${categoryId}`);
     const categoryData = await categoryRes.json();
     categoryNames.push(categoryData.name);
   }
 }
 
-// The getStaticPaths() is required for static Astro sites.
-// If using SSR, you will not need this function.
-export async function getStaticPaths() {
-  const WP_API_URL = import.meta.env.PUBLIC_WP_API_URL + "/posts";
-  // console.log("in the getStaticPaths")
-  // console.log(WP_API_URL)
-  let data = await fetch(WP_API_URL);
-  let posts = await data.json();
+const accentColor = content ? generateAccentColor(content.title.rendered) : "";
 
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post: post },
-  }));
-}
+const readableDate = content
+  ? new Date(content.modified).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+  : "";
+
+const typeBadgeLabel = contentType === "post" ? "Post" : "Page";
 ---
 
 <BaseLayout
-  title={post.title.rendered}
-  image={`${import.meta.env.SITE}/astrowp/${post.slug}/og.png`}
-  description={post.excerpt.rendered}
+  title={content?.title.rendered ?? "Not Found"}
+  image={`${import.meta.env.SITE}/astrowp/${slug}/og.png`}
+  description={content?.excerpt.rendered.replace(/<[^>]*>/g, "").slice(0, 160) ?? ""}
 >
-  <main class="wrapper">
-    <a href="/astrowp">Back to Posts</a>
-    <article>
-      <h1 set:html={post.title.rendered} />
-      <p>By {authorName} on {post.modified} in {categoryNames}</p>
-      <Fragment set:html={post.content.rendered} />
-    </article>
-  </main>
+  <section class="max-w-3xl mx-auto px-6 py-12 sm:py-16">
+    {content ? (
+      <article>
+        <!-- Back link -->
+        <a
+          href="/astrowp"
+          class="inline-flex items-center gap-1 text-sm text-[#6b6b6b] hover:text-[#1a1a1a] transition-colors mb-8"
+        >
+          &larr; Back to AstroWP
+        </a>
 
-  <style>
-    .wrapper {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    article {
-      padding: 1rem;
-    }
-    h1 {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-    }
-    h2 {
-      font-size: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    .class-block-heading {
-      font-size: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    p {
-      margin-bottom: 1rem;
-    }
-    img {
-      max-width: 100%;
-    }
-  </style>
+        <!-- Header -->
+        <header class="mb-8">
+          <div class="flex items-center gap-3 mb-4">
+            <div
+              class="w-8 h-[3px] rounded-full"
+              style={`background-color: ${accentColor}`}
+            ></div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
+              {typeBadgeLabel}
+            </span>
+          </div>
+
+          <h1
+            class="font-display font-bold text-3xl sm:text-4xl text-[#1a1a1a] tracking-tight leading-tight mb-4"
+            set:html={content.title.rendered}
+          />
+
+          <div class="flex flex-wrap items-center gap-3 text-sm text-[#6b6b6b]">
+            <time datetime={new Date(content.modified).toISOString()}>
+              {readableDate}
+            </time>
+            {authorName && <span>&middot; {authorName}</span>}
+            {categoryNames.length > 0 && (
+              <span>&middot; {categoryNames.join(", ")}</span>
+            )}
+          </div>
+        </header>
+
+        <!-- Content -->
+        <div
+          class="prose prose-lg max-w-none prose-headings:font-display prose-headings:tracking-tight prose-a:text-accent prose-img:rounded-lg"
+          set:html={content.content.rendered}
+        />
+      </article>
+    ) : (
+      <div class="text-center py-20">
+        <p class="text-[#6b6b6b] text-lg">Content not found.</p>
+        <a href="/astrowp" class="text-accent hover:underline mt-4 inline-block">
+          &larr; Back to AstroWP
+        </a>
+      </div>
+    )}
+  </section>
 </BaseLayout>
