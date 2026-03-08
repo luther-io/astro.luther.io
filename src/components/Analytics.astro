@@ -1,7 +1,17 @@
----
-// src/components/posthog.astro
----
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8L40H589CE"
+></script>
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
 
+  gtag("config", "G-8L40H589CE");
+</script>
+
+<!-- PostHog -->
 <script is:inline>
     !(function (t, e) {
         var o, n, p, r;
@@ -64,3 +74,6 @@
         defaults: "2025-11-30",
     });
 </script>
+
+<!-- Simple Analytics (privacy-first) -->
+<script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>

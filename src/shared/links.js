@@ -22,7 +22,8 @@ export const socialLinks = [
   },
   {
     label: "Mastodon",
-    href: "https://noc.social/@vidluther",
+    href: "https://mastodon.social/@vidluther",
     icon: "mastodon",
   },
+  { label: "X", href: "https://x.com/vidluther", icon: "x" },
 ];
