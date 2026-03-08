@@ -5,26 +5,29 @@ const currentYear = new Date().getFullYear();
 ---
 
 <footer class="border-t-2 border-[#1a1a1a] mt-auto">
-  <div class="max-w-6xl mx-auto px-6 py-12">
-    <div class="flex flex-col items-center gap-6">
-      <div class="flex items-center gap-6">
-        {
-          socialLinks.map((link) => (
-            <a
-              href={link.href}
-              class="text-[#6b6b6b] hover:text-accent transition-colors duration-200"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={link.label}
-            >
-              <Icon icon={link.icon} size="1.25em" />
-            </a>
-          ))
-        }
-      </div>
-      <p class="text-sm font-display text-[#6b6b6b]">
-        &copy; {currentYear} Vid Luther &middot; Hyderabad, India
-      </p>
+    <div class="max-w-6xl mx-auto px-6 py-12">
+        <div class="flex flex-col items-center gap-6">
+            <div class="flex items-center gap-6">
+                {
+                    socialLinks.map((link) => (
+                        <a
+                            href={link.href}
+                            class="text-[#6b6b6b] hover:text-accent transition-colors duration-200"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={link.label}
+                        >
+                            <Icon icon={link.icon} size="1.25em" />
+                        </a>
+                    ))
+                }
+            </div>
+            <p class="text-sm font-display text-[#6b6b6b]">
+                &copy; {currentYear} Vid Luther &middot; Hyderabad, India
+            </p>
+        </div>
     </div>
-  </div>
+    <!-- 100% privacy-first analytics -->
+    <script async src="https://scripts.simpleanalyticscdn.com/latest.js"
+    ></script>
 </footer>
