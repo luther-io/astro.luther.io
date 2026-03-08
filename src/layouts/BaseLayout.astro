@@ -6,7 +6,7 @@
 import MetaData from "../components/MetaData.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import PostHog from "../components/posthog.astro";
+import Analytics from "../components/Analytics.astro";
 interface Props {
     title?: string | undefined;
     description?: string | undefined;
@@ -31,7 +31,7 @@ const { title, description, image, url, type } = Astro.props;
             href="/rss.xml"
             )}
         />
-        <PostHog />
+        <Analytics />
     </head>
     <body>
         <Nav />
