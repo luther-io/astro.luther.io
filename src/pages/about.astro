@@ -18,16 +18,16 @@ import BaseLayout from "@layouts/BaseLayout.astro";
             />
             <div class="text-center sm:text-left">
                 <h1
-                    class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1a1a1a] mb-2"
+                    class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
                 >
                     About Me
                 </h1>
-                <p class="text-lg text-[#6b6b6b] leading-relaxed">
+                <p class="text-lg text-muted leading-relaxed">
                     I'm Vid Luther &mdash; I have over 30 years of professional
                     experience as a software engineer, devops engineer, and even
                     CEO.
                 </p>
-                <p class="text-lg text-[#6b6b6b] leading-relaxed mt-2">
+                <p class="text-lg text-muted leading-relaxed mt-2">
                     Currently, I'm exploring how AI is going to change
                     software development and our lives as "software developers."
                 </p>
@@ -35,10 +35,10 @@ import BaseLayout from "@layouts/BaseLayout.astro";
         </div>
 
         <!-- Content -->
-        <main class="space-y-10 text-[#333]">
+        <main class="about-content space-y-10 text-text">
             <section>
                 <h2
-                    class="font-display text-xl font-semibold text-[#1a1a1a] mb-3"
+                    class="font-display text-xl font-semibold mb-3"
                 >
                     Background
                 </h2>
@@ -65,21 +65,9 @@ import BaseLayout from "@layouts/BaseLayout.astro";
                 </p>
                 <p class="mt-3 leading-relaxed">
                     I use
-                    <a
-                        href="https://claude.ai/code"
-                        class="text-accent hover:text-accent-hover transition-colors"
-                        >Claude Code</a
-                    >,
-                    <a
-                        href="https://opencode.ai"
-                        class="text-accent hover:text-accent-hover transition-colors"
-                        >OpenCode</a
-                    >, and
-                    <a
-                        href="https://zed.dev"
-                        class="text-accent hover:text-accent-hover transition-colors"
-                        >Zed</a
-                    > daily. I use the agents interchangeably,
+                    <a href="https://claude.ai/code">Claude Code</a>,
+                    <a href="https://opencode.ai">OpenCode</a>, and
+                    <a href="https://zed.dev">Zed</a> daily. I use the agents interchangeably,
                     sometimes I use the chat feature to walk me through a specific concept,
                     and sometimes I give the agents a specific goal and let them build
                     and present for review. The role shift from writing code to managing
@@ -90,105 +78,67 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 
             <section>
                 <h2
-                    class="font-display text-xl font-semibold text-[#1a1a1a] mb-3"
+                    class="font-display text-xl font-semibold mb-3"
                 >
                     What I'm Building
                 </h2>
                 <div class="space-y-4">
-                    <div>
-                        <p class="leading-relaxed">
-                            <a
-                                href="/articles/linkblog"
-                                class="font-semibold text-accent hover:text-accent-hover transition-colors"
-                                >linklog.app</a
-                            >
-                            &mdash; A self-hosted link curation platform built with Supabase
-                            and AWS AppRunner. Includes an iOS/macOS share sheet, a Chrome
-                            extension, and an automated metadata pipeline. The entire
-                            project was built and managed through Claude Code &mdash;
-                            from the backend API to both client interfaces &mdash; in
-                            roughly 10 hours of prompting and reviewing. It's become my
-                            daily driver for collecting and sharing links across the web.
-                            I could just use another service like
-                            <a
-                                href="https://shiori.sh"
-                                class="text-accent hover:text-accent-hover transition-colors"
-                                >Shiori</a
-                            >, but I wanted to
-                            learn some things, so I used Claude chat to coach me
-                            through the process.
-                        </p>
-                    </div>
-                    <div>
-                        <p class="leading-relaxed">
-                            <a
-                                href="/projects/browseabroad"
-                                class="font-semibold text-accent hover:text-accent-hover transition-colors"
-                                >BrowseAbroad</a
-                            >
-                            &mdash; A Chrome extension for automatic currency conversion.
-                            I live in India now, but I still think in USD, so this helps
-                            me out as I browse sites that have prices in Indian Rupees
-                            (INR) (&#8377;).
-                        </p>
-                    </div>
-                    <div>
-                        <p class="leading-relaxed">
-                            <a
-                                href="/projects/priceofgoods"
-                                class="font-semibold text-accent hover:text-accent-hover transition-colors"
-                                >PriceOfGoods.com</a
-                            >
-                            &mdash; A price transparency platform that pulls Bureau of
-                            Labor Statistics data on everyday goods across the USA &mdash;
-                            meats, dairy, produce, and energy &mdash; and uses AI to analyze
-                            trends, surface patterns, and generate plain-language summaries
-                            of what's happening with prices over time. I'm using this
-                            project to understand prompt engineering and actually using
-                            API endpoints directly, as opposed to having conversations
-                            with chat bots.
-                        </p>
-                    </div>
-                    <div>
-                        <p class="leading-relaxed">
-                            <a
-                                href="/projects/shookinspector"
-                                class="font-semibold text-accent hover:text-accent-hover transition-colors"
-                                >Secure Hook Inspector</a
-                            >
-                            &mdash; I built this for work, when I needed a way to test
-                            and debug webhooks without exposing sensitive payloads to
-                            third-party services like RequestBin or webhook.site.
-                        </p>
-                    </div>
-                    <p class="leading-relaxed text-[#6b6b6b]">
-                        See all projects on the <a
-                            href="/projects/"
-                            class="text-accent hover:text-accent-hover transition-colors"
-                            >Projects page</a
-                        >.
+                    <p class="leading-relaxed">
+                        <a href="/articles/linkblog" class="project-link">linklog.app</a>
+                        &mdash; A self-hosted link curation platform built with Supabase
+                        and AWS AppRunner. Includes an iOS/macOS share sheet, a Chrome
+                        extension, and an automated metadata pipeline. The entire
+                        project was built and managed through Claude Code &mdash;
+                        from the backend API to both client interfaces &mdash; in
+                        roughly 10 hours of prompting and reviewing. It's become my
+                        daily driver for collecting and sharing links across the web.
+                        I could just use another service like
+                        <a href="https://shiori.sh">Shiori</a>, but I wanted to
+                        learn some things, so I used Claude chat to coach me
+                        through the process.
+                    </p>
+                    <p class="leading-relaxed">
+                        <a href="/projects/browseabroad" class="project-link">BrowseAbroad</a>
+                        &mdash; A Chrome extension for automatic currency conversion.
+                        I live in India now, but I still think in USD, so this helps
+                        me out as I browse sites that have prices in Indian Rupees
+                        (INR) (&#8377;).
+                    </p>
+                    <p class="leading-relaxed">
+                        <a href="/projects/priceofgoods" class="project-link">PriceOfGoods.com</a>
+                        &mdash; A price transparency platform that pulls Bureau of
+                        Labor Statistics data on everyday goods across the USA &mdash;
+                        meats, dairy, produce, and energy &mdash; and uses AI to analyze
+                        trends, surface patterns, and generate plain-language summaries
+                        of what's happening with prices over time. I'm using this
+                        project to understand prompt engineering and actually using
+                        API endpoints directly, as opposed to having conversations
+                        with chat bots.
+                    </p>
+                    <p class="leading-relaxed">
+                        <a href="/projects/shookinspector" class="project-link">Secure Hook Inspector</a>
+                        &mdash; I built this for work, when I needed a way to test
+                        and debug webhooks without exposing sensitive payloads to
+                        third-party services like RequestBin or webhook.site.
+                    </p>
+                    <p class="leading-relaxed text-muted">
+                        See all projects on the <a href="/projects/">Projects page</a>.
                     </p>
                 </div>
             </section>
 
             <section>
                 <h2
-                    class="font-display text-xl font-semibold text-[#1a1a1a] mb-3"
+                    class="font-display text-xl font-semibold mb-3"
                 >
                     This Website
                 </h2>
                 <p class="leading-relaxed">
                     luther.io is built with
-                    <a
-                        href="https://astro.build/"
-                        class="text-accent hover:text-accent-hover transition-colors"
-                        >Astro</a
-                    > and a custom theme based on
-                    <a
-                        href="https://tailwindcss.com/"
-                        class="text-accent hover:text-accent-hover transition-colors"
-                        >TailwindCSS</a
-                    >. The content is a mix of long-form technical articles and a
+                    <a href="https://astro.build/">Astro</a> and a custom
+                    theme based on
+                    <a href="https://tailwindcss.com/">TailwindCSS</a>.
+                    The content is a mix of long-form technical articles and a
                     curated feed of links and commentary on things I find worth
                     reading across the industry.
                 </p>
@@ -196,3 +146,22 @@ import BaseLayout from "@layouts/BaseLayout.astro";
         </main>
     </div>
 </BaseLayout>
+
+<style>
+    .about-content :global(a) {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+        text-underline-offset: 2px;
+        transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .about-content :global(a:hover) {
+        color: var(--color-accent-hover);
+        text-decoration-color: var(--color-accent);
+    }
+
+    .about-content :global(a.project-link) {
+        font-weight: 600;
+    }
+</style>
