@@ -6,7 +6,7 @@ import { textLinks } from "../shared/links.js";
 const currentPath = Astro.url.pathname;
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-[#e0dcd5] bg-[#faf9f7]/90 backdrop-blur-xl">
+<header class="sticky top-0 z-40 w-full border-b border-[#e0dcd5] bg-bg/90 backdrop-blur-xl">
   <div class="mx-auto max-w-6xl px-6">
     <div class="flex h-16 items-center justify-between">
       <!-- Logo -->
@@ -63,7 +63,7 @@ const currentPath = Astro.url.pathname;
     id="mobile-menu"
     class="sm:hidden hidden"
   >
-    <div class="px-4 py-3 border-t border-[#e0dcd5] bg-[#faf9f7]/95 backdrop-blur-xl">
+    <div class="px-4 py-3 border-t border-[#e0dcd5] bg-bg/95 backdrop-blur-xl">
       {
         textLinks.map(({ label, href }) => (
           <a
