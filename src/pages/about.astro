@@ -1,65 +1,42 @@
 ---
-import BaseLayout from "@layouts/BaseLayout.astro";
+import { getEntry } from "astro:content";
+import ContentLayout from "@layouts/ContentLayout.astro";
+
+const entry = await getEntry("pages", "about");
+const { Content, headings } = await entry.render();
 ---
 
-<BaseLayout
-  title="Almost everything you would want to know Vid Luther"
-  description="Things you may want to know about me, Vid Luther"
+<ContentLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  accentColor="#c44d2b"
+  headings={headings}
+  image="/assets/me-waterfront.jpg"
+  url={Astro.request.url}
 >
-  <div class="max-w-6xl mx-auto px-6 py-12">
-    <div class="flex flex-col md:flex-row gap-10">
-      <!-- Left Column for Image -->
-      <div class="md:w-1/2">
-        <img
-          src="/assets/me-waterfront.jpg"
-          alt="Me at the Freedom Tower"
-          class="rounded-xl w-full h-auto opacity-90"
-        />
+  <Fragment slot="custom-header">
+    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+      <img
+        src="/assets/me-waterfront.jpg"
+        alt="Vid Luther"
+        class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
+      />
+      <div class="text-center sm:text-left">
+        <h1
+          class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
+        >
+          About Me
+        </h1>
+        <p class="text-lg text-muted leading-relaxed">
+          I'm Vid Luther &mdash; I have over 30 years of professional
+          experience as a software engineer, devops engineer, and even CEO.
+        </p>
+        <p class="text-lg text-muted leading-relaxed mt-2">
+          Currently, I'm exploring how AI is going to change software
+          development and our lives as "software developers."
+        </p>
       </div>
-
-      <!-- Right Column for Text Content -->
-      <main class="md:w-1/2 flex flex-col gap-10">
-        <div class="py-8">
-          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#1a1a1a]">About Me</h1>
-          <p class="mt-2 text-lg text-[#6b6b6b]">Thanks for stopping by. Read below to learn a little more about myself.</p>
-        </div>
-
-        <section class="space-y-8 text-[#333]">
-          <div>
-            <h2 class="font-display text-xl font-semibold text-[#1a1a1a] mb-3">Background</h2>
-            <p class="leading-relaxed">
-              <strong class="text-[#1a1a1a]">Professionally,</strong> I'm a DevOps Engineer, and a backend
-              programmer. I should not be hired to build or design frontends. I have
-              no clue why the Education, Skills, and This website section of this are
-              indented.
-            </p>
-            <p class="mt-3 leading-relaxed">
-              <strong class="text-[#1a1a1a]">Personally,</strong> I'm a son, husband, and a father... so,
-              I'm an average 45-year-old male, nothing too special.
-            </p>
-          </div>
-
-          <div>
-            <h2 class="font-display text-xl font-semibold text-[#1a1a1a] mb-3">Education</h2>
-            <p class="leading-relaxed">
-              School of hard knocks? Most of my education has been on the job/life...
-            </p>
-          </div>
-
-          <div>
-            <h2 class="font-display text-xl font-semibold text-[#1a1a1a] mb-3">Skills</h2>
-            <p class="leading-relaxed">I got a few...</p>
-          </div>
-
-          <div>
-            <h2 class="font-display text-xl font-semibold text-[#1a1a1a] mb-3">This Website</h2>
-            <p class="leading-relaxed">
-              This website is built using <a href="https://astro.build/" class="text-accent hover:text-accent-hover transition-colors">Astro</a>
-              and a custom theme based on <a href="https://tailwindcss.com/" class="text-accent hover:text-accent-hover transition-colors">TailwindCSS</a>.
-            </p>
-          </div>
-        </section>
-      </main>
     </div>
-  </div>
-</BaseLayout>
+  </Fragment>
+  <Content />
+</ContentLayout>

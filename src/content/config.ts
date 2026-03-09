@@ -22,4 +22,13 @@ export const collections = {
       img_alt: z.string().optional(),
     }),
   }),
+  pages: defineCollection({
+    type: "content",
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
+      img: z.string().optional(),
+      img_alt: z.string().optional(),
+    }),
+  }),
 };

@@ -23,7 +23,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           width: "100%",
           height: "100%",
           padding: "60px",
-          backgroundColor: "#faf9f7",
+          backgroundColor: "#ffffff",
           fontFamily: "Source Serif 4",
         },
         children: [
