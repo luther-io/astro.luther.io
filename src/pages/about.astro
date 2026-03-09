@@ -1,167 +1,42 @@
 ---
-import BaseLayout from "@layouts/BaseLayout.astro";
+import { getEntry } from "astro:content";
+import ContentLayout from "@layouts/ContentLayout.astro";
+
+const entry = await getEntry("pages", "about");
+const { Content, headings } = await entry.render();
 ---
 
-<BaseLayout
-    title="About Vid Luther — Software Engineer & Agentic Coding"
-    description="Software engineer with 30+ years of experience, currently focused on AI-assisted development and agentic coding."
+<ContentLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  accentColor="#c44d2b"
+  headings={headings}
+  image="/assets/me-waterfront.jpg"
+  url={Astro.request.url}
 >
-    <div class="max-w-3xl mx-auto px-6 py-12">
-        <!-- Header -->
-        <div
-            class="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-12"
+  <Fragment slot="custom-header">
+    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+      <img
+        src="/assets/me-waterfront.jpg"
+        alt="Vid Luther"
+        class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
+      />
+      <div class="text-center sm:text-left">
+        <h1
+          class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
         >
-            <img
-                src="/assets/me-waterfront.jpg"
-                alt="Vid Luther"
-                class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
-            />
-            <div class="text-center sm:text-left">
-                <h1
-                    class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
-                >
-                    About Me
-                </h1>
-                <p class="text-lg text-muted leading-relaxed">
-                    I'm Vid Luther &mdash; I have over 30 years of professional
-                    experience as a software engineer, devops engineer, and even
-                    CEO.
-                </p>
-                <p class="text-lg text-muted leading-relaxed mt-2">
-                    Currently, I'm exploring how AI is going to change
-                    software development and our lives as "software developers."
-                </p>
-            </div>
-        </div>
-
-        <!-- Content -->
-        <main class="about-content space-y-10 text-text">
-            <section>
-                <h2
-                    class="font-display text-xl font-semibold mb-3"
-                >
-                    Background
-                </h2>
-                <p class="leading-relaxed">
-                    I do not have a formal background in Computer Science, but I
-                    was fortunate enough to start working in tech at a young
-                    age, not just for myself, but for the internet itself. This
-                    has provided me with a firsthand account of how the internet
-                    has changed the way we live, work, and interact.
-                </p>
-                <p class="mt-3 leading-relaxed">
-                    I started with GW Basic, quickly graduated to Turbo Pascal 7,
-                    Perl 4, Perl 5, PHP, and for the past six years JavaScript and
-                    TypeScript. If I was to go back in time to tell my younger self
-                    that most of the web was now built using JavaScript I would not
-                    have believed it. These days, I'm interested in how AI changes
-                    the economics of building software. The barrier to taking an idea
-                    to market has dropped significantly, but the hard questions &mdash;
-                    scaling, maintenance, operations &mdash; haven't gone away. I'm
-                    building in public to find out what works. I build software using
-                    AI coding agents and write about the experience here. Every article
-                    on this site comes from direct, hands-on work &mdash; real problems
-                    I encountered and the concrete steps I took to solve them.
-                </p>
-                <p class="mt-3 leading-relaxed">
-                    I use
-                    <a href="https://claude.ai/code">Claude Code</a>,
-                    <a href="https://opencode.ai">OpenCode</a>, and
-                    <a href="https://zed.dev">Zed</a> daily. I use the agents interchangeably,
-                    sometimes I use the chat feature to walk me through a specific concept,
-                    and sometimes I give the agents a specific goal and let them build
-                    and present for review. The role shift from writing code to managing
-                    an agent that writes code is something I think about a lot, and it's
-                    a recurring theme in my writing.
-                </p>
-            </section>
-
-            <section>
-                <h2
-                    class="font-display text-xl font-semibold mb-3"
-                >
-                    What I'm Building
-                </h2>
-                <div class="space-y-4">
-                    <p class="leading-relaxed">
-                        <a href="/articles/linkblog" class="project-link">linklog.app</a>
-                        &mdash; A self-hosted link curation platform built with Supabase
-                        and AWS AppRunner. Includes an iOS/macOS share sheet, a Chrome
-                        extension, and an automated metadata pipeline. The entire
-                        project was built and managed through Claude Code &mdash;
-                        from the backend API to both client interfaces &mdash; in
-                        roughly 10 hours of prompting and reviewing. It's become my
-                        daily driver for collecting and sharing links across the web.
-                        I could just use another service like
-                        <a href="https://shiori.sh">Shiori</a>, but I wanted to
-                        learn some things, so I used Claude chat to coach me
-                        through the process.
-                    </p>
-                    <p class="leading-relaxed">
-                        <a href="/projects/browseabroad" class="project-link">BrowseAbroad</a>
-                        &mdash; A Chrome extension for automatic currency conversion.
-                        I live in India now, but I still think in USD, so this helps
-                        me out as I browse sites that have prices in Indian Rupees
-                        (INR) (&#8377;).
-                    </p>
-                    <p class="leading-relaxed">
-                        <a href="/projects/priceofgoods" class="project-link">PriceOfGoods.com</a>
-                        &mdash; A price transparency platform that pulls Bureau of
-                        Labor Statistics data on everyday goods across the USA &mdash;
-                        meats, dairy, produce, and energy &mdash; and uses AI to analyze
-                        trends, surface patterns, and generate plain-language summaries
-                        of what's happening with prices over time. I'm using this
-                        project to understand prompt engineering and actually using
-                        API endpoints directly, as opposed to having conversations
-                        with chat bots.
-                    </p>
-                    <p class="leading-relaxed">
-                        <a href="/projects/shookinspector" class="project-link">Secure Hook Inspector</a>
-                        &mdash; I built this for work, when I needed a way to test
-                        and debug webhooks without exposing sensitive payloads to
-                        third-party services like RequestBin or webhook.site.
-                    </p>
-                    <p class="leading-relaxed text-muted">
-                        See all projects on the <a href="/projects/">Projects page</a>.
-                    </p>
-                </div>
-            </section>
-
-            <section>
-                <h2
-                    class="font-display text-xl font-semibold mb-3"
-                >
-                    This Website
-                </h2>
-                <p class="leading-relaxed">
-                    luther.io is built with
-                    <a href="https://astro.build/">Astro</a> and a custom
-                    theme based on
-                    <a href="https://tailwindcss.com/">TailwindCSS</a>.
-                    The content is a mix of long-form technical articles and a
-                    curated feed of links and commentary on things I find worth
-                    reading across the industry.
-                </p>
-            </section>
-        </main>
+          About Me
+        </h1>
+        <p class="text-lg text-muted leading-relaxed">
+          I'm Vid Luther &mdash; I have over 30 years of professional
+          experience as a software engineer, devops engineer, and even CEO.
+        </p>
+        <p class="text-lg text-muted leading-relaxed mt-2">
+          Currently, I'm exploring how AI is going to change software
+          development and our lives as "software developers."
+        </p>
+      </div>
     </div>
-</BaseLayout>
-
-<style>
-    .about-content :global(a) {
-        color: var(--color-accent);
-        text-decoration: underline;
-        text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
-        text-underline-offset: 2px;
-        transition: color 0.2s ease, text-decoration-color 0.2s ease;
-    }
-
-    .about-content :global(a:hover) {
-        color: var(--color-accent-hover);
-        text-decoration-color: var(--color-accent);
-    }
-
-    .about-content :global(a.project-link) {
-        font-weight: 600;
-    }
-</style>
+  </Fragment>
+  <Content />
+</ContentLayout>
