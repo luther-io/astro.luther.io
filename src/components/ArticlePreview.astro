@@ -3,49 +3,60 @@ import type { CollectionEntry } from "astro:content";
 import { generateAccentColor } from "../lib/content-utils";
 
 interface Props {
-  article: CollectionEntry<"articles">;
-  urlprefix?: string;
+    article: CollectionEntry<"articles">;
+    urlprefix?: string;
 }
 
 const { article, urlprefix = "/articles" } = Astro.props;
-const { data, slug } = article;
-const linkToArticle = `${urlprefix}/${slug}/`;
+const { data, id } = article;
+const linkToArticle = `${urlprefix}/${id}/`;
 const publishDate = data.publishDate;
 const readableDate = publishDate.toLocaleDateString("en-US", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
 });
 
 const accentColor = generateAccentColor(data.title);
 ---
 
 <article class="group relative">
-  <a
-    href={linkToArticle}
-    class="block p-5 sm:p-6 rounded-xl border border-[#e0dcd5] bg-transparent hover:bg-[#f0ede8] transition-all duration-300 hover:border-[#c4bfb6] h-full"
-  >
-    <div class="absolute left-0 top-5 bottom-5 sm:top-6 sm:bottom-6 w-[3px] rounded-full transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--stripe-color)]" style={`background-color: ${accentColor}; --stripe-color: ${accentColor}`}></div>
+    <a
+        href={linkToArticle}
+        class="block p-5 sm:p-6 rounded-xl border border-[#e0dcd5] bg-transparent hover:bg-[#f0ede8] transition-all duration-300 hover:border-[#c4bfb6] h-full"
+    >
+        <div
+            class="absolute left-0 top-5 bottom-5 sm:top-6 sm:bottom-6 w-[3px] rounded-full transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--stripe-color)]"
+            style={`background-color: ${accentColor}; --stripe-color: ${accentColor}`}
+        >
+        </div>
 
-    <div class="pl-4">
-      <div class="flex items-center gap-3 mb-3">
-        <time datetime={publishDate.toISOString()} class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase font-body">
-          {readableDate}
-        </time>
-        {data.tags?.[0] && (
-          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
-            {data.tags[0]}
-          </span>
-        )}
-      </div>
+        <div class="pl-4">
+            <div class="flex items-center gap-3 mb-3">
+                <time
+                    datetime={publishDate.toISOString()}
+                    class="text-xs text-[#6b6b6b] font-medium tracking-wide uppercase font-body"
+                >
+                    {readableDate}
+                </time>
+                {
+                    data.tags?.[0] && (
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#e8e4dd] text-[#6b6b6b]">
+                            {data.tags[0]}
+                        </span>
+                    )
+                }
+            </div>
 
-      <h3 class="font-display font-bold text-lg text-[#1a1a1a] group-hover:text-accent transition-colors duration-200 mb-2 leading-snug">
-        {data.title}
-      </h3>
+            <h3
+                class="font-display font-bold text-lg text-[#1a1a1a] group-hover:text-accent transition-colors duration-200 mb-2 leading-snug"
+            >
+                {data.title}
+            </h3>
 
-      <p class="text-sm text-[#6b6b6b] line-clamp-2 leading-relaxed">
-        {data.description}
-      </p>
-    </div>
-  </a>
+            <p class="text-sm text-[#6b6b6b] line-clamp-2 leading-relaxed">
+                {data.description}
+            </p>
+        </div>
+    </a>
 </article>

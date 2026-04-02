@@ -9,92 +9,104 @@ const articles = items.filter((item) => item.type === "article");
 ---
 
 <BaseLayout
-  title="Vid Luther — Writing & Links"
-  description="Articles and interesting links from Vid Luther"
+    title="Vid Luther — Writing & Links"
+    description="Articles and interesting links from Vid Luther"
 >
-  <!-- Hero -->
-  <section class="relative border-b border-[#e0dcd5]">
-    <div class="max-w-6xl mx-auto px-6 py-10 sm:py-14">
-      <div
-        class="flex flex-col sm:flex-row items-center sm:items-start gap-6"
-        style="animation: fade-up 0.5s ease-out both;"
-      >
-        <!-- Profile Image -->
-        <img
-          src="/assets/me-polo.webp"
-          alt="Vid Luther"
-          class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
-        />
+    <!-- Hero -->
+    <section class="relative border-b border-[#e0dcd5]">
+        <div class="max-w-6xl mx-auto px-6 py-10 sm:py-14">
+            <div
+                class="flex flex-col sm:flex-row items-center sm:items-start gap-6"
+                style="animation: fade-up 0.5s ease-out both;"
+            >
+                <!-- Profile Image -->
+                <img
+                    src="/assets/me-polo.webp"
+                    alt="Vid Luther"
+                    class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
+                />
 
-        <!-- Text -->
-        <div class="text-center sm:text-left">
-          <h1
-            class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#1a1a1a] mb-2"
-          >
-            Vid Luther
-          </h1>
-          <p
-            class="font-accent italic text-base sm:text-lg text-[#6b6b6b] mb-3 leading-relaxed"
-          >
-            "Tongue Tied and Twisted, just an earthbound misfit, I."
-          </p>
-          <div
-            class="flex items-center justify-center sm:justify-start gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide"
-          > My ramblings about 
-            <span>Agentic Coding</span>
-            <span class="text-accent/60">&middot;</span>
-            <span>Technology</span>
-            <span class="text-accent/60">&middot;</span>
-            <span>Stuff</span>
-          </div>
+                <!-- Text -->
+                <div class="text-center sm:text-left">
+                    <h1
+                        class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#1a1a1a] mb-2"
+                    >
+                        Vid Luther
+                    </h1>
+                    <p
+                        class="font-accent italic text-base sm:text-lg text-[#6b6b6b] mb-3 leading-relaxed"
+                    >
+                        "Tongue Tied and Twisted, just an earthbound misfit, I."
+                    </p>
+                    <div
+                        class="flex items-center justify-center sm:justify-start gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide"
+                    >
+                        My ramblings about
+                        <span>AI</span>
+                        <span class="text-accent/60">&middot;</span>
+                        <span>Technology</span>
+                        <span class="text-accent/60">&middot;</span>
+                        <span>Personal Stuff</span>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="max-w-6xl mx-auto px-6 py-10">
-    <div class="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-10">
-      <!-- Articles -->
-      <div>
-        <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
-          Articles I Wrote
-        </h2>
-        <div class="flex flex-col gap-0">
-          {articles.map((item) => item.slug && (
-            <FeedArticleCard
-              title={item.title}
-              slug={item.slug}
-              description={item.description}
-              date={item.date}
-              tags={item.tags}
-            />
-          ))}
+    <section class="max-w-6xl mx-auto px-6 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-10">
+            <!-- Articles -->
+            <div>
+                <h2
+                    class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6"
+                >
+                    Articles I Wrote
+                </h2>
+                <div class="flex flex-col gap-0">
+                    {
+                        articles.map(
+                            (item) =>
+                                item.slug && (
+                                    <FeedArticleCard
+                                        title={item.title}
+                                        slug={item.slug}
+                                        description={item.description}
+                                        date={item.date}
+                                        tags={item.tags}
+                                    />
+                                ),
+                        )
+                    }
+                </div>
+            </div>
+
+            <!-- Links (server island — loads fresh on each request, cached at the edge) -->
+            <div>
+                <h2
+                    class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6"
+                >
+                    Articles and Things I Found Interesting
+                </h2>
+                <InterestingPostsIsland server:defer>
+                    <!-- Skeleton shown while the island loads -->
+                    <div slot="fallback" class="flex flex-col gap-2">
+                        {
+                            [0, 1, 2, 3].map((i) => (
+                                <div
+                                    class="relative bg-surface rounded-lg px-5 py-4 my-2 animate-pulse"
+                                    style={`animation-delay: ${i * 80}ms`}
+                                >
+                                    <div class="h-2.5 w-20 bg-muted/20 rounded mb-3" />
+                                    <div class="h-4 w-4/5 bg-muted/20 rounded mb-2" />
+                                    <div class="h-3 w-full bg-muted/20 rounded mb-1" />
+                                    <div class="h-3 w-3/4 bg-muted/20 rounded mb-3" />
+                                    <div class="h-2.5 w-24 bg-muted/20 rounded" />
+                                </div>
+                            ))
+                        }
+                    </div>
+                </InterestingPostsIsland>
+            </div>
         </div>
-      </div>
-
-      <!-- Links (server island — loads fresh on each request, cached at the edge) -->
-      <div>
-        <h2 class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6">
-          Articles and Things I Found Interesting
-        </h2>
-        <InterestingPostsIsland server:defer>
-          <!-- Skeleton shown while the island loads -->
-          <div slot="fallback" class="flex flex-col gap-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                class="relative bg-surface rounded-lg px-5 py-4 my-2 animate-pulse"
-                style={`animation-delay: ${i * 80}ms`}
-              >
-                <div class="h-2.5 w-20 bg-muted/20 rounded mb-3"></div>
-                <div class="h-4 w-4/5 bg-muted/20 rounded mb-2"></div>
-                <div class="h-3 w-full bg-muted/20 rounded mb-1"></div>
-                <div class="h-3 w-3/4 bg-muted/20 rounded mb-3"></div>
-                <div class="h-2.5 w-24 bg-muted/20 rounded"></div>
-              </div>
-            ))}
-          </div>
-        </InterestingPostsIsland>
-      </div>
-    </div>
-  </section>
+    </section>
 </BaseLayout>

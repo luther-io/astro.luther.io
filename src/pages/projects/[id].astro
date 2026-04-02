@@ -1,0 +1,44 @@
+---
+export const prerender = true;
+
+import {
+    type CollectionEntry,
+    getCollection,
+    getEntry,
+    render,
+} from "astro:content";
+import ContentLayout from "../../layouts/ContentLayout.astro";
+import { generateAccentColor } from "../../lib/content-utils";
+
+interface Props {
+    entry: CollectionEntry<"projects">;
+}
+
+export async function getStaticPaths() {
+    const projects = await getCollection("projects");
+    return projects.map((entry) => ({
+        params: { id: entry.id },
+        props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const accentColor = generateAccentColor(entry.data.title);
+---
+
+<ContentLayout
+    title={entry.data.title}
+    description={entry.data.description}
+    tags={entry.data.tags}
+    publishDate={entry.data.publishDate}
+    accentColor={accentColor}
+    headings={headings}
+    backLink="/projects/"
+    backLabel="Projects"
+    image={`${import.meta.env.SITE}/projects/${entry.slug}/og.png`}
+    url={Astro.request.url}
+>
+    <Content />
+</ContentLayout>
