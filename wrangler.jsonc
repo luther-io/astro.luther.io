@@ -1,0 +1,10 @@
+{
+  "compatibility_date": "2026-04-02",
+  "name": "luther-io",
+  "assets": {
+    "directory": "./dist",
+  },
+  "observability": {
+    "enabled": true,
+  },
+}
