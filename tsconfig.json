@@ -18,10 +18,10 @@
       "@layouts/*": ["src/layouts/*"],
       "@pages/*": ["src/pages/*"],
       "@components/*": ["src/components/*"],
-      "@assets/*": ["src/assets/*"],
+      "@assets/*": ["src/assets/*"]
     },
     "types": ["astro/env"],
-    "strictNullChecks": true,
+    "strictNullChecks": true
   },
-  "include": ["src/**/*.d.ts", "src/**/*.js", "src/**/*.ts"],
+  "include": ["src/**/*.d.ts", "src/**/*.js", "src/**/*.ts"]
 }

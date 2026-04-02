@@ -20,7 +20,7 @@ export const collections = {
   }),
   projects: defineCollection({
     loader: glob({
-      pattern: "**\/[^_]*.{md,mdx}",
+      pattern: "**/[^_]*.{md,mdx}",
       base: "./src/content/projects",
     }),
     schema: z.object({
@@ -34,7 +34,7 @@ export const collections = {
   }),
   pages: defineCollection({
     loader: glob({
-      pattern: "**\/[^_]*.{md,mdx}",
+      pattern: "**/[^_]*.{md,mdx}",
       base: "./src/content/pages",
     }),
     schema: z.object({
