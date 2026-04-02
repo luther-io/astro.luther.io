@@ -24,7 +24,7 @@ export async function GET(context: APIContext) {
       title: post.data.title,
       pubDate: post.data.publishDate,
       description: post.data.description,
-      link: `/${post.collection}/${post.slug}/`,
+      link: `/${post.collection}/${post.id}/`,
     })),
     customData: `<language>en-us</language><atom:link href="${new URL("rss.xml", site)}" rel="self" type="application/rss+xml"/>`,
   });

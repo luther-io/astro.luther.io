@@ -21,7 +21,7 @@ export async function GET({ props }: Props) {
 export async function getStaticPaths() {
   const projects = await getCollection("projects");
   return projects.map((post) => ({
-    params: { slug: post.slug },
+    params: { id: post.id },
     props: { post },
   }));
 }
