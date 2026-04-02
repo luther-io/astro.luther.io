@@ -10,6 +10,9 @@ import Analytics from "../components/Analytics.astro";
 interface Props {
     title?: string | undefined;
     description?: string | undefined;
+    image?: string | undefined;
+    url?: string | undefined;
+    type?: string | undefined;
 }
 
 const { title, description, image, url, type } = Astro.props;

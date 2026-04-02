@@ -2,7 +2,6 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import robotsTxt from "astro-robots-txt";
 import tailwindcss from "@tailwindcss/vite";
-import netlify from "@astrojs/netlify";
 import remarkToc from "remark-toc";
 
 import mdx from "@astrojs/mdx";
@@ -22,6 +21,5 @@ export default defineConfig({
     },
     remarkPlugins: [[remarkToc, { heading: "toc", maxDepth: 3 }]],
   },
-  adapter: netlify(),
-  output: "server",
+  output: "static",
 });

@@ -16,7 +16,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
       type: "article" as const,
       title: entry.data.title,
       date: entry.data.publishDate,
-      slug: entry.slug,
+      slug: entry.id,
       description: entry.data.description,
       tags: entry.data.tags || [],
     }))

@@ -1,42 +1,51 @@
 ---
-import { getEntry } from "astro:content";
+export const prerender = true;
+import {
+    type CollectionEntry,
+    getCollection,
+    getEntry,
+    render,
+} from "astro:content";
 import ContentLayout from "@layouts/ContentLayout.astro";
 
 const entry = await getEntry("pages", "about");
-const { Content, headings } = await entry.render();
+const { Content, headings } = await render(entry);
 ---
 
 <ContentLayout
-  title={entry.data.title}
-  description={entry.data.description}
-  accentColor="#c44d2b"
-  headings={headings}
-  image="/assets/me-waterfront.jpg"
-  url={Astro.request.url}
+    title={entry.data.title}
+    description={entry.data.description}
+    accentColor="#c44d2b"
+    headings={headings}
+    image="/assets/me-waterfront.jpg"
+    url={Astro.request.url}
 >
-  <Fragment slot="custom-header">
-    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-      <img
-        src="/assets/me-waterfront.jpg"
-        alt="Vid Luther"
-        class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
-      />
-      <div class="text-center sm:text-left">
-        <h1
-          class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
+    <Fragment slot="custom-header">
+        <div
+            class="flex flex-col sm:flex-row items-center sm:items-start gap-6"
         >
-          About Me
-        </h1>
-        <p class="text-lg text-muted leading-relaxed">
-          I'm Vid Luther &mdash; I have over 30 years of professional
-          experience as a software engineer, devops engineer, and even CEO.
-        </p>
-        <p class="text-lg text-muted leading-relaxed mt-2">
-          Currently, I'm exploring how AI is going to change software
-          development and our lives as "software developers."
-        </p>
-      </div>
-    </div>
-  </Fragment>
-  <Content />
+            <img
+                src="/assets/me-waterfront.jpg"
+                alt="Vid Luther"
+                class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
+            />
+            <div class="text-center sm:text-left">
+                <h1
+                    class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
+                >
+                    About Me
+                </h1>
+                <p class="text-lg text-muted leading-relaxed">
+                    I'm Vid Luther &mdash; I have over 30 years of professional
+                    experience as a software engineer, devops engineer, and even
+                    CEO.
+                </p>
+                <p class="text-lg text-muted leading-relaxed mt-2">
+                    Currently, I'm exploring how AI is going to change software
+                    development and our lives as "software developers."
+                </p>
+            </div>
+        </div>
+    </Fragment>
+    <Content />
 </ContentLayout>

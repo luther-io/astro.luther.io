@@ -1,7 +1,13 @@
-import { defineCollection, reference, z } from "astro:content";
+import { defineCollection, reference } from "astro:content";
+import { z } from "astro/zod";
+import { glob } from "astro/loaders";
 
 export const collections = {
   articles: defineCollection({
+    loader: glob({
+      pattern: "**/[^_]*.{md,mdx}",
+      base: "./src/content/articles",
+    }),
     schema: z.object({
       title: z.string(),
       description: z.string(),
@@ -13,6 +19,10 @@ export const collections = {
     }),
   }),
   projects: defineCollection({
+    loader: glob({
+      pattern: "**/[^_]*.{md,mdx}",
+      base: "./src/content/projects",
+    }),
     schema: z.object({
       title: z.string(),
       description: z.string(),
@@ -23,7 +33,10 @@ export const collections = {
     }),
   }),
   pages: defineCollection({
-    type: "content",
+    loader: glob({
+      pattern: "**/[^_]*.{md,mdx}",
+      base: "./src/content/pages",
+    }),
     schema: z.object({
       title: z.string(),
       description: z.string(),
