@@ -3,11 +3,10 @@ title: "Redesigning Pardonned with Claude Design and Claude Code"
 description: "How I used Claude Design to explore a new direction for pardonned.com, then handed the approved sketches to Claude Code to ship — issue by issue, branch by branch."
 publishDate: 2026-05-04
 slug: redesigning-pardonned-with-claude
-draft: true
 tags:
   - pardonned
   - agentic-coding
-  - design
+  - claude design
 ---
 
 import { Image } from "astro:assets";
@@ -21,10 +20,10 @@ import pardonnedNewPresidents from "./images/pardonned-new-presidents-page.jpg";
 import pardonnedClaudeDesignFiles from "./images/pardonned-claude-design-files.jpg";
 import pardonnedClaudeDesignOptions from "./images/pardonned-claude-design-options.jpg";
 
-## Background 
+## Background
 A few weeks ago, I launched [Pardonned](https://pardonned.com). Here's [the how and why of the project exists.](/projects/pardonned)
 
-The initial design for it came from Google Stitch, where I told it that I needed help designing a site that would present the data I had already modeled. It came up with with a pretty good design, and more specifically a DESIGN.md file file that I could give to a programmer, or in this can an agent, to build out the rest of the site. 
+The initial design for it came from Google Stitch, where I told it that I needed help designing a site that would present the data I had already modeled. It came up with a pretty good design, and more specifically a DESIGN.md file that I could give to a programmer, or in this case an agent, to build out the rest of the site. 
 
 <Image
   src={pardonnedOldHome}
@@ -42,7 +41,7 @@ This weekend, I decided to try out [Claude Design](https://www.anthropic.com/new
   width={700} >
 </Image>
 
-### Ask The Designer - "make it better
+### Ask The Designer - "can you make it better"
 > How would you make this better? The live website is on https://pardonned.com/ click the other links if you can to see the sub pages.
 
 I told it to use the frontend-design skill, and I attached the initial DESIGN.md file from Google Stitch to give it a sense of the original design constraints. 
@@ -65,7 +64,7 @@ Claude Design is very impressive (to me). It gave me two mockups of each page, a
 
 ## Handoff to Claude Code
 
-I told Claude to use [Matt Pockock's Grill-me and to-issues skills](https://github.com/mattpocock/skills) to break the implementation down into small testable chunks. It came back with a set of issues in GitHub, each with a clear description and acceptance criteria. I was able to review each issue, ask follow-up questions, and then approve them one at a time.
+I told Claude to use [Matt Pocock's Grill-me and to-issues skills](https://github.com/mattpocock/skills) to break the implementation down into small testable chunks. It came back with a set of issues in GitHub, each with a clear description and acceptance criteria. I was able to review each issue, ask follow-up questions, and then approve them one at a time.
 
 You can see the [issues here](https://github.com/vidluther/pardonned/issues?q=is%3Aissue%20state%3Aclosed%20label%3Aclaude-redesign)
 
@@ -74,6 +73,36 @@ You can see the [issues here](https://github.com/vidluther/pardonned/issues?q=is
 #### Claude Design is really cool, I plan on using it more 
 Layout, color schemes, and presentation have never been my strong suit, I find design language intimidating, when I saw people clicking layers and lasso tools in Photoshop, and then lately when I saw Figma designs, I was always amazed at how other people took that design and understood what the designers meant. With Claude Design, I can see a full functional mockup, and I can read the reasoning behind it, which makes much more sense to me. 
 
-I'm probably going to ask Claude Design to redesign this website, and probably some other projects. If and when I think of a new project, I'll start with Claude Design and see how that works out. 
+I'm probably going to use Claude Design to redesign this website, and probably some other projects. If and when I think of a new project, I'll start with Claude Design and see how that works out. 
+
+#### Compare The Redesign To The Original
+
+Old on the left, new on the right. The homepage led with stat cards and a generic title; the new one leads with the data itself.
+
+<div style={{ display: "flex", justifyContent: "center", gap: "1rem", flexWrap: "wrap" }}>
+  <Image src={pardonnedOldHome} alt="Pardonned homepage before redesign — stat cards layout" width={400} />
+  <Image src={pardonnedNewHome} alt="Pardonned homepage after redesign — editorial typography" width={400} />
+</div>
+
+The search page moved from a left-side filter rail with stacked result cards to a proper sortable data table with a top-aligned filter bar and a date filter.
+
+<div style={{ display: "flex", justifyContent: "center", gap: "1rem", flexWrap: "wrap" }}>
+  <Image src={pardonnedOldSearch} alt="Pardonned search before redesign — sidebar filter layout" width={400} />
+  <Image src={pardonnedNewSearch} alt="Pardonned search after redesign — sortable data table with date filter" width={400} />
+</div>
+
+#### New Pages that Claude Design Recommended
+
+The cross-administration comparison page didn't exist in the original — it came out of the design conversation. Five presidents, nine terms, $1.5B in restitution, all sortable.
+
+<div style={{ display: "flex", justifyContent: "center" }}>
+  <Image
+    src={pardonnedNewPresidents}
+    alt="New /all-presidents page — cross-administration comparison from 1993 to 2025"
+    width={700}
+  />
+</div>
+
+Claude Design also proposed a `/recent` page and a Newswire strip on the homepage to surface the most recent grants between database refreshes — both of which made it into the final implementation.
 
 The redesign is live at [pardonned.com](https://pardonned.com). The repo, including every issue and PR, is on [GitHub](https://github.com/vidluther/pardonned).
