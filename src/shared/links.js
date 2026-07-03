@@ -9,7 +9,7 @@ export const textLinks = [
 ];
 
 export const socialLinks = [
-  { label: "GitHub", href: "https://github.co/vidluther", icon: "github" },
+  { label: "GitHub", href: "https://github.com/vidluther", icon: "github" },
   {
     label: "Threads",
     href: "https://www.threads.net/@vidluther",
