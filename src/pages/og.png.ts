@@ -9,7 +9,8 @@ export async function GET() {
   const buffer = await generateProfileOgImage({
     name: "Vid Luther",
     category: "Personal Site",
-    tagline: "Software engineer, 30+ years. Writing on AI-assisted & agentic coding, plus a curated linkblog.",
+    tagline:
+      "Software engineer, 30+ years. Writing on AI-assisted & agentic coding, plus a curated linkblog.",
     avatarDataUri,
   });
 
