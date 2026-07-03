@@ -1,0 +1,42 @@
+---
+// Emits Schema.org JSON-LD (WebSite + Person) so agents and search engines can
+// identify the site and its author. Included once in the head via BaseLayout.
+import { socialLinks } from "../shared/links.js";
+
+const site = Astro.site?.href ?? "https://luther.io/";
+const aboutUrl = new URL("about/", site).href;
+
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  url: site,
+  name: "luther.io",
+  description:
+    "Personal site of Vid Luther — long-form technical articles, side projects, and a curated linkblog.",
+  author: {
+    "@type": "Person",
+    name: "Vid Luther",
+    url: aboutUrl,
+  },
+};
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Vid Luther",
+  url: site,
+  image: "https://luther.io/assets/profile-pic.webp",
+  jobTitle: "Software Engineer",
+  description:
+    "Software engineer with 30+ years of experience, currently focused on AI-assisted development and agentic coding.",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Hyderabad",
+    addressCountry: "IN",
+  },
+  sameAs: socialLinks.map((link) => link.href),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(website)} />
+<script type="application/ld+json" set:html={JSON.stringify(person)} />

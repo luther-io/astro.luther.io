@@ -13,7 +13,7 @@ const {
   title = "Vid Luther's website",
   description = "The personal website of Vid Luther",
   url,
-  image = "https://luther.io/assets/me-polo.webp",
+  image = "https://luther.io/assets/profile-pic.webp",
   type = "website",
 } = Astro.props;
 ---
@@ -26,6 +26,7 @@ const {
   rel="stylesheet"
 />
 <link rel="canonical" href={url} />
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 <!-- OpenGraph Magic  -->
 <meta property="og:image" content={image} />
 <meta name="description" property="og:description" content={description} />
