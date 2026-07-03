@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import robotsTxt from "astro-robots-txt";
 import tailwindcss from "@tailwindcss/vite";
 import remarkToc from "remark-toc";
+import { unified } from "@astrojs/markdown-remark";
 
 import mdx from "@astrojs/mdx";
 import dotenv from "dotenv";
@@ -11,6 +12,7 @@ dotenv.config();
 // https://astro.build/config
 export default defineConfig({
   site: process.env.SITE_URL || "https://luther.io",
+  compressHTML: true, // keep v6 whitespace behavior (v7 default is 'jsx')
   vite: {
     plugins: [tailwindcss()],
   },
@@ -19,7 +21,9 @@ export default defineConfig({
     shikiConfig: {
       wrap: true,
     },
-    remarkPlugins: [[remarkToc, { heading: "toc", maxDepth: 3 }]],
+    processor: unified({
+      remarkPlugins: [[remarkToc, { heading: "toc", maxDepth: 3 }]],
+    }),
   },
   output: "static",
 });
