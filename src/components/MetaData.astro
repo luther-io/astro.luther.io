@@ -11,9 +11,9 @@ interface Props {
 
 const {
   title = "Vid Luther's website",
-  description = "The personal website of Vid Luther",
+  description = "The personal site of Vid Luther — a software engineer with 30+ years of experience writing about AI-assisted and agentic coding, plus a curated linkblog.",
   url,
-  image = "https://luther.io/assets/profile-pic.webp",
+  image = "https://luther.io/og.png",
   type = "website",
 } = Astro.props;
 ---
@@ -29,6 +29,12 @@ const {
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 <!-- OpenGraph Magic  -->
 <meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content={title} />
+<meta property="og:site_name" content="luther.io" />
+<meta property="og:locale" content="en_US" />
 <meta name="description" property="og:description" content={description} />
 <meta name="title" property="og:title" content={title} />
 <meta property="og:url" content={url} />
@@ -41,6 +47,7 @@ const {
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={title} />
 
 <!-- / Twitter Tags  -->
 
