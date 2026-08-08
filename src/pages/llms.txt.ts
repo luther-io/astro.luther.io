@@ -2,7 +2,7 @@ import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
 
 const SUMMARY =
-  "Personal site of Vid Luther — software engineer with 30+ years of experience, now focused on AI-assisted development and agentic coding. Long-form technical articles, side projects, and a curated linkblog.";
+  "Personal site of Vid Luther (Vidyut Luther) — software engineer with 30+ years of experience, now focused on AI-assisted development and agentic coding. Long-form technical articles, side projects, and a curated linkblog.";
 
 export async function GET(context: APIContext) {
   const site = context.site ?? new URL("https://luther.io");
