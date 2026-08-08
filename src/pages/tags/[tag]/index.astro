@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 
   return Array.from(allTags).map((tag) => {
     const filteredPosts = allPosts.filter((post) =>
-      post.data.tags.includes(tag),
+      post.data.tags?.some((t) => t.toLowerCase() === tag),
     );
     return {
       params: { tag },

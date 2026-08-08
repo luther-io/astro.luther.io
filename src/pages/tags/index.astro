@@ -10,12 +10,7 @@ let description =
 
 const allPosts = await getCollection("articles");
 const tags = [
-  ...new Set(
-    [].concat.apply(
-      [],
-      allPosts.map((post) => post.data.tags)
-    )
-  ),
+  ...new Set(allPosts.flatMap((post) => post.data.tags ?? []).map((tag) => tag.toLowerCase())),
 ];
 ---
 

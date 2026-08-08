@@ -65,6 +65,7 @@ const typeBadgeLabel = contentType === "post" ? "Post" : "Page";
   title={content.title.rendered}
   image={ogImage}
   description={stripHtml(content.excerpt.rendered).slice(0, 160)}
+  noindex={true}
 >
   <section class="max-w-3xl mx-auto px-6 py-12 sm:py-16">
     <article>

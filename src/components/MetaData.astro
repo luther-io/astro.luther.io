@@ -7,6 +7,7 @@ interface Props {
   image?: string | undefined;
   url?: string | undefined;
   type?: string | undefined;
+  noindex?: boolean | undefined;
 }
 
 const {
@@ -15,10 +16,12 @@ const {
   url,
   image = "https://luther.io/og.png",
   type = "website",
+  noindex = false,
 } = Astro.props;
 ---
 
 <meta charset="UTF-8" />
+{noindex && <meta name="robots" content="noindex, follow" />}
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
