@@ -3,7 +3,7 @@ margin-left: 2cm
 margin-right: 2cm
 margin-top: 1cm
 margin-bottom: 2cm
-title: Vid Luther
+title: Vidyut "Vid" Luther
 ---
 
 ###### [[luther.io](https://luther.io)] . [ vid@luther.io] . [ 361 229 2541 ]
