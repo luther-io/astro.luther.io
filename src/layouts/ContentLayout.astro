@@ -17,6 +17,7 @@ interface Props {
     url: string;
     readingTime?: number;
     shareUrl?: string;
+    schemaType?: "BlogPosting" | "CreativeWork";
 }
 
 const {
@@ -32,7 +33,27 @@ const {
     url,
     readingTime,
     shareUrl,
+    schemaType = "BlogPosting",
 } = Astro.props;
+
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": schemaType,
+    headline: title,
+    description,
+    url,
+    image,
+    ...(publishDate && {
+        datePublished: new Date(publishDate).toISOString().split("T")[0],
+    }),
+    ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
+    author: {
+        "@type": "Person",
+        name: "Vid Luther",
+        url: "https://luther.io/about/",
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+};
 
 const formattedDate = publishDate
     ? new Date(publishDate).toLocaleDateString("en-US", {
@@ -52,6 +73,7 @@ const showToc = tocHeadings.length >= 2;
     description={description}
     url={url}
     type="article"
+    jsonLd={jsonLd}
 >
     <article style={`--accent-color: ${accentColor}`}>
         <!-- Header -->
@@ -106,7 +128,7 @@ const showToc = tocHeadings.length >= 2;
                                 <span class="text-[#e0dcd5]">&middot;</span>
                                 <div class="flex flex-wrap gap-1.5">
                                     {tags.map((tag) => (
-                                        <a href={`/tags/${tag}`} title={`View all content with tag: ${tag}`}>
+                                        <a href={`/tags/${tag.toLowerCase()}/`} title={`View all content with tag: ${tag}`}>
                                             <Pill>{tag}</Pill>
                                         </a>
                                     ))}

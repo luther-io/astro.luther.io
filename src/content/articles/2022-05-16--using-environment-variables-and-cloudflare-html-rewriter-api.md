@@ -3,7 +3,7 @@ title: "Using Environment Variables and Cloudflare HTML Rewriter API"
 tags:
   - cloudflare
   - cloudflare workers
-  - environment variables.
+  - environment variables
   - html-rewriter api
 
 publishDate: "2022-05-16 21:05"

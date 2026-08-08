@@ -39,6 +39,7 @@ const accentColor = generateAccentColor(entry.data.title);
     backLabel="Projects"
     image={`${import.meta.env.SITE}/projects/${entry.id}/og.png`}
     url={Astro.request.url}
+    schemaType="CreativeWork"
 >
     <Content />
 </ContentLayout>

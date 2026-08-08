@@ -16,7 +16,13 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  integrations: [sitemap(), robotsTxt(), mdx()],
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes("/astrowp/") && !page.includes("/tags/"),
+    }),
+    robotsTxt(),
+    mdx(),
+  ],
   markdown: {
     shikiConfig: {
       wrap: true,

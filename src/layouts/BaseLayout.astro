@@ -14,9 +14,11 @@ interface Props {
     image?: string | undefined;
     url?: string | undefined;
     type?: string | undefined;
+    noindex?: boolean | undefined;
+    jsonLd?: object | undefined;
 }
 
-const { title, description, image, url, type } = Astro.props;
+const { title, description, image, url, type, noindex, jsonLd } = Astro.props;
 ---
 
 <html lang="en">
@@ -27,15 +29,18 @@ const { title, description, image, url, type } = Astro.props;
             image={image}
             url={Astro.request.url}
             type={type}
+            noindex={noindex}
         />
         <link
             rel="alternate"
             type="application/atom+xml"
             title="EarthBound Misfit"
             href="/rss.xml"
-            )}
         />
         <StructuredData />
+        {jsonLd && (
+            <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+        )}
         <Analytics />
     </head>
     <body>
