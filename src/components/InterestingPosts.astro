@@ -1,0 +1,29 @@
+---
+import FeedLinkCard from "@components/FeedLinkCard.astro";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  items: CollectionEntry<"links">[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="flex flex-col gap-2">
+  {
+    items.length === 0 && (
+      <p class="text-sm text-[#6b6b6b]">Could not load links.</p>
+    )
+  }
+  {
+    items.map((item) => (
+      <FeedLinkCard
+        title={item.data.title}
+        url={item.data.url}
+        domain={item.data.domain}
+        commentary={item.data.commentary}
+        date={item.data.date}
+      />
+    ))
+  }
+</div>

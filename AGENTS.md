@@ -114,16 +114,18 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 
 ### Content Collections (`src/content.config.ts`)
 
-Three collections, all using the Content Layer `glob()` loader with pattern
-`**/[^_]*.{md,mdx}`:
+Three file-backed collections using the Content Layer `glob()` loader with pattern
+`**/[^_]*.{md,mdx}`, plus one feed-backed collection with a custom loader:
 
-| Collection | Base                    | Schema                                                                                                                            |
-| ---------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `articles` | `src/content/articles/` | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
-| `projects` | `src/content/projects/` | same, minus `relatedArticles`                                                                                                     |
-| `pages`    | `src/content/pages/`    | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
+| Collection | Base / Source                        | Schema                                                                                                                            |
+| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `articles` | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
+| `projects` | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                     |
+| `pages`    | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
+| `links`    | `PUBLIC_LINKBLOG_FEED` (LinkLog RSS) | `title`, `url`, `domain`, `date`, optional `commentary`/`source` — loaded by `src/lib/linklog-loader.ts`                          |
 
-Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")`.
+Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
+`getCollection("links")`.
 
 **Slugs are explicit and authoritative.** Every entry carries a `slug:` field in frontmatter, which
 the loader uses as the entry `id`. URLs are `/articles/<slug>/`, so filenames are cosmetic:
@@ -149,7 +151,7 @@ Article images live beside the content in `src/content/articles/images/`.
 - `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
 - `/articles.astro`, `/projects.astro`, `/about.astro`, `/404.astro`
 - `/tags/index.astro`, `/tags/[tag]/index.astro` — tags are lowercased on both sides
-- `/blogroll/index.astro` — fetches OPML + RSS feeds at build time
+- `/blogroll/index.astro` — fetches OPML at build time; interesting posts come from the `links` collection
 - `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
   excluded from the sitemap
 - `/rss.xml.ts`, `/llms.txt.ts`, `/llms-full.txt.ts`, `/vidluther-resume.md`
@@ -261,8 +263,7 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
 PUBLIC_FEEDLAND_OPML          # FeedLand OPML URL (blogroll)
-PUBLIC_LINKBLOG_FEED          # RSS feed URL (blogroll + homepage feed)
-LINKS_CACHE_TTL               # Cache TTL in seconds for the homepage links component (default 3600)
+PUBLIC_LINKBLOG_FEED          # LinkLog RSS feed URL (links collection loader)
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
@@ -271,10 +272,10 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 
 ## Gotchas
 
-- **`InterestingPostsIsland` is not a server island.** It has no `server:defer` directive, and with
-  no adapter it could not be one. It fetches the linkblog feed at build time; its `Cache-Control`
-  header and fallback skeleton slot are dead code in a static build. Content is only as fresh as the
-  last build.
+- **`links` is a feed-backed collection, not file-backed.** Its custom loader
+  (`src/lib/linklog-loader.ts`) fetches `PUBLIC_LINKBLOG_FEED` once per build. The homepage and
+  blogroll consume it via `getCollection("links")`. Content is only as fresh as the last build, and
+  a failed fetch degrades to an empty collection (logged, not fatal).
 - New pages should pass an `image` prop to `BaseLayout` — `MetaData.astro` otherwise falls back to
   the generic `/og.png`.
 - `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.

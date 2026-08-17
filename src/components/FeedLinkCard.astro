@@ -5,10 +5,9 @@ interface Props {
   domain?: string;
   commentary?: string;
   date: Date;
-  tags: string[];
 }
 
-const { title, url, domain, commentary, date, tags } = Astro.props;
+const { title, url, domain, commentary, date } = Astro.props;
 
 const readableDate = date.toLocaleDateString("en-US", {
   year: "numeric",
@@ -47,8 +46,5 @@ const readableDate = date.toLocaleDateString("en-US", {
 
   <div class="flex items-center gap-3 font-display text-[0.7rem] text-muted mt-2.5">
     <time datetime={date.toISOString()}>{readableDate}</time>
-    {tags.map((tag) => (
-      <span class="bg-surface-raised px-2 py-0.5 rounded">{tag}</span>
-    ))}
   </div>
 </div>

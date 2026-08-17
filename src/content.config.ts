@@ -1,6 +1,7 @@
 import { defineCollection, reference } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
+import { linklogLoader } from "./lib/linklog-loader";
 
 export const collections = {
   articles: defineCollection({
@@ -42,6 +43,17 @@ export const collections = {
       description: z.string(),
       img: z.string().optional(),
       img_alt: z.string().optional(),
+    }),
+  }),
+  links: defineCollection({
+    loader: linklogLoader(),
+    schema: z.object({
+      title: z.string(),
+      url: z.string(),
+      domain: z.string(),
+      commentary: z.string().optional(),
+      date: z.coerce.date(),
+      source: z.string().optional(),
     }),
   }),
 };

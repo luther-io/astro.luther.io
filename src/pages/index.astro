@@ -1,11 +1,15 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
 import FeedArticleCard from "@components/FeedArticleCard.astro";
-import InterestingPostsIsland from "@components/InterestingPostsIsland.astro";
+import InterestingPosts from "@components/InterestingPosts.astro";
 import { getFeedItems } from "../lib/feed";
+import { getCollection } from "astro:content";
 
 const items = await getFeedItems();
 const articles = items.filter((item) => item.type === "article");
+const links = (await getCollection("links")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 ---
 
 <BaseLayout
@@ -80,32 +84,14 @@ const articles = items.filter((item) => item.type === "article");
                 </div>
             </div>
 
-            <!-- Links (server island — loads fresh on each request, cached at the edge) -->
+            <!-- Links (fetched from the linkblog feed at build time) -->
             <div>
                 <h2
                     class="font-display text-[0.7rem] uppercase tracking-[2px] text-muted mb-6"
                 >
                     Articles and Things I Found Interesting
                 </h2>
-                <InterestingPostsIsland>
-                    <!-- Skeleton shown while the island loads -->
-                    <div slot="fallback" class="flex flex-col gap-2">
-                        {
-                            [0, 1, 2, 3].map((i) => (
-                                <div
-                                    class="relative bg-surface rounded-lg px-5 py-4 my-2 animate-pulse"
-                                    style={`animation-delay: ${i * 80}ms`}
-                                >
-                                    <div class="h-2.5 w-20 bg-muted/20 rounded mb-3" />
-                                    <div class="h-4 w-4/5 bg-muted/20 rounded mb-2" />
-                                    <div class="h-3 w-full bg-muted/20 rounded mb-1" />
-                                    <div class="h-3 w-3/4 bg-muted/20 rounded mb-3" />
-                                    <div class="h-2.5 w-24 bg-muted/20 rounded" />
-                                </div>
-                            ))
-                        }
-                    </div>
-                </InterestingPostsIsland>
+                <InterestingPosts items={links} />
             </div>
         </div>
     </section>

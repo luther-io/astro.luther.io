@@ -3,8 +3,8 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import BlogRollItem from "@components/BlogRollItem.astro";
 import HighlightedPost from "@components/HighlightedPost.astro";
 import { generateAccentColor } from "../../lib/content-utils";
+import { getCollection } from "astro:content";
 import * as OPML from "opml";
-import Parser from "rss-parser";
 
 // Fetch and parse OPML
 interface Blog {
@@ -52,38 +52,24 @@ try {
     opmlError = error instanceof Error ? error.message : "Unknown error";
 }
 
-// Fetch and parse RSS feed
+// Interesting posts come from the linkblog feed, loaded as a content collection
 interface Post {
     title: string;
     link: string;
-    pubDate?: string;
+    pubDate: Date;
     summary?: string;
     source?: string;
 }
 
-let posts: Post[] = [];
-let rssError: string | null = null;
-
-try {
-    const parser = new Parser({
-        timeout: 15000,
-    });
-
-    const feed = await parser.parseURL(
-        import.meta.env.PUBLIC_LINKBLOG_FEED,
-    );
-
-    posts = (feed.items || []).map((item) => ({
-        title: item.title || "Untitled",
-        link: item.link || "#",
-        pubDate: item.pubDate || item.isoDate,
-        summary: item.summary || item.content,
-        source: item.creator || feed.title,
+const posts: Post[] = (await getCollection("links"))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .map((entry) => ({
+        title: entry.data.title,
+        link: entry.data.url,
+        pubDate: entry.data.date,
+        summary: entry.data.commentary,
+        source: entry.data.source,
     }));
-} catch (error) {
-    console.error("Failed to fetch RSS:", error);
-    rssError = error instanceof Error ? error.message : "Unknown error";
-}
 
 const accentColor = generateAccentColor("Blogroll");
 
@@ -138,16 +124,9 @@ const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
                 </h2>
                 <div class="space-y-4" id="posts-container">
                     {
-                        posts.length === 0 && !rssError && (
+                        posts.length === 0 && (
                             <p class="text-[#6b6b6b] text-sm">
-                                Loading posts...
-                            </p>
-                        )
-                    }
-                    {
-                        rssError && (
-                            <p class="text-red-400 text-sm">
-                                Failed to load posts: {rssError}
+                                Could not load posts.
                             </p>
                         )
                     }
