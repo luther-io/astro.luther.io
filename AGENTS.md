@@ -1,23 +1,25 @@
 # AGENTS.md — Agentic Coding Guide
 
-Static Astro site (5.17+) with TypeScript strict mode, Tailwind CSS v4, and MDX content.
-Deployed to Netlify using `output: "static"` with `@astrojs/netlify` (Astro 5 unified static+hybrid mode).
-Most pages are statically prerendered; the homepage links column is a server island (`server:defer`)
-that fetches fresh from the linkblog RSS feed on each request (edge-cached per `LINKS_CACHE_TTL`).
+Static Astro 7 site for luther.io, with TypeScript strict mode, Tailwind CSS v4, and MDX content.
+
+`output: "static"` with **no adapter installed** — every route is prerendered to `./dist/`, which is
+served as static assets by Cloudflare Workers (`wrangler.jsonc`). There is no server runtime, so
+server islands, SSR, and on-request rendering are not available. Anything that looks like it fetches
+"per request" actually runs once at build time.
 
 ---
 
 ## Build & Dev Commands
 
 ```bash
-pnpm install           # Install dependencies (requires pnpm 10.28.2+, Node v24.13.0)
+pnpm install           # Install dependencies (pnpm 10.28.2, Node v24.13.0 — see .nvmrc)
 pnpm run dev           # Start dev server at localhost:4321
 pnpm run build         # astro check (type check) then astro build → ./dist/
 pnpm run preview       # Preview production build locally
 pnpm run astro ...     # Run Astro CLI commands (e.g. astro add, astro check)
 ```
 
-There is **no test suite** in this project. Validation is done via type checking and build.
+There is **no test suite** in this project. Validation is type checking and a successful build.
 
 ## Lint & Format Commands
 
@@ -28,95 +30,150 @@ pnpm run fmt:check     # Check formatting without writing (used in CI)
 ```
 
 CI runs `pnpm run fmt:check` then `pnpm run lint` on every PR to `main` and `gitbutler/workspace`.
-Always run both before pushing.
+**CI does not build or type-check** — run `pnpm run build` locally before pushing, or a broken build
+reaches production without ever failing a check.
+
+`hk.pkl` (jdx/hk) installs pre-commit and pre-push hooks that run oxfmt over js/ts/css/html/json/
+yaml/md/astro files. Pre-commit runs in fix mode, so committing rewrites formatting under you.
+`mise.toml` installs `hk` and `pkl`.
+
+---
+
+## Code Style
+
+Tooling in force — do not introduce alternatives without asking:
+
+| Concern         | Tool                                                                               |
+| --------------- | ---------------------------------------------------------------------------------- |
+| Language        | TypeScript (`astro/tsconfigs/strict`, `strictNullChecks`, `checkJs`)               |
+| Linter          | oxlint (no config file; `.eslintignore` excludes `src/components/Analytics.astro`) |
+| Formatter       | oxfmt (`.oxfmtrc.json`)                                                            |
+| Package manager | pnpm 10.28.2                                                                       |
+| Tests           | none                                                                               |
+
+### TypeScript
+
+- Strict mode with `strictNullChecks`; `checkJs: true` applies strict checking to `.js` files too.
+- Explicit types on function parameters and return values.
+- Use `as const` for literal narrowing (e.g. `type: "article" as const`).
+- `tsconfig.json` `include` covers only `src/**/*.{d.ts,js,ts}` — `.astro` files are typed by
+  `astro check`, not by `tsc`.
+
+### Imports
+
+- Path aliases: `@components/*`, `@layouts/*`, `@pages/*`. An `@assets/*` alias is declared but
+  `src/assets/` does not exist — it resolves to nothing.
+- `src/lib/` has **no alias** — use relative imports (e.g. `../lib/og`).
+- Import types separately: `import type { ... } from "..."`.
+
+### Naming
+
+- **PascalCase**: `.astro` component files (e.g. `ArticlePreview.astro`)
+- **camelCase**: variables, functions, TypeScript files (e.g. `feed.ts`, `og-fonts.ts`)
+- **kebab-case**: URL slugs, icon names passed to `Icon.astro`, content filenames
+
+### Formatting
+
+- 2-space indentation; oxfmt is authoritative. Run `pnpm run fmt` before committing.
+
+### Error Handling
+
+- Provide fallbacks for optional fields; prefer `?.` and `??` over manual null checks.
+- Wrap async data fetches (external RSS, WordPress API) in `try/catch` with a `console.error`
+  fallback — these run at build time, and an unhandled throw fails the whole build.
 
 ---
 
 ## Version Control
 
-Use `but` (GitButler CLI) instead of `git` for all version control operations.
+Use `but` (GitButler CLI) instead of `git` for version control operations. The working branch is
+`gitbutler/workspace`.
 
 ```bash
+but status                # Workspace overview
+but diff                  # Inspect uncommitted changes
 but commit -m "message"   # Commit changes
 but push                  # Push branch
 but absorb                # Amend changes into current commit
 but -h                    # Help / list commands
 ```
 
+Commit messages follow conventional commits with an optional scope:
+
+```
+feat(scope): summary
+fix(scope): summary
+chore(deps): bump astro from 6.1.3 to 6.1.6
+docs(about): update background and add toolkit section
+```
+
+PRs squash-merge into `main` with the PR number appended by GitHub.
+
 ---
 
 ## Architecture
 
-### Content Collections (`src/content/config.ts`)
+### Content Collections (`src/content.config.ts`)
 
-Two Astro content collections with Zod schemas:
+Three collections, all using the Content Layer `glob()` loader with pattern
+`**/[^_]*.{md,mdx}`:
 
-- `src/content/articles/` — blog articles (MDX/Markdown)
-- `src/content/projects/` — project writeups (MDX/Markdown)
+| Collection | Base                    | Schema                                                                                                                            |
+| ---------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `articles` | `src/content/articles/` | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
+| `projects` | `src/content/projects/` | same, minus `relatedArticles`                                                                                                     |
+| `pages`    | `src/content/pages/`    | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
 
-Schema fields: `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`.
-Articles also support optional `relatedArticles` (cross-references to other articles).
-Query via `getCollection("articles")` / `getCollection("projects")`.
+Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")`.
 
-### Path Aliases (`tsconfig.json`)
+**Slugs are explicit and authoritative.** Every entry carries a `slug:` field in frontmatter, which
+the loader uses as the entry `id`. URLs are `/articles/<slug>/`, so filenames are cosmetic:
 
-```
-@layouts/*    → src/layouts/
-@components/* → src/components/
-@pages/*      → src/pages/
-@assets/*     → src/assets/
-```
+- Renaming a file does **not** change its URL.
+- Changing `slug:` **does**, and breaks inbound links and search rankings. Add a `_redirects` entry
+  if you must.
 
-No alias for `src/lib/` — use relative imports (e.g. `../lib/og`).
+**Drafts**: there is no `draft:` field. The only exclusion mechanism is the `[^_]` in the loader
+glob — prefix a filename with `_` to hide it from the build.
+
+**Filename convention**: `YYYY-MM-DD--<slugified-title>.md[x]`. `pnpm run rename:articles` normalises
+filenames from `publishDate` + `title` and injects a missing `slug:`. It is dry-run by default; pass
+`--apply` to write, `--collection <name>` to target something other than articles.
+
+**Legacy frontmatter**: posts migrated from Jekyll still carry `show_date`, `author_profile`, `toc`,
+`date`, and `header.og_image` keys. The Zod schema ignores them. Don't copy them into new posts.
+
+Article images live beside the content in `src/content/articles/images/`.
 
 ### Routing
 
-- `/articles/[...slug].astro`, `/projects/[...slug].astro` — content detail pages via `getStaticPaths()`
-- `/articles/og.png.ts`, `/projects/og.png.ts` — listing page OG images
-- `/articles/[slug]/og.png.ts`, `/projects/[slug]/og.png.ts` — per-post OG images (Satori+Sharp, 1200×630)
-- `/tags/[tag]/index.astro` — tag-filtered article listings
-- `/astrowp/[slug].astro` — legacy WordPress content pages
+- `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
+- `/articles.astro`, `/projects.astro`, `/about.astro`, `/404.astro`
+- `/tags/index.astro`, `/tags/[tag]/index.astro` — tags are lowercased on both sides
 - `/blogroll/index.astro` — fetches OPML + RSS feeds at build time
-- `/rss.xml.ts` — RSS feed endpoint
+- `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
+  excluded from the sitemap
+- `/rss.xml.ts`, `/llms.txt.ts`, `/llms-full.txt.ts`, `/vidluther-resume.md`
+- OG image endpoints mirror the routes: `/og.png.ts`, `/articles/og.png.ts`,
+  `/articles/[slug]/og.png.ts`, `/projects/og.png.ts`, `/projects/[id]/og.png.ts`,
+  `/blogroll/og.png.ts`, `/astrowp/[slug]/og.png.ts`
 
 ### Navigation & Social Links
 
-All nav and social links are centralized in `src/shared/links.js`. Edit there to update everywhere.
+All nav and social links are centralised in `src/shared/links.js`. Edit there to update everywhere —
+`Footer`, `Nav`, and the `Person` JSON-LD `sameAs` array all read from it.
 
----
+### SEO & Structured Data
 
-## Code Style
+- `src/components/MetaData.astro` — canonical link, optional `noindex`, OG + Twitter cards,
+  favicon/manifest, `llms.txt` alternate link. Default image is `https://luther.io/og.png`.
+- `src/components/StructuredData.astro` — site-wide `WebSite` + `Person` JSON-LD.
+- `src/layouts/ContentLayout.astro` — per-page `BlogPosting` (articles) or `CreativeWork` (projects)
+  JSON-LD, selected by the `schemaType` prop.
 
-### TypeScript
-
-- Strict mode with `strictNullChecks` and `importsNotUsedAsValues: "error"`
-- Explicit types on function parameters and return values
-- Use `as const` for literal narrowing (e.g. `type: "article" as const`)
-- `checkJs: true` applies strict checking to `.js` files too
-
-### Imports
-
-- Use absolute path aliases for `@components`, `@layouts`, `@pages`, `@assets`
-- Use relative imports for `src/lib/` utilities
-- Import types separately: `import type { ... } from "..."`
-
-### Naming
-
-- **PascalCase**: `.astro` component files (e.g. `ArticlePreview.astro`)
-- **camelCase**: variables, functions, TypeScript files (e.g. `feed.ts`, `og-fonts.ts`)
-- **kebab-case**: URL slugs, icon names passed to `Icon.astro`, file names for pages/content
-
-### Formatting
-
-- 2-space indentation
-- Single quotes preferred in `.ts` / `.js` files
-- oxfmt enforces formatting — run `pnpm run fmt` before committing
-
-### Error Handling
-
-- Use TypeScript null/undefined checks; provide fallbacks for optional fields
-- Wrap async data fetches (e.g. external RSS) in `try/catch` with `console.error` fallback
-- Use optional chaining (`?.`) and nullish coalescing (`??`) over manual null checks
+**"Vidyut Luther" is the canonical entity name** for SEO, with `alternateName: ["Vid Luther", "Vid"]`.
+Several commits went into making this consistent across StructuredData, the footer, the about page,
+the resume, and `llms.txt`. Keep new surfaces consistent with it.
 
 ---
 
@@ -124,8 +181,9 @@ All nav and social links are centralized in `src/shared/links.js`. Edit there to
 
 ### Accent Colors
 
-Deterministic per-content-item color from title string hash → HSL. Applied as CSS variable
-`--accent-color` and used inline via `style={...}` in components.
+Deterministic per-content-item colour from a title-string hash → HSL, in
+`src/lib/content-utils.ts`. Applied as the CSS variable `--accent-color` and used inline via
+`style={...}`.
 
 ```ts
 function generateAccentColor(title: string) {
@@ -147,23 +205,27 @@ function generateAccentColor(title: string) {
 
 ### OG Images
 
-Shared generator in `src/lib/og.ts` using Satori + Sharp. Inter fonts bundled in `src/lib/fonts/`.
-Each content type has a thin `og.png.ts` wrapper page. Font loading uses a module-level cache.
+Shared generator in `src/lib/og.ts` using Satori + Sharp, 1200×630. Fonts are **JetBrains Mono and
+Source Serif 4** TTFs bundled in `src/lib/fonts/`, loaded through a module-level cache in
+`src/lib/og-fonts.ts`. Each content type has a thin `og.png.ts` wrapper page.
 
 ### Tailwind CSS
 
-Tailwind v4 loaded via `@tailwindcss/vite` plugin (not PostCSS). Design tokens defined in
-`src/styles/global.css` inside an `@theme {}` block:
+Tailwind v4 loaded via the `@tailwindcss/vite` plugin (not PostCSS). Design tokens live in an
+`@theme {}` block in `src/styles/global.css` — that file is the source of truth:
 
 ```
---color-bg: #faf9f7
---color-text: #1a1a1a
---color-accent: #c44d2b
---color-muted: #6b6b6b
---color-border-subtle: #e0dcd5
+--font-display: "JetBrains Mono"     --color-bg: #ffffff
+--font-body:    "Source Serif 4"     --color-text: #1a1a1a
+                                     --color-surface: #f0ede8
+--color-accent: #c44d2b              --color-surface-raised: #e8e4dd
+--color-accent-hover: #a83d22        --color-border-subtle: #e0dcd5
+--color-muted: #6b6b6b               --color-tag-bg: #e8e4dd
 ```
 
-Plugins: `@tailwindcss/typography` (prose), `@tailwindcss/forms`, `@tailwindcss/container-queries`.
+`@tailwindcss/typography`, `/forms`, and `/container-queries` are in `package.json` but **not
+loaded** — v4 requires an `@plugin` directive in CSS and `global.css` has none. Prose styling is
+hand-rolled in a `:global(.prose …)` block at the bottom of `src/layouts/ContentLayout.astro`.
 
 ### Astro Component Structure
 
@@ -192,23 +254,59 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 
 ## Environment Variables
 
-Copy `.env` from a team member or create from scratch:
+`.env` is gitignored. Create from scratch:
 
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
 PUBLIC_FEEDLAND_OPML          # FeedLand OPML URL (blogroll)
 PUBLIC_LINKBLOG_FEED          # RSS feed URL (blogroll + homepage feed)
-LINKS_CACHE_TTL               # CDN cache TTL in seconds for the homepage links island (default: 3600)
+LINKS_CACHE_TTL               # Cache TTL in seconds for the homepage links component (default 3600)
 ```
+
+All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
 
 ---
 
 ## Gotchas
 
-- New pages **must** pass `image` prop to `BaseLayout` — `MetaData.astro` falls back to a generic
-  profile photo otherwise.
-- `src/components/posthog.astro` is excluded from linting via `.eslintignore` (third-party script).
-- There is no separate Tailwind config file — configuration is entirely CSS-based via `@theme {}`.
-- `src/lib/` has no path alias — always use relative imports from files that reference it.
+- **`InterestingPostsIsland` is not a server island.** It has no `server:defer` directive, and with
+  no adapter it could not be one. It fetches the linkblog feed at build time; its `Cache-Control`
+  header and fallback skeleton slot are dead code in a static build. Content is only as fresh as the
+  last build.
+- New pages should pass an `image` prop to `BaseLayout` — `MetaData.astro` otherwise falls back to
+  the generic `/og.png`.
+- `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.
+- `src/lib/` has no path alias — always use relative imports.
+- `rss.xml.ts` concatenates articles and projects after sorting each separately, so the combined
+  feed is not in date order. `BaseLayout` also advertises it as `application/atom+xml` though it is
+  RSS 2.0.
 - Plans live in `docs/plans/YYYY-MM-DD-<feature-name>.md`. One file per feature.
+
+### Known cruft — safe to ignore, safe to delete
+
+These exist but do nothing. They are documented here so they stop reading as live configuration:
+
+- `netlify.toml` and `.netlify/` — superseded by Cloudflare Workers.
+- `tailwind.config.mjs` — Tailwind v4 does not read it.
+- `yarn.lock` — stale; pnpm is the package manager.
+- `@assets/*` in `tsconfig.json` — points at a directory that doesn't exist.
+- `getEntry` is imported but unused in both `[id].astro` route files.
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `vidluther/astro.luther.io`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Deliberately not in use — only the stock GitHub labels exist, and agents should not create or apply
+state labels. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context. ADRs in `docs/adr/`, feature plans in `docs/plans/`, no `CONTEXT.md` yet. See
+`docs/agents/domain.md`.
