@@ -33,9 +33,8 @@ CI runs `pnpm run fmt:check` then `pnpm run lint` on every PR to `main` and `git
 **CI does not build or type-check** — run `pnpm run build` locally before pushing, or a broken build
 reaches production without ever failing a check.
 
-`hk.pkl` (jdx/hk) installs pre-commit and pre-push hooks that run oxfmt over js/ts/css/html/json/
-yaml/md/astro files. Pre-commit runs in fix mode, so committing rewrites formatting under you.
-`mise.toml` installs `hk` and `pkl`.
+There are no pre-commit hooks. Nothing formats your code for you — run `pnpm run fmt` yourself before
+committing, or CI will reject the PR.
 
 ---
 
