@@ -25,5 +25,5 @@ pnpm-debug.log*
 .codex/
 .claude/
 
-# Local Netlify folder
-.netlify
+# Cloudflare Wrangler local state
+.wrangler

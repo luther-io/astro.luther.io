@@ -33,9 +33,8 @@ CI runs `pnpm run fmt:check` then `pnpm run lint` on every PR to `main` and `git
 **CI does not build or type-check** — run `pnpm run build` locally before pushing, or a broken build
 reaches production without ever failing a check.
 
-`hk.pkl` (jdx/hk) installs pre-commit and pre-push hooks that run oxfmt over js/ts/css/html/json/
-yaml/md/astro files. Pre-commit runs in fix mode, so committing rewrites formatting under you.
-`mise.toml` installs `hk` and `pkl`.
+There are no pre-commit hooks. Nothing formats your code for you — run `pnpm run fmt` yourself before
+committing, or CI will reject the PR.
 
 ---
 
@@ -225,7 +224,9 @@ Tailwind v4 loaded via the `@tailwindcss/vite` plugin (not PostCSS). Design toke
 
 `@tailwindcss/typography`, `/forms`, and `/container-queries` are in `package.json` but **not
 loaded** — v4 requires an `@plugin` directive in CSS and `global.css` has none. Prose styling is
-hand-rolled in a `:global(.prose …)` block at the bottom of `src/layouts/ContentLayout.astro`.
+hand-rolled in a `:global(.prose …)` block at the bottom of `src/layouts/ContentLayout.astro`, so
+`prose-*` variant classes elsewhere in the codebase do nothing. Tracked in
+[#133](https://github.com/vidluther/astro.luther.io/issues/133).
 
 ### Astro Component Structure
 
@@ -287,8 +288,8 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 
 These exist but do nothing. They are documented here so they stop reading as live configuration:
 
-- `netlify.toml` and `.netlify/` — superseded by Cloudflare Workers.
-- `tailwind.config.mjs` — Tailwind v4 does not read it.
+- `tailwind.config.mjs` — Tailwind v4 does not read it, and it uses `require()` in an ESM package so
+  it would throw if anything did. See [#133](https://github.com/vidluther/astro.luther.io/issues/133).
 - `yarn.lock` — stale; pnpm is the package manager.
 - `@assets/*` in `tsconfig.json` — points at a directory that doesn't exist.
 - `getEntry` is imported but unused in both `[id].astro` route files.
