@@ -25,5 +25,6 @@ pnpm-debug.log*
 .codex/
 .claude/
 
+docs/design-handoff/
 # Cloudflare Wrangler local state
 .wrangler
