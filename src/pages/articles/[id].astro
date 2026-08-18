@@ -9,7 +9,7 @@ import {
 } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import RelatedArticles from "@components/RelatedArticles.astro";
-import { generateAccentColor, getReadingTime } from "../../lib/content-utils";
+import { getReadingTime, formatDate } from "../../lib/content-utils";
 
 interface Props {
     entry: CollectionEntry<"articles">;
@@ -26,25 +26,54 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 
-const readingTime = getReadingTime(entry.body);
-const accentColor = generateAccentColor(entry.data.title);
+const readingTime = getReadingTime(entry.body ?? "");
+const kicker = `Article · ${formatDate(entry.data.publishDate)} · ${readingTime} min read`;
+const shareUrl = Astro.url.toString();
 ---
 
 <ContentLayout
     title={entry.data.title}
     description={entry.data.description}
+    headings={headings}
+    kicker={kicker}
     tags={entry.data.tags}
     publishDate={entry.data.publishDate}
-    accentColor={accentColor}
-    headings={headings}
-    backLink="/articles/"
-    backLabel="Articles"
+    backHref="/articles/"
+    backLabel="All articles"
     image={`${import.meta.env.SITE}/articles/${entry.id}/og.png`}
-    url={Astro.request.url}
-    readingTime={readingTime}
-    shareUrl={Astro.url.toString()}
+    url={shareUrl}
+    schemaType="BlogPosting"
+    secondaryHref="/projects/"
+    secondaryLabel="See the projects"
 >
     <Content />
+    <Fragment slot="rail-group">
+        <div class="border-t-2 border-divider pt-3.5">
+            <p
+                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+            >
+                Share
+            </p>
+            <div class="flex flex-col gap-2">
+                <a
+                    href={`https://bsky.app/intent/compose?text=${encodeURIComponent(entry.data.title + " " + shareUrl)}`}
+                    target="_blank"
+                    rel="noopener"
+                    class="text-sm no-underline text-ink hover:text-accent"
+                >
+                    Bluesky
+                </a>
+                <a
+                    href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(shareUrl)}`}
+                    target="_blank"
+                    rel="noopener"
+                    class="text-sm no-underline text-ink hover:text-accent"
+                >
+                    Mastodon
+                </a>
+            </div>
+        </div>
+    </Fragment>
     <Fragment slot="after-content">
         <RelatedArticles entry={entry} />
     </Fragment>

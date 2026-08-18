@@ -1,48 +1,74 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
-import Icon from "@components/Icon.astro";
-import Pill from "@components/Pill.astro";
-import TableOfContents from "@components/TableOfContents.astro";
+import { formatDate } from "../lib/content-utils";
 
 interface Props {
     title: string;
     description: string;
+    headings: Array<{ depth: number; slug: string; text: string }>;
+    url: string | URL;
+    heading?: string;
+    kicker?: string;
     tags?: string[];
     publishDate?: Date;
-    accentColor: string;
-    headings: Array<{ depth: number; slug: string; text: string }>;
-    backLink?: string;
-    backLabel?: string;
-    image: string;
-    url: string;
-    readingTime?: number;
-    shareUrl?: string;
+    image?: string;
     schemaType?: "BlogPosting" | "CreativeWork";
+    backHref?: string;
+    backLabel?: string;
+    primaryHref?: string;
+    primaryLabel?: string;
+    secondaryHref?: string;
+    secondaryLabel?: string;
+    // Compat props — dropped when the projects page moves to the new API.
+    accentColor?: string;
+    backLink?: string;
+    shareUrl?: string;
+    readingTime?: number;
 }
 
 const {
     title,
     description,
+    headings,
+    url,
+    heading = title,
+    kicker,
     tags,
     publishDate,
-    accentColor,
-    headings,
-    backLink,
-    backLabel,
     image,
-    url,
-    readingTime,
-    shareUrl,
     schemaType = "BlogPosting",
+    backHref,
+    backLabel,
+    primaryHref,
+    primaryLabel,
+    secondaryHref,
+    secondaryLabel,
+    backLink,
+    readingTime,
 } = Astro.props;
+
+const pageUrl = typeof url === "string" ? url : url.toString();
+const resolvedBackHref = backHref ?? backLink;
+const resolvedPrimaryHref = primaryHref ?? resolvedBackHref;
+const resolvedPrimaryLabel =
+    primaryLabel ??
+    (backLabel ? `Back to ${backLabel.toLowerCase()}` : undefined);
+
+const autoKicker = publishDate
+    ? schemaType === "CreativeWork"
+        ? `Project · ${formatDate(publishDate)}`
+        : `Article · ${formatDate(publishDate)}${
+              readingTime ? ` · ${readingTime} min read` : ""
+          }`
+    : undefined;
 
 const jsonLd = {
     "@context": "https://schema.org",
     "@type": schemaType,
     headline: title,
     description,
-    url,
-    image,
+    url: pageUrl,
+    ...(image && { image }),
     ...(publishDate && {
         datePublished: new Date(publishDate).toISOString().split("T")[0],
     }),
@@ -53,239 +79,179 @@ const jsonLd = {
         alternateName: ["Vid Luther", "Vid"],
         url: "https://luther.io/about/",
     },
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
 };
 
-const formattedDate = publishDate
-    ? new Date(publishDate).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-      })
-    : "";
-
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const showToc = tocHeadings.length >= 2;
 ---
 
 <BaseLayout
     title={title}
     image={image}
     description={description}
-    url={url}
+    url={pageUrl}
     type="article"
     jsonLd={jsonLd}
 >
-    <article style={`--accent-color: ${accentColor}`}>
-        <!-- Header -->
-        {Astro.slots.has("custom-header") ? (
-            <header class="border-b border-[#e0dcd5]">
-                <div class="max-w-3xl mx-auto px-6 pt-8 pb-6 sm:pt-10 sm:pb-8">
-                    <slot name="custom-header" />
-                </div>
-            </header>
-        ) : (
-            <header class="border-b border-[#e0dcd5]">
-                <div class="max-w-3xl mx-auto px-6 pt-8 pb-6 sm:pt-10 sm:pb-8">
-                    <!-- Breadcrumb -->
-                    <nav class="flex items-center gap-2 text-sm mb-4">
-                        <a
-                            href={backLink}
-                            class="text-[#6b6b6b] hover:text-accent transition-colors flex items-center gap-1.5"
-                        >
-                            <svg
-                                class="w-4 h-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
-                            </svg>
-                            {backLabel}
-                        </a>
-                    </nav>
-
-                    <h1
-                        class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[#1a1a1a] mb-3 leading-snug"
+    <section class="bg-surface border-b-2 border-divider">
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-9 pb-9 xs:pb-14">
+            {
+                resolvedBackHref && backLabel ? (
+                    <a
+                        href={resolvedBackHref}
+                        class="inline-block mb-7 no-underline text-xs uppercase tracking-[0.12em] text-accent-700 hover:text-accent"
                     >
-                        {title}
-                    </h1>
+                        ← {backLabel}
+                    </a>
+                ) : null
+            }
+            <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
+                {kicker ?? autoKicker}
+                <slot name="kicker-extra" />
+            </p>
+            <h1
+                class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
+            >
+                {heading}
+            </h1>
+            <div class="mt-3.5 max-w-[60ch]">
+                <slot name="header-body" />
+            </div>
+        </div>
+    </section>
 
-                    <!-- Meta -->
-                    <div class="flex flex-wrap items-center gap-2 text-xs text-[#6b6b6b] font-medium tracking-wide uppercase">
-                        <span>{formattedDate}</span>
-                        {readingTime && (
-                            <>
-                                <span class="text-[#e0dcd5]">&middot;</span>
-                                <span>{readingTime} min read</span>
-                            </>
-                        )}
-                        {tags && tags.length > 0 && (
-                            <>
-                                <span class="text-[#e0dcd5]">&middot;</span>
-                                <div class="flex flex-wrap gap-1.5">
-                                    {tags.map((tag) => (
-                                        <a href={`/tags/${tag.toLowerCase()}/`} title={`View all content with tag: ${tag}`}>
-                                            <Pill>{tag}</Pill>
-                                        </a>
-                                    ))}
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </div>
-            </header>
-        )}
-
-        <!-- Content area: two-column grid on xl when TOC present, centered single column otherwise -->
+    <section>
         <div
-            class:list={[
-                "mx-auto px-6 py-10 sm:py-14",
-                showToc
-                    ? "max-w-6xl xl:grid xl:grid-cols-[220px_1fr] xl:gap-10"
-                    : "max-w-3xl",
-            ]}
+            class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px] grid gap-14 grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]"
         >
-            {showToc && <TableOfContents headings={tocHeadings} />}
+            <aside
+                class="md:sticky md:top-[84px] self-start flex flex-col gap-[26px]"
+            >
+                {
+                    tocHeadings.length > 0 ? (
+                        <div class="border-t-2 border-divider pt-3.5">
+                            <p
+                                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                            >
+                                On this page
+                            </p>
+                            <div class="flex flex-col gap-2">
+                                {
+                                    tocHeadings.map((h) => (
+                                        <a
+                                            href={`#${h.slug}`}
+                                            class="text-sm no-underline text-ink hover:text-accent"
+                                        >
+                                            {h.text}
+                                        </a>
+                                    ))
+                                }
+                            </div>
+                        </div>
+                    ) : null
+                }
+                {
+                    tags && tags.length > 0 ? (
+                        <div class="border-t-2 border-divider pt-3.5">
+                            <p
+                                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                            >
+                                Tags
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                {
+                                    tags.map((tag) => (
+                                        <span
+                                            class="tag tag-neutral border border-neutral-300"
+                                        >
+                                            {tag}
+                                        </span>
+                                    ))
+                                }
+                            </div>
+                        </div>
+                    ) : null
+                }
+                <slot name="rail-group" />
+            </aside>
 
-            <div class={showToc ? "max-w-3xl" : ""}>
-                <div class="prose prose-lg max-w-none">
+            <div class="min-w-0">
+                <article class="prose max-w-[70ch]">
                     <slot />
-                </div>
+                </article>
 
                 <slot name="after-content" />
 
-                <!-- Footer -->
-                {(backLink || shareUrl) && (
-                    <footer class="mt-14 pt-6 border-t border-[#e0dcd5]">
-                        <div
-                            class="flex flex-wrap justify-between items-center gap-4"
-                        >
-                            {backLink && (
-                                <a
-                                    href={backLink}
-                                    class="inline-flex items-center gap-2 text-sm font-medium text-[#6b6b6b] hover:text-accent transition-colors"
-                                >
-                                    <svg
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.5"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-                                        ></path>
-                                    </svg>
-                                    Back to all {backLabel?.toLowerCase()}
-                                </a>
-                            )}
-
-                            {shareUrl && (
-                                <div class="flex items-center gap-3">
-                                    <span class="text-xs text-[#6b6b6b]">
-                                        Share:
-                                    </span>
-                                    <a
-                                        href={`https://bsky.app/intent/compose?text=${encodeURIComponent(title + " " + shareUrl)}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="text-[#6b6b6b] hover:text-accent transition-colors"
-                                        aria-label="Share on Bluesky"
-                                    >
-                                        <Icon icon="bluesky" size="1.1em" />
-                                    </a>
-                                    <a
-                                        href={`https://mastodon.social/share?text=${encodeURIComponent(title)}&url=${encodeURIComponent(shareUrl)}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="text-[#6b6b6b] hover:text-accent transition-colors"
-                                        aria-label="Share on Mastodon"
-                                    >
-                                        <Icon icon="mastodon" size="1.1em" />
-                                    </a>
-                                </div>
-                            )}
-                        </div>
-                    </footer>
-                )}
+                <footer class="mt-14 pt-6 border-t-2 border-divider flex gap-3 flex-wrap">
+                    {
+                        resolvedPrimaryHref && resolvedPrimaryLabel ? (
+                            <a
+                                href={resolvedPrimaryHref}
+                                class="btn btn-primary"
+                            >
+                                {resolvedPrimaryLabel}
+                            </a>
+                        ) : null
+                    }
+                    {
+                        secondaryHref && secondaryLabel ? (
+                            <a href={secondaryHref} class="btn btn-secondary">
+                                {secondaryLabel}
+                            </a>
+                        ) : null
+                    }
+                </footer>
             </div>
         </div>
-    </article>
+    </section>
 </BaseLayout>
 
 <style>
-    /* Prose overrides — single source of truth for articles and projects */
+    /* Prose overrides — single source of truth for articles, projects, about */
     :global(.prose) {
-        font-size: 1.125rem;
-        line-height: 1.8;
+        font-size: 17px;
+        line-height: 1.65;
     }
 
     :global(.prose p) {
-        color: #333;
-        margin-top: 1.5rem;
-        margin-bottom: 1.5rem;
+        color: var(--color-ink);
+        margin: 1.25rem 0;
     }
 
     :global(.prose h2) {
-        color: #1a1a1a;
-        font-family: var(--font-display);
-        font-weight: 700;
-        font-size: 1.6rem;
-        margin-top: 2.5rem;
-        margin-bottom: 1rem;
-        line-height: 1.3;
-        position: relative;
-        padding-bottom: 0.5rem;
-        text-transform: capitalize;
-    }
-
-    :global(.prose h2::after) {
-        content: "";
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        height: 2px;
-        width: 1.5rem;
-        background-color: var(--accent-color, #c44d2b);
-        border-radius: 1px;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 26px;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        margin: 2.5rem 0 1rem;
     }
 
     :global(.prose h3) {
-        color: #1a1a1a;
-        font-family: var(--font-display);
-        font-weight: 600;
-        font-size: 1.35rem;
-        margin-top: 2rem;
-        margin-bottom: 0.75rem;
-        line-height: 1.35;
-        text-transform: capitalize;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 21px;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        margin: 2rem 0 0.75rem;
     }
 
     :global(.prose h4) {
-        color: #1a1a1a;
-        font-weight: 600;
-        font-size: 1.15rem;
-        margin-top: 1.75rem;
-        margin-bottom: 0.5rem;
-        text-transform: capitalize;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 17px;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        margin: 1.75rem 0 0.5rem;
     }
 
     :global(.prose strong) {
-        color: #1a1a1a;
-        font-weight: 600;
+        font-weight: 800;
     }
 
     :global(.prose ul),
     :global(.prose ol) {
-        margin-top: 1.25rem;
-        margin-bottom: 1.25rem;
+        margin: 1.25rem 0;
         padding-left: 1.5rem;
     }
 
@@ -298,128 +264,117 @@ const showToc = tocHeadings.length >= 2;
     }
 
     :global(.prose li) {
-        color: #333;
-        margin-top: 0.4rem;
-        margin-bottom: 0.4rem;
+        margin: 0.4rem 0;
         padding-left: 0.25rem;
     }
 
     :global(.prose a) {
-        color: #1a1a1a;
+        color: var(--color-accent-700);
         text-decoration: underline;
-        text-decoration-color: color-mix(in srgb, #1a1a1a 25%, transparent);
-        text-underline-offset: 2px;
-        text-decoration-thickness: 1px;
-        font-weight: 500;
-        transition:
-            color 0.2s ease,
-            text-decoration-color 0.2s ease;
+        text-underline-offset: 3px;
     }
 
     :global(.prose a:hover) {
-        color: var(--accent-color, #c44d2b);
-        text-decoration-color: var(--accent-color, #c44d2b);
-    }
-
-    /* External link indicator */
-    :global(.prose a[href^="http"])::after {
-        content: " ↗";
-        font-size: 0.75em;
-        vertical-align: super;
-        line-height: 1;
-        text-decoration: none;
-        display: inline-block;
-        margin-left: 1px;
+        color: var(--color-accent);
     }
 
     :global(.prose blockquote) {
-        font-style: italic;
-        border-left: 3px solid var(--accent-color, #c44d2b);
-        padding-left: 1.25rem;
-        margin: 1.5rem 0;
-        color: #6b6b6b;
+        border-top: 2px solid var(--color-divider);
+        border-bottom: 2px solid var(--color-divider);
+        padding: 26px 0;
+        margin: 1.75rem 0;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 25px;
+        line-height: 1.25;
+        color: var(--color-ink);
     }
 
     :global(.prose blockquote p) {
-        color: #6b6b6b;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 25px;
+        line-height: 1.25;
+        color: var(--color-ink);
+        margin: 0;
     }
 
-    /* Code blocks */
+    :global(.prose blockquote p + p) {
+        margin-top: 1rem;
+    }
+
+    /* Code blocks — design gap, filled: mono on wash, hairline border, radius 0 */
     :global(.prose pre) {
-        position: relative;
-        padding: 1.5rem;
+        padding: 20px;
         margin: 2rem 0;
-        border-radius: 0.75rem;
-        background-color: #1c1917;
-        border: 1px solid #e0dcd5;
+        border-radius: 0;
+        background-color: var(--color-neutral-100);
+        border: 1px solid var(--color-neutral-300);
         overflow-x: auto;
-    }
-
-    :global(.prose pre:before) {
-        content: "";
-        position: absolute;
-        top: 0.75rem;
-        left: 1rem;
-        width: 0.6rem;
-        height: 0.6rem;
-        border-radius: 50%;
-        background-color: #fc625d;
-        box-shadow:
-            1rem 0 0 #fdbc40,
-            2rem 0 0 #35cd4b;
     }
 
     :global(.prose pre code) {
         display: block;
-        padding-top: 0.5rem;
         font-family:
             ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.85rem;
+        font-size: 14px;
         line-height: 1.7;
         background-color: transparent;
-        color: #e7e5e4;
-        border-radius: 0;
+        color: var(--color-ink);
+        padding: 0;
     }
 
     :global(.prose code) {
-        color: #1a1a1a;
-        background-color: rgba(0, 0, 0, 0.05);
-        padding: 0.15rem 0.4rem;
-        border-radius: 0.25rem;
+        font-family:
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: var(--color-ink);
+        background-color: var(--color-neutral-100);
+        border: 1px solid var(--color-neutral-300);
+        border-radius: 0;
+        padding: 1px 6px;
         font-size: 0.875em;
     }
 
     :global(.prose pre code) {
+        border: 0;
         background-color: transparent;
-        color: #e7e5e4;
         padding: 0;
-        border-radius: 0;
+        font-size: 14px;
     }
 
-    /* Images */
-    :global(.prose img) {
-        border-radius: 0.75rem;
+    /* Figures — all photography prints B/W */
+    :global(.prose img),
+    :global(.prose video) {
+        filter: grayscale(1) contrast(1.08);
+        border: 1px solid var(--color-neutral-300);
+        border-radius: 0;
         margin: 2rem auto;
         display: block;
         max-width: 100%;
     }
 
+    :global(.prose figcaption) {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        margin-top: 8px;
+        text-align: center;
+    }
+
     /* Tables */
     :global(.prose table) {
-        color: #333;
+        color: var(--color-ink);
     }
 
-    :global(.prose th) {
-        color: #1a1a1a;
-        border-bottom-color: #e0dcd5;
-    }
-
+    :global(.prose th),
     :global(.prose td) {
-        border-bottom-color: #e0dcd5;
+        border-bottom-color: var(--color-neutral-300);
     }
 
     /* Horizontal rules */
     :global(.prose hr) {
-        border-color: #e0dcd5;
+        border-color: var(--color-divider);
+        height: 2px;
     }
 </style>

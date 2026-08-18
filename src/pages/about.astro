@@ -1,11 +1,6 @@
 ---
 export const prerender = true;
-import {
-    type CollectionEntry,
-    getCollection,
-    getEntry,
-    render,
-} from "astro:content";
+import { getEntry, render } from "astro:content";
 import ContentLayout from "@layouts/ContentLayout.astro";
 
 const entry = await getEntry("pages", "about");
@@ -15,39 +10,25 @@ const { Content, headings } = await render(entry);
 <ContentLayout
     title={entry.data.title}
     description={entry.data.description}
-    accentColor="#c44d2b"
+    heading="About Me"
+    kicker="About"
     headings={headings}
     image="https://luther.io/og.png"
-    url={Astro.request.url}
+    url={Astro.url.toString()}
+    primaryHref="/"
+    primaryLabel="Read the feed"
 >
-    <Fragment slot="custom-header">
-        <div
-            class="flex flex-col sm:flex-row items-center sm:items-start gap-6"
-        >
-            <img
-                src="/assets/profile-pic.webp"
-                alt="Vid Luther"
-                class="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover ring-2 ring-accent/30 ring-offset-2 ring-offset-bg shrink-0"
-            />
-            <div class="text-center sm:text-left">
-                <h1
-                    class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-text mb-2"
-                >
-                    About Me
-                </h1>
-                <p class="text-lg text-muted leading-relaxed">
-                    I'm Vid Luther &mdash; full name Vidyut Luther &mdash; I
-                    have over 30 years of professional experience as a software
-                    engineer, devops engineer, and even CEO. I founded ZippyKid
-                    (later Pressable, acquired by Automattic) and was CTO at
-                    Pear Analytics.
-                </p>
-                <p class="text-lg text-muted leading-relaxed mt-2">
-                    Currently, I'm exploring how AI is going to change software
-                    development and our lives as "software developers."
-                </p>
-            </div>
-        </div>
+    <Fragment slot="header-body">
+        <p class="m-0 mb-3 text-[17px] text-ink">
+            I'm Vid Luther &mdash; full name Vidyut Luther &mdash; I have over
+            30 years of professional experience as a software engineer, devops
+            engineer, and even CEO. I founded ZippyKid (later Pressable,
+            acquired by Automattic) and was CTO at Pear Analytics.
+        </p>
+        <p class="m-0 text-[17px] text-muted">
+            Currently, I'm exploring how AI is going to change software
+            development and our lives as "software developers."
+        </p>
     </Fragment>
     <Content />
 </ContentLayout>
