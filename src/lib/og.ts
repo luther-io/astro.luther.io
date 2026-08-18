@@ -2,10 +2,76 @@ import satori from "satori";
 import sharp from "sharp";
 import { loadFonts } from "./og-fonts";
 
+const COLORS = {
+  bg: "#f3f2f2",
+  ink: "#201e1d",
+  accent: "#ec3013",
+  accent700: "#ae1800",
+  divider: "rgba(32,30,29,0.4)",
+  muted: "rgba(32,30,29,0.55)",
+};
+
 export interface OgImageOptions {
   title: string;
   description?: string;
   category: string;
+}
+
+async function fontList(
+  fonts: Awaited<ReturnType<typeof loadFonts>>,
+): Promise<NonNullable<Parameters<typeof satori>[1]["fonts"]>> {
+  return [
+    { name: "Archivo", data: fonts.archivoRegular, weight: 400, style: "normal" },
+    { name: "Archivo", data: fonts.archivoSemiBold, weight: 600, style: "normal" },
+    { name: "Archivo", data: fonts.archivoExtraBold, weight: 800, style: "normal" },
+  ];
+}
+
+function footerRow(left: string, right: string) {
+  return {
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        borderTop: "2px solid rgba(32,30,29,0.4)",
+        paddingTop: "24px",
+        fontSize: "20px",
+        fontWeight: 600,
+        letterSpacing: "0.12em",
+        textTransform: "uppercase" as const,
+        color: COLORS.ink,
+      },
+      children: [
+        { type: "div", props: { children: left } },
+        {
+          type: "div",
+          props: {
+            style: { color: COLORS.muted, fontWeight: 400 },
+            children: right,
+          },
+        },
+      ],
+    },
+  };
+}
+
+function kicker(text: string) {
+  return {
+    type: "div",
+    props: {
+      style: {
+        fontSize: "16px",
+        fontWeight: 800,
+        letterSpacing: "0.14em",
+        textTransform: "uppercase" as const,
+        color: COLORS.accent700,
+        marginBottom: "28px",
+      },
+      children: text,
+    },
+  };
 }
 
 export async function generateOgImage(options: OgImageOptions): Promise<Buffer> {
@@ -22,49 +88,31 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          padding: "60px",
-          backgroundColor: "#ffffff",
-          fontFamily: "Source Serif 4",
+          padding: "64px",
+          backgroundColor: COLORS.bg,
+          fontFamily: "Archivo",
         },
         children: [
-          // Top section: category + title + description
           {
             type: "div",
             props: {
               style: { display: "flex", flexDirection: "column" },
               children: [
-                // Category label
+                kicker(category),
                 {
                   type: "div",
                   props: {
                     style: {
-                      fontSize: "16px",
-                      fontFamily: "JetBrains Mono",
-                      fontWeight: 700,
-                      letterSpacing: "0.12em",
-                      textTransform: "uppercase" as const,
-                      color: "#c44d2b",
-                      marginBottom: "24px",
-                    },
-                    children: category,
-                  },
-                },
-                // Title
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      fontSize: "48px",
-                      fontWeight: 700,
-                      color: "#1a1a1a",
-                      lineHeight: 1.2,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
+                      fontSize: "56px",
+                      fontWeight: 800,
+                      letterSpacing: "-0.03em",
+                      lineHeight: 1.05,
+                      color: COLORS.ink,
+                      maxWidth: "1000px",
                     },
                     children: title,
                   },
                 },
-                // Description
                 ...(description
                   ? [
                       {
@@ -73,11 +121,10 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                           style: {
                             fontSize: "24px",
                             fontWeight: 400,
-                            color: "#6b6b6b",
                             lineHeight: 1.5,
-                            marginTop: "20px",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
+                            color: COLORS.muted,
+                            marginTop: "28px",
+                            maxWidth: "900px",
                           },
                           children: description,
                         },
@@ -87,58 +134,14 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
               ],
             },
           },
-          // Bottom section: separator + footer
-          {
-            type: "div",
-            props: {
-              style: { display: "flex", flexDirection: "column" },
-              children: [
-                // Separator
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      width: "60px",
-                      height: "2px",
-                      backgroundColor: "#e0dcd5",
-                      marginBottom: "20px",
-                    },
-                  },
-                },
-                // Footer row
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      fontSize: "20px",
-                      fontFamily: "JetBrains Mono",
-                      fontWeight: 400,
-                      color: "#6b6b6b",
-                    },
-                    children: [
-                      { type: "div", props: { children: "luther.io" } },
-                      { type: "div", props: { children: "Vid Luther" } },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
+          footerRow("luther.io", "Vid Luther"),
         ],
       },
     },
     {
       width: 1200,
       height: 630,
-      fonts: [
-        { name: "JetBrains Mono", data: fonts.jetbrainsMonoRegular, weight: 400, style: "normal" },
-        { name: "JetBrains Mono", data: fonts.jetbrainsMonoBold, weight: 700, style: "normal" },
-        { name: "Source Serif 4", data: fonts.sourceSerifRegular, weight: 400, style: "normal" },
-        { name: "Source Serif 4", data: fonts.sourceSerifBold, weight: 700, style: "normal" },
-      ],
+      fonts: await fontList(fonts),
     },
   );
 
@@ -149,12 +152,11 @@ export interface ProfileOgOptions {
   name: string;
   category: string;
   tagline: string;
-  avatarDataUri: string;
 }
 
-/** Homepage/default OG card: brand-styled 1200x630 with a bounded photo + name + tagline. */
+/** Homepage/default OG card: brand-styled 1200x630, text only. */
 export async function generateProfileOgImage(options: ProfileOgOptions): Promise<Buffer> {
-  const { name, category, tagline, avatarDataUri } = options;
+  const { name, category, tagline } = options;
   const fonts = await loadFonts();
 
   const svg = await satori(
@@ -167,143 +169,55 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          padding: "60px",
-          backgroundColor: "#ffffff",
-          fontFamily: "Source Serif 4",
+          padding: "64px",
+          backgroundColor: COLORS.bg,
+          fontFamily: "Archivo",
         },
         children: [
-          // Top: text column (left) + photo (right)
-          {
-            type: "div",
-            props: {
-              style: {
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "100%",
-              },
-              children: [
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      display: "flex",
-                      flexDirection: "column",
-                      width: "664px",
-                      marginRight: "48px",
-                    },
-                    children: [
-                      {
-                        type: "div",
-                        props: {
-                          style: {
-                            fontSize: "18px",
-                            fontFamily: "JetBrains Mono",
-                            fontWeight: 700,
-                            letterSpacing: "0.12em",
-                            textTransform: "uppercase" as const,
-                            color: "#c44d2b",
-                            marginBottom: "20px",
-                          },
-                          children: category,
-                        },
-                      },
-                      {
-                        type: "div",
-                        props: {
-                          style: {
-                            fontSize: "76px",
-                            fontWeight: 700,
-                            color: "#1a1a1a",
-                            lineHeight: 1.1,
-                          },
-                          children: name,
-                        },
-                      },
-                      {
-                        type: "div",
-                        props: {
-                          style: {
-                            fontSize: "28px",
-                            fontWeight: 400,
-                            color: "#6b6b6b",
-                            lineHeight: 1.5,
-                            marginTop: "24px",
-                          },
-                          children: tagline,
-                        },
-                      },
-                    ],
-                  },
-                },
-                {
-                  type: "img",
-                  props: {
-                    src: avatarDataUri,
-                    width: 360,
-                    height: 360,
-                    style: {
-                      borderRadius: "28px",
-                      borderWidth: "4px",
-                      borderStyle: "solid",
-                      borderColor: "#e0dcd5",
-                    },
-                  },
-                },
-              ],
-            },
-          },
-          // Bottom footer
           {
             type: "div",
             props: {
               style: { display: "flex", flexDirection: "column" },
               children: [
+                kicker(category),
                 {
                   type: "div",
                   props: {
                     style: {
-                      width: "60px",
-                      height: "2px",
-                      backgroundColor: "#e0dcd5",
-                      marginBottom: "20px",
+                      fontSize: "88px",
+                      fontWeight: 800,
+                      letterSpacing: "-0.03em",
+                      lineHeight: 1.02,
+                      color: COLORS.ink,
                     },
+                    children: name,
                   },
                 },
                 {
                   type: "div",
                   props: {
                     style: {
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      fontSize: "20px",
-                      fontFamily: "JetBrains Mono",
+                      fontSize: "28px",
                       fontWeight: 400,
-                      color: "#6b6b6b",
+                      lineHeight: 1.5,
+                      color: COLORS.muted,
+                      marginTop: "28px",
+                      maxWidth: "850px",
                     },
-                    children: [
-                      { type: "div", props: { children: "luther.io" } },
-                      { type: "div", props: { children: "@vidluther" } },
-                    ],
+                    children: tagline,
                   },
                 },
               ],
             },
           },
+          footerRow("luther.io", "@vidluther"),
         ],
       },
     },
     {
       width: 1200,
       height: 630,
-      fonts: [
-        { name: "JetBrains Mono", data: fonts.jetbrainsMonoRegular, weight: 400, style: "normal" },
-        { name: "JetBrains Mono", data: fonts.jetbrainsMonoBold, weight: 700, style: "normal" },
-        { name: "Source Serif 4", data: fonts.sourceSerifRegular, weight: 400, style: "normal" },
-        { name: "Source Serif 4", data: fonts.sourceSerifBold, weight: 700, style: "normal" },
-      ],
+      fonts: await fontList(fonts),
     },
   );
 
