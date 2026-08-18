@@ -33,9 +33,15 @@ const { title, description, image, url, type, noindex, jsonLd } = Astro.props;
         />
         <link
             rel="alternate"
-            type="application/atom+xml"
-            title="EarthBound Misfit"
+            type="application/rss+xml"
+            title="EarthBound Misfit — Articles & Links"
             href="/rss.xml"
+        />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="EarthBound Misfit — Articles only"
+            href="/articles/rss.xml"
         />
         <StructuredData />
         {jsonLd && (
