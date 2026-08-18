@@ -3,6 +3,7 @@ import type { GetStaticPaths, Page } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import FeedList from "@components/FeedList.astro";
 import { getFeedItems, type FeedItem } from "../lib/feed";
+import { absoluteUrl } from "../lib/urls";
 
 export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   const items = await getFeedItems();
@@ -34,7 +35,8 @@ const pivots = [
 
 <BaseLayout
     title="Vid Luther (Vidyut Luther) — Writing & Links"
-    description="Personal site of Vid Luther (Vidyut Luther), a software engineer with 30+ years of experience writing on AI-assisted and agentic coding, plus a curated linkblog."
+    description="Thoughts on AI, Agentic Engineering, and other random things by Vidyut Luther (Vid Luther)."
+    image={absoluteUrl("/og.png")}
 >
     <section class="bg-surface border-b-2 border-divider">
         <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">

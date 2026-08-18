@@ -38,10 +38,10 @@ function accentBar() {
     type: "div",
     props: {
       style: {
-        width: "40px",
-        height: "2px",
+        width: "56px",
+        height: "3px",
         backgroundColor: COLORS.accent,
-        marginBottom: "16px",
+        marginBottom: "24px",
       },
     },
   };
@@ -52,12 +52,12 @@ function kicker(text: string) {
     type: "div",
     props: {
       style: {
-        fontSize: "12px",
+        fontSize: "18px",
         fontWeight: 800,
         letterSpacing: "0.14em",
         textTransform: "uppercase" as const,
         color: COLORS.accent700,
-        marginBottom: "12px",
+        marginBottom: "18px",
       },
       children: text,
     },
@@ -73,9 +73,9 @@ function footerRow(left: string, right: string) {
         justifyContent: "space-between",
         alignItems: "center",
         borderTop: "2px solid rgba(32,30,29,0.4)",
-        paddingTop: "14px",
-        marginTop: "32px",
-        fontSize: "15px",
+        paddingTop: "22px",
+        marginTop: "40px",
+        fontSize: "20px",
         fontWeight: 600,
         letterSpacing: "0.12em",
         textTransform: "uppercase" as const,
@@ -101,7 +101,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
     title,
     description,
     category,
-    titleSize = 40,
+    titleSize = 64,
     footerRight = "By Vidyut Luther",
     count,
   } = options;
@@ -117,7 +117,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          padding: "40px",
+          padding: "64px",
           backgroundColor: COLORS.bg,
           fontFamily: "Archivo",
         },
@@ -148,8 +148,8 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                             letterSpacing: "-0.03em",
                             lineHeight: 1.08,
                             color: COLORS.ink,
-                            maxWidth: "820px",
-                            maxHeight: `${Math.round(titleSize * 2.2)}px`,
+                            maxWidth: "980px",
+                            maxHeight: `${Math.round(titleSize * 3.3)}px`,
                             overflow: "hidden",
                           },
                           children: title,
@@ -161,13 +161,13 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                               type: "div",
                               props: {
                                 style: {
-                                  fontSize: "16px",
+                                  fontSize: "24px",
                                   fontWeight: 400,
                                   lineHeight: 1.5,
                                   color: COLORS.muted,
-                                  marginTop: "14px",
-                                  maxWidth: "700px",
-                                  maxHeight: "50px",
+                                  marginTop: "20px",
+                                  maxWidth: "860px",
+                                  maxHeight: "74px",
                                   overflow: "hidden",
                                 },
                                 children: description,
@@ -194,7 +194,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                               type: "div",
                               props: {
                                 style: {
-                                  fontSize: "120px",
+                                  fontSize: "180px",
                                   fontWeight: 800,
                                   letterSpacing: "-0.03em",
                                   lineHeight: 1,
@@ -207,12 +207,12 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
                               type: "div",
                               props: {
                                 style: {
-                                  fontSize: "13px",
+                                  fontSize: "18px",
                                   fontWeight: 800,
                                   letterSpacing: "0.12em",
                                   textTransform: "uppercase",
                                   color: COLORS.muted,
-                                  marginTop: "10px",
+                                  marginTop: "14px",
                                 },
                                 children: count.label,
                               },
@@ -231,7 +231,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
     },
     {
       width: 1200,
-      height: 400,
+      height: 630,
       fonts: await fontList(fonts),
     },
   );
@@ -260,7 +260,7 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          padding: "40px",
+          padding: "64px",
           backgroundColor: COLORS.bg,
           fontFamily: "Archivo",
         },
@@ -276,7 +276,7 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
                   type: "div",
                   props: {
                     style: {
-                      fontSize: "48px",
+                      fontSize: "88px",
                       fontWeight: 800,
                       letterSpacing: "-0.03em",
                       lineHeight: 1.05,
@@ -289,12 +289,12 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
                   type: "div",
                   props: {
                     style: {
-                      fontSize: "16px",
+                      fontSize: "26px",
                       fontWeight: 400,
                       lineHeight: 1.5,
                       color: COLORS.muted,
-                      marginTop: "14px",
-                      maxWidth: "760px",
+                      marginTop: "24px",
+                      maxWidth: "900px",
                     },
                     children: tagline,
                   },
@@ -308,7 +308,7 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
     },
     {
       width: 1200,
-      height: 400,
+      height: 630,
       fonts: await fontList(fonts),
     },
   );

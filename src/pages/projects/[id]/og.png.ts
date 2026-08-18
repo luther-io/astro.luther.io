@@ -15,7 +15,7 @@ export async function GET({ props }: Props) {
     title: post.data.title,
     description: post.data.description,
     category: `Project · ${formatDate(post.data.publishDate)}`,
-    titleSize: 36,
+    titleSize: 56,
   });
   return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }

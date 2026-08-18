@@ -6,7 +6,8 @@ export async function GET() {
   const buffer = await generateOgImage({
     title: "Projects",
     description: "Things I'm tinkering with, building, and experimenting on.",
-    category: `${projects.length} projects`,
+    category: "luther.io/projects",
+    count: { value: String(projects.length), label: "Projects" },
   });
   return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }
