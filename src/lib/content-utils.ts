@@ -23,3 +23,12 @@ export function getReadingTime(content: string): number {
   const wordCount = content.split(/\s+/).length;
   return Math.ceil(wordCount / wordsPerMinute);
 }
+
+/** "Feb 14, 2026" — the Modernist feed/header date format. */
+export function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}

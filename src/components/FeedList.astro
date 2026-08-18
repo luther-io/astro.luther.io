@@ -1,0 +1,183 @@
+---
+import { formatDate } from "../lib/content-utils";
+import type { FeedItem } from "../lib/feed";
+
+interface Pivot {
+  label: string;
+  href: string;
+  active: boolean;
+}
+
+interface PageLink {
+  n: number;
+  href: string;
+  current: boolean;
+}
+
+interface Props {
+  items: FeedItem[];
+  pivots: Pivot[];
+  rangeLabel: string;
+  pageLabel: string;
+  prevHref?: string;
+  nextHref?: string;
+  pages: PageLink[];
+}
+
+const {
+  items,
+  pivots,
+  rangeLabel,
+  pageLabel,
+  prevHref,
+  nextHref,
+  pages,
+} = Astro.props;
+---
+
+<section>
+    <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
+        <div class="flex items-baseline justify-between gap-5 flex-wrap mb-6">
+            <div class="flex items-baseline gap-6 flex-wrap">
+                {
+                    pivots.map((pivot) =>
+                        pivot.active ? (
+                            <a
+                                href={pivot.href}
+                                aria-current="page"
+                                class="no-underline font-heading font-extrabold text-[13px] tracking-[0.1em] uppercase text-ink border-b-2 border-accent pb-[5px]"
+                            >
+                                {pivot.label}
+                            </a>
+                        ) : (
+                            <a
+                                href={pivot.href}
+                                class="no-underline font-heading font-extrabold text-[13px] tracking-[0.1em] uppercase text-neutral-500 hover:text-ink pb-[5px]"
+                            >
+                                {pivot.label}
+                            </a>
+                        ),
+                    )
+                }
+            </div>
+            <p class="m-0 text-xs tracking-[0.1em] uppercase text-muted">
+                {rangeLabel}
+            </p>
+        </div>
+
+        <ol class="list-none m-0 p-0">
+            {
+                items.map((item, idx) => (
+                    <li class="flex gap-[18px] py-[22px] border-b border-neutral-300">
+                        <span
+                            class="text-[13px] flex-none w-[22px] pt-[3px] tabular-nums text-neutral-400"
+                        >
+                            {idx + 1}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-baseline gap-3 flex-wrap mb-1.5">
+                                {
+                                    item.type === "article" ? (
+                                        <>
+                                            <span
+                                                class="font-heading font-extrabold text-[11px] tracking-[0.12em] uppercase"
+                                            >
+                                                Article
+                                            </span>
+                                            <span class="text-xs text-muted">
+                                                {formatDate(item.date)}
+                                            </span>
+                                            <span class="text-xs text-muted">
+                                                {item.readMinutes} min read
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span
+                                                class="font-heading font-extrabold text-[11px] tracking-[0.12em] uppercase text-accent-700"
+                                            >
+                                                {item.domain} ↗
+                                            </span>
+                                            <span class="text-xs text-muted">
+                                                {formatDate(item.date)}
+                                            </span>
+                                        </>
+                                    )
+                                }
+                            </div>
+                            <p
+                                class="m-0 mb-[5px] font-heading font-extrabold text-lg leading-[1.3] max-w-[60ch]"
+                            >
+                                <a
+                                    href={item.href}
+                                    target={item.external ? "_blank" : undefined}
+                                    rel={item.external ? "noopener" : undefined}
+                                    class="no-underline text-ink hover:text-accent-700"
+                                >
+                                    {item.title}
+                                </a>
+                            </p>
+                            {
+                                item.description ? (
+                                    <p
+                                        class="m-0 text-[15px] leading-[1.6] max-w-[72ch] text-pretty text-muted"
+                                    >
+                                        {item.description}
+                                    </p>
+                                ) : null
+                            }
+                        </div>
+                    </li>
+                ))
+            }
+        </ol>
+
+        <div class="flex items-center justify-between gap-6 flex-wrap pt-7">
+            <div class="flex items-center gap-1.5 flex-wrap">
+                {
+                    prevHref ? (
+                        <a
+                            href={prevHref}
+                            class="btn btn-secondary text-xs tracking-[0.08em] uppercase"
+                        >
+                            ← Prev
+                        </a>
+                    ) : null
+                }
+                {
+                    pages.map((p) =>
+                        p.current ? (
+                            <a
+                                href={p.href}
+                                aria-current="page"
+                                class="btn btn-primary min-w-[38px]"
+                            >
+                                {p.n}
+                            </a>
+                        ) : (
+                            <a
+                                href={p.href}
+                                class="btn btn-secondary min-w-[38px]"
+                            >
+                                {p.n}
+                            </a>
+                        ),
+                    )
+                }
+                {
+                    nextHref ? (
+                        <a
+                            href={nextHref}
+                            class="btn btn-secondary text-xs tracking-[0.08em] uppercase"
+                        >
+                            Next →
+                        </a>
+                    ) : null
+                }
+            </div>
+            <p class="m-0 text-xs tracking-[0.1em] uppercase text-muted">
+                {pageLabel}
+            </p>
+        </div>
+    </div>
+</section>

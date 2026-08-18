@@ -1,34 +1,40 @@
 import { getCollection } from "astro:content";
+import { getReadingTime } from "./content-utils";
 
 export interface FeedItem {
-  type: "article";
+  type: "article" | "link";
   title: string;
   date: Date;
-  slug: string;
+  href: string;
+  external: boolean;
+  domain?: string;
   description?: string;
-  tags: string[];
+  commentary?: string;
+  readMinutes?: number;
 }
 
 export async function getFeedItems(): Promise<FeedItem[]> {
-  const articles = await getCollection("articles");
-  return articles
-    .map((entry) => ({
-      type: "article" as const,
-      title: entry.data.title,
-      date: entry.data.publishDate,
-      slug: entry.id,
-      description: entry.data.description,
-      tags: entry.data.tags || [],
-    }))
-    .sort((a, b) => b.date.valueOf() - a.date.valueOf());
-}
+  const [articles, links] = await Promise.all([getCollection("articles"), getCollection("links")]);
 
-export function getAllTags(items: FeedItem[]): string[] {
-  const tagSet = new Set<string>();
-  for (const item of items) {
-    for (const tag of item.tags) {
-      tagSet.add(tag);
-    }
-  }
-  return [...tagSet].sort();
+  const articleItems: FeedItem[] = articles.map((entry) => ({
+    type: "article",
+    title: entry.data.title,
+    date: entry.data.publishDate,
+    href: `/articles/${entry.id}/`,
+    external: false,
+    description: entry.data.description,
+    readMinutes: getReadingTime(entry.body ?? ""),
+  }));
+
+  const linkItems: FeedItem[] = links.map((entry) => ({
+    type: "link",
+    title: entry.data.title,
+    date: entry.data.date,
+    href: entry.data.url,
+    external: true,
+    domain: entry.data.domain,
+    commentary: entry.data.commentary,
+  }));
+
+  return [...articleItems, ...linkItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }

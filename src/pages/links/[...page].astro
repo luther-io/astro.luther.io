@@ -1,0 +1,78 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import FeedList from "@components/FeedList.astro";
+import { getFeedItems, type FeedItem } from "../../lib/feed";
+
+export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+  const all = await getFeedItems();
+  const items = all.filter((item) => item.type === "link");
+  return paginate(items, { pageSize: 10 });
+};
+
+interface Props {
+  page: Page<FeedItem>;
+}
+
+const { page } = Astro.props;
+
+const start = (page.currentPage - 1) * page.size + 1;
+const end = Math.min(page.currentPage * page.size, page.total);
+const rangeLabel = `${start}–${end} of ${page.total} entries`;
+const pageLabel = `Page ${page.currentPage} of ${page.lastPage}`;
+const basePath = "/links";
+const pages = Array.from({ length: page.lastPage }, (_, i) => ({
+  n: i + 1,
+  href: i === 0 ? `${basePath}/` : `${basePath}/${i + 1}`,
+  current: page.currentPage === i + 1,
+}));
+const pivots = [
+  { label: "All", href: "/", active: false },
+  { label: "Articles", href: "/articles/", active: false },
+  { label: "Links", href: "/links/", active: true },
+];
+---
+
+<BaseLayout
+    title="Links — Vid Luther"
+    description="Stuff I found on the internet and made me go Hmmm..."
+>
+    <section class="bg-surface border-b-2 border-divider">
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
+            <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
+                luther.io/links
+            </p>
+            <h1
+                class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]"
+            >
+                Links
+            </h1>
+            <p class="m-0 text-base max-w-[52ch] text-muted">
+                Stuff I found on the internet and made me go Hmmm...
+            </p>
+        </div>
+    </section>
+
+    {
+        page.total === 0 ? (
+            <section>
+                <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
+                    <p class="m-0 text-[15px] leading-[1.6] text-muted">
+                        No links right now — the feed fetch failed at build
+                        time.
+                    </p>
+                </div>
+            </section>
+        ) : (
+            <FeedList
+                items={page.data}
+                pivots={pivots}
+                rangeLabel={rangeLabel}
+                pageLabel={pageLabel}
+                prevHref={page.url.prev}
+                nextHref={page.url.next}
+                pages={pages}
+            />
+        )
+    }
+</BaseLayout>
