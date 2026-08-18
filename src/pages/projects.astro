@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
+import { absoluteUrl } from "../lib/urls";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
@@ -11,7 +12,7 @@ const projects = (await getCollection("projects")).sort(
 <BaseLayout
     title="Projects that I'm working on | Vid Luther"
     description="Side projects and experiments I'm tinkering with."
-    image={`${import.meta.env.SITE}/projects/og.png`}
+    image={absoluteUrl("/projects/og.png")}
 >
     <section class="bg-surface border-b-2 border-divider">
         <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">

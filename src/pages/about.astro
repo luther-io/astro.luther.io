@@ -2,6 +2,7 @@
 export const prerender = true;
 import { getEntry, render } from "astro:content";
 import ContentLayout from "@layouts/ContentLayout.astro";
+import { absoluteUrl } from "../lib/urls";
 
 const entry = await getEntry("pages", "about");
 const { Content, headings } = await render(entry);
@@ -13,7 +14,7 @@ const { Content, headings } = await render(entry);
     heading="About Me"
     kicker="About"
     headings={headings}
-    image="https://luther.io/og.png"
+    image={absoluteUrl("/about/og.png")}
     url={Astro.url.toString()}
     primaryHref="/"
     primaryLabel="Read the feed"

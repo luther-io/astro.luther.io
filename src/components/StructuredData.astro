@@ -5,6 +5,7 @@ import { socialLinks } from "../shared/links.js";
 
 const site = Astro.site?.href ?? "https://luther.io/";
 const aboutUrl = new URL("about/", site).href;
+const origin = import.meta.env.DEV ? "http://localhost:4321/" : site;
 
 const website = {
   "@context": "https://schema.org",
@@ -27,7 +28,7 @@ const person = {
   name: "Vidyut Luther",
   alternateName: ["Vid Luther", "Vid"],
   url: site,
-  image: "https://luther.io/assets/profile-pic.webp",
+  image: new URL("vidyut-luther.png", origin).href,
   jobTitle: "Software Engineer",
   description:
     "Software engineer with 30+ years of experience, currently focused on AI-assisted development and agentic coding. Founder of ZippyKid (later Pressable, acquired by Automattic) and former CTO at Pear Analytics.",

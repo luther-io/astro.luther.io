@@ -5,8 +5,8 @@ export async function GET() {
   const projects = await getCollection("projects");
   const buffer = await generateOgImage({
     title: "Projects",
-    description: `${projects.length} things I'm tinkering with, building, and experimenting on.`,
-    category: "luther.io",
+    description: "Things I'm tinkering with, building, and experimenting on.",
+    category: `${projects.length} projects`,
   });
   return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }

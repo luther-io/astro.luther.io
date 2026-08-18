@@ -9,6 +9,7 @@ import {
 } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import { formatDate } from "../../lib/content-utils";
+import { absoluteUrl } from "../../lib/urls";
 
 interface Props {
     entry: CollectionEntry<"projects">;
@@ -37,7 +38,7 @@ const kicker = `Project · ${formatDate(entry.data.publishDate)}`;
     publishDate={entry.data.publishDate}
     backHref="/projects/"
     backLabel="All projects"
-    image={`${import.meta.env.SITE}/projects/${entry.id}/og.png`}
+    image={absoluteUrl(`/projects/${entry.id}/og.png`)}
     url={Astro.url.toString()}
     schemaType="CreativeWork"
     secondaryHref="/"

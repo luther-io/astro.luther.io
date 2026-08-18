@@ -2,6 +2,7 @@ export const prerender = true;
 
 import { getCollection, type CollectionEntry } from "astro:content";
 import { generateOgImage } from "../../../lib/og";
+import { formatDate } from "../../../lib/content-utils";
 
 interface Props {
   params: { slug: string };
@@ -13,7 +14,8 @@ export async function GET({ props }: Props) {
   const buffer = await generateOgImage({
     title: post.data.title,
     description: post.data.description,
-    category: "Projects",
+    category: `Project · ${formatDate(post.data.publishDate)}`,
+    titleSize: 36,
   });
   return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }

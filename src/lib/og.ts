@@ -15,6 +15,12 @@ export interface OgImageOptions {
   title: string;
   description?: string;
   category: string;
+  titleSize?: number;
+  footerRight?: string;
+  count?: {
+    value: string;
+    label: string;
+  };
 }
 
 async function fontList(
@@ -27,6 +33,37 @@ async function fontList(
   ];
 }
 
+function accentBar() {
+  return {
+    type: "div",
+    props: {
+      style: {
+        width: "40px",
+        height: "2px",
+        backgroundColor: COLORS.accent,
+        marginBottom: "16px",
+      },
+    },
+  };
+}
+
+function kicker(text: string) {
+  return {
+    type: "div",
+    props: {
+      style: {
+        fontSize: "12px",
+        fontWeight: 800,
+        letterSpacing: "0.14em",
+        textTransform: "uppercase" as const,
+        color: COLORS.accent700,
+        marginBottom: "12px",
+      },
+      children: text,
+    },
+  };
+}
+
 function footerRow(left: string, right: string) {
   return {
     type: "div",
@@ -36,8 +73,9 @@ function footerRow(left: string, right: string) {
         justifyContent: "space-between",
         alignItems: "center",
         borderTop: "2px solid rgba(32,30,29,0.4)",
-        paddingTop: "24px",
-        fontSize: "20px",
+        paddingTop: "14px",
+        marginTop: "32px",
+        fontSize: "15px",
         fontWeight: 600,
         letterSpacing: "0.12em",
         textTransform: "uppercase" as const,
@@ -57,25 +95,16 @@ function footerRow(left: string, right: string) {
   };
 }
 
-function kicker(text: string) {
-  return {
-    type: "div",
-    props: {
-      style: {
-        fontSize: "16px",
-        fontWeight: 800,
-        letterSpacing: "0.14em",
-        textTransform: "uppercase" as const,
-        color: COLORS.accent700,
-        marginBottom: "28px",
-      },
-      children: text,
-    },
-  };
-}
-
+/** Compact page card — kicker, title, optional description, attribution footer. */
 export async function generateOgImage(options: OgImageOptions): Promise<Buffer> {
-  const { title, description, category } = options;
+  const {
+    title,
+    description,
+    category,
+    titleSize = 40,
+    footerRight = "By Vidyut Luther",
+    count,
+  } = options;
   const fonts = await loadFonts();
 
   const svg = await satori(
@@ -88,7 +117,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          padding: "64px",
+          padding: "40px",
           backgroundColor: COLORS.bg,
           fontFamily: "Archivo",
         },
@@ -96,37 +125,99 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
           {
             type: "div",
             props: {
-              style: { display: "flex", flexDirection: "column" },
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                gap: "48px",
+              },
               children: [
-                kicker(category),
                 {
                   type: "div",
                   props: {
-                    style: {
-                      fontSize: "56px",
-                      fontWeight: 800,
-                      letterSpacing: "-0.03em",
-                      lineHeight: 1.05,
-                      color: COLORS.ink,
-                      maxWidth: "1000px",
-                    },
-                    children: title,
+                    style: { display: "flex", flexDirection: "column" },
+                    children: [
+                      accentBar(),
+                      kicker(category),
+                      {
+                        type: "div",
+                        props: {
+                          style: {
+                            fontSize: `${titleSize}px`,
+                            fontWeight: 800,
+                            letterSpacing: "-0.03em",
+                            lineHeight: 1.08,
+                            color: COLORS.ink,
+                            maxWidth: "820px",
+                            maxHeight: `${Math.round(titleSize * 2.2)}px`,
+                            overflow: "hidden",
+                          },
+                          children: title,
+                        },
+                      },
+                      ...(description
+                        ? [
+                            {
+                              type: "div",
+                              props: {
+                                style: {
+                                  fontSize: "16px",
+                                  fontWeight: 400,
+                                  lineHeight: 1.5,
+                                  color: COLORS.muted,
+                                  marginTop: "14px",
+                                  maxWidth: "700px",
+                                  maxHeight: "50px",
+                                  overflow: "hidden",
+                                },
+                                children: description,
+                              },
+                            },
+                          ]
+                        : []),
+                    ],
                   },
                 },
-                ...(description
+                ...(count
                   ? [
                       {
                         type: "div",
                         props: {
                           style: {
-                            fontSize: "24px",
-                            fontWeight: 400,
-                            lineHeight: 1.5,
-                            color: COLORS.muted,
-                            marginTop: "28px",
-                            maxWidth: "900px",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "flex-end",
+                            flexShrink: 0,
                           },
-                          children: description,
+                          children: [
+                            {
+                              type: "div",
+                              props: {
+                                style: {
+                                  fontSize: "120px",
+                                  fontWeight: 800,
+                                  letterSpacing: "-0.03em",
+                                  lineHeight: 1,
+                                  color: COLORS.accent,
+                                },
+                                children: count.value,
+                              },
+                            },
+                            {
+                              type: "div",
+                              props: {
+                                style: {
+                                  fontSize: "13px",
+                                  fontWeight: 800,
+                                  letterSpacing: "0.12em",
+                                  textTransform: "uppercase",
+                                  color: COLORS.muted,
+                                  marginTop: "10px",
+                                },
+                                children: count.label,
+                              },
+                            },
+                          ],
                         },
                       },
                     ]
@@ -134,13 +225,13 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
               ],
             },
           },
-          footerRow("luther.io", "Vid Luther"),
+          footerRow("luther.io", footerRight),
         ],
       },
     },
     {
       width: 1200,
-      height: 630,
+      height: 400,
       fonts: await fontList(fonts),
     },
   );
@@ -154,7 +245,7 @@ export interface ProfileOgOptions {
   tagline: string;
 }
 
-/** Homepage/default OG card: brand-styled 1200x630, text only. */
+/** Homepage/default OG card: name + blurb + "Website Homepage" label, text only. */
 export async function generateProfileOgImage(options: ProfileOgOptions): Promise<Buffer> {
   const { name, category, tagline } = options;
   const fonts = await loadFonts();
@@ -169,7 +260,7 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
           justifyContent: "space-between",
           width: "100%",
           height: "100%",
-          padding: "64px",
+          padding: "40px",
           backgroundColor: COLORS.bg,
           fontFamily: "Archivo",
         },
@@ -179,15 +270,16 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
             props: {
               style: { display: "flex", flexDirection: "column" },
               children: [
+                accentBar(),
                 kicker(category),
                 {
                   type: "div",
                   props: {
                     style: {
-                      fontSize: "88px",
+                      fontSize: "48px",
                       fontWeight: 800,
                       letterSpacing: "-0.03em",
-                      lineHeight: 1.02,
+                      lineHeight: 1.05,
                       color: COLORS.ink,
                     },
                     children: name,
@@ -197,12 +289,12 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
                   type: "div",
                   props: {
                     style: {
-                      fontSize: "28px",
+                      fontSize: "16px",
                       fontWeight: 400,
                       lineHeight: 1.5,
                       color: COLORS.muted,
-                      marginTop: "28px",
-                      maxWidth: "850px",
+                      marginTop: "14px",
+                      maxWidth: "760px",
                     },
                     children: tagline,
                   },
@@ -210,13 +302,13 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
               ],
             },
           },
-          footerRow("luther.io", "@vidluther"),
+          footerRow("luther.io", "Website Homepage"),
         ],
       },
     },
     {
       width: 1200,
-      height: 630,
+      height: 400,
       fonts: await fontList(fonts),
     },
   );

@@ -10,6 +10,7 @@ import {
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import RelatedArticles from "@components/RelatedArticles.astro";
 import { getReadingTime, formatDate } from "../../lib/content-utils";
+import { absoluteUrl } from "../../lib/urls";
 
 interface Props {
     entry: CollectionEntry<"articles">;
@@ -40,7 +41,7 @@ const shareUrl = Astro.url.toString();
     publishDate={entry.data.publishDate}
     backHref="/articles/"
     backLabel="All articles"
-    image={`${import.meta.env.SITE}/articles/${entry.id}/og.png`}
+    image={absoluteUrl(`/articles/${entry.id}/og.png`)}
     url={shareUrl}
     schemaType="BlogPosting"
     secondaryHref="/projects/"

@@ -14,7 +14,10 @@ const {
   title = "Vid Luther's website",
   description = "The personal site of Vid Luther — a software engineer with 30+ years of experience writing about AI-assisted and agentic coding, plus a curated linkblog.",
   url,
-  image = "https://luther.io/og.png",
+  image = new URL(
+    "og.png",
+    import.meta.env.DEV ? "http://localhost:4321/" : (url ?? "https://luther.io/"),
+  ).href,
   type = "website",
   noindex = false,
 } = Astro.props;
@@ -33,7 +36,7 @@ const {
 <!-- OpenGraph Magic  -->
 <meta property="og:image" content={image} />
 <meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:height" content="400" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:alt" content={title} />
 <meta property="og:site_name" content="luther.io" />
