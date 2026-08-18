@@ -1,5 +1,5 @@
 /**
- * Shared utilities for content pages (articles, projects, blogroll).
+ * Shared utilities for content pages (articles, projects).
  */
 
 /** Deterministic accent color from a content title via string hash → HSL. */

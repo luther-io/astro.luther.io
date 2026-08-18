@@ -18,7 +18,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes("/astrowp/") && !page.includes("/tags/"),
+      filter: (page) => !page.includes("/astrowp/"),
     }),
     robotsTxt(),
     mdx(),
