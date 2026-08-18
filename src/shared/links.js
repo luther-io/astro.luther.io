@@ -3,9 +3,9 @@
 export const textLinks = [
   { label: "Articles", href: "/articles/" },
   { label: "Projects", href: "/projects/" },
-  { label: "Blogroll", href: "/blogroll/" },
   { label: "About", href: "/about/" },
-  // { label: "Resume", href: "/vidluther-resume.html" },
+  { label: "GitHub", href: "https://github.com/vidluther", external: true },
+  { label: "RSS", href: "/rss.xml" },
 ];
 
 export const socialLinks = [

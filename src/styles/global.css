@@ -1,52 +1,66 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "JetBrains Mono", ui-monospace, monospace;
-  --font-body: "Source Serif 4", Georgia, serif;
-  --font-accent: "Source Serif 4", Georgia, serif;
+  --breakpoint-xs: 520px;
+  --breakpoint-md: 760px;
 
-  --color-bg: #ffffff;
-  --color-text: #1a1a1a;
-  --color-surface: #f0ede8;
-  --color-surface-raised: #e8e4dd;
-  --color-border-subtle: #e0dcd5;
-  --color-accent: #c44d2b;
-  --color-accent-hover: #a83d22;
-  --color-muted: #6b6b6b;
-  --color-tag-bg: #e8e4dd;
-}
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-accent: "Archivo", system-ui, sans-serif;
+  --font-heading: "Archivo", system-ui, sans-serif;
 
-html {
-  scroll-behavior: smooth;
+  --color-bg: #f3f2f2;
+  --color-surface: #eae9e9;
+  --color-ink: #201e1d;
+  --color-accent: #ec3013;
+  --color-accent-100: #fff2ef;
+  --color-accent-200: #ffe0d9;
+  --color-accent-300: #ffc4b8;
+  --color-accent-400: #ff9783;
+  --color-accent-500: #ff563c;
+  --color-accent-600: #dd2b0f;
+  --color-accent-700: #ae1800;
+  --color-accent-800: #7c1405;
+  --color-accent-900: #4d170e;
+
+  --color-neutral-100: #f8f4f4;
+  --color-neutral-200: #eae7e7;
+  --color-neutral-300: #d7d3d3;
+  --color-neutral-400: #bab6b6;
+  --color-neutral-500: #9b9797;
+  --color-neutral-600: #7d7979;
+  --color-neutral-700: #605d5d;
+  --color-neutral-800: #444141;
+  --color-neutral-900: #2d2b2b;
+
+  --color-divider: color-mix(in srgb, #201e1d 40%, transparent);
+  --color-muted: color-mix(in srgb, #201e1d 55%, transparent);
+
+  /* Legacy aliases — keep the untouched /astrowp demo pages working */
+  --color-text: #201e1d;
+  --color-surface-raised: #eae7e7;
+  --color-border-subtle: #d7d3d3;
+  --color-accent-hover: #dd2b0f;
+  --color-tag-bg: #eae7e7;
 }
 
 body {
   background-color: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Entrance animations */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* Selection */
+::selection {
+  background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: var(--color-ink);
 }
 
 /* Scrollbar */
@@ -57,15 +71,65 @@ body {
   background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #c4bfb6;
-  border-radius: 3px;
+  background: #bab6b6;
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a29e;
+  background: #9b9797;
 }
 
-/* Selection */
-::selection {
-  background-color: rgba(196, 77, 43, 0.2);
-  color: var(--color-text);
+/* Buttons */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.2;
+    color: var(--color-ink);
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 8px 14.4px;
+    border-radius: 0;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+  .btn-primary:hover {
+    background: var(--color-accent-600);
+  }
+  .btn-primary:active {
+    background: var(--color-accent-700);
+  }
+  .btn-secondary {
+    border-color: var(--color-divider);
+  }
+  .btn-secondary:hover {
+    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  }
+  .btn-secondary:active {
+    background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 0;
+  }
+  .tag-neutral {
+    background: var(--color-neutral-100);
+    color: var(--color-neutral-800);
+  }
+  .tag-accent {
+    background: var(--color-accent-100);
+    color: var(--color-accent-800);
+  }
 }
