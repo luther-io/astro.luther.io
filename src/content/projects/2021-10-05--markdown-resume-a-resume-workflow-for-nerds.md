@@ -11,6 +11,11 @@ toc: true
 description: "How to keep your resumé in a Markdown file, but share it in HTML or PDF format"
 publishDate: 2021-10-05
 slug: markdown-resume
+status: Shipped
+stack: Markdown · Pandoc
+links:
+  - label: Markdown Resumé on GitHub
+    url: https://github.com/vidluther/markdown-resume
 ---
 
 ## Introducing Markdown resumé

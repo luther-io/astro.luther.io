@@ -31,6 +31,9 @@ export const collections = {
       tags: z.array(z.string()),
       img: z.string().optional(),
       img_alt: z.string().optional(),
+      status: z.enum(["Active", "Shipped", "Experiment", "Archive"]),
+      stack: z.string(),
+      links: z.array(z.object({ label: z.string(), url: z.string() })).optional(),
     }),
   }),
   pages: defineCollection({

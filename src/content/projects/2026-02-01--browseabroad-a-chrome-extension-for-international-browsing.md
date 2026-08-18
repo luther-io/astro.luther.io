@@ -9,6 +9,11 @@ tags:
   - BrowseAbroad
 publishDate: 2026-02-01
 slug: browseabroad
+status: Shipped
+stack: Chrome Extension · JavaScript
+links:
+  - label: BrowseAbroad on GitHub
+    url: https://github.com/vidluther/BrowseAbroad
 ---
 
 ## Navigating the Web Across Borders

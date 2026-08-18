@@ -6,6 +6,11 @@ tags:
   - Astro
 publishDate: 2023-12-03
 slug: astrowp
+status: Archive
+stack: Astro · Headless WordPress
+links:
+  - label: Live demo
+    url: /astrowp/
 ---
 
 ## Experiments without a head...

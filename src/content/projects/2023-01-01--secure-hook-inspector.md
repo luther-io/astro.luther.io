@@ -6,6 +6,11 @@ tags:
   - Node
 publishDate: 2023-01-01
 slug: shookinspector
+status: Shipped
+stack: Node
+links:
+  - label: Secure Hook Inspector on GitHub
+    url: https://github.com/vidluther/shookinspector
 ---
 
 # A way to inspect and debug Webhooks

@@ -7,6 +7,11 @@ tags:
   - Perplexity
 publishDate: 2024-03-14
 slug: priceofgoods
+status: Experiment
+stack: ai-sdk · Perplexity
+links:
+  - label: PriceOfGoods.com
+    url: https://priceofgoods.com
 ---
 
 ## Tracking Price Trends in Real-Time
