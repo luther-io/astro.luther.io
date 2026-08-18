@@ -19,6 +19,7 @@ interface Props {
     primaryLabel?: string;
     secondaryHref?: string;
     secondaryLabel?: string;
+    proseClass?: string;
     // Compat props — dropped when the projects page moves to the new API.
     accentColor?: string;
     backLink?: string;
@@ -45,6 +46,7 @@ const {
     secondaryLabel,
     backLink,
     readingTime,
+    proseClass,
 } = Astro.props;
 
 const pageUrl = typeof url === "string" ? url : url.toString();
@@ -176,7 +178,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
             </aside>
 
             <div class="min-w-0">
-                <article class="prose max-w-[70ch]">
+                <article class:list={["prose max-w-[70ch]", proseClass]}>
                     <slot />
                 </article>
 
@@ -412,5 +414,54 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     :global(.prose hr) {
         border-color: var(--color-divider);
         height: 2px;
+    }
+
+    /* About page — sections opened by a 2px rule */
+    :global(.prose-about h2) {
+        border-top: 2px solid var(--color-divider);
+        padding-top: 22px;
+    }
+
+    /* About lists — name + note hairline rows; toolkit in two columns */
+    :global(.prose-about ol li > p:first-child) {
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    :global(.prose-about ol li > p:first-child a) {
+        text-decoration: none;
+        color: var(--color-ink);
+    }
+
+    :global(.prose-about ol li > p:first-child a:hover) {
+        color: var(--color-accent-700);
+    }
+
+    :global(.prose-about ol li > p + p) {
+        font-size: 13px;
+        color: var(--color-muted);
+        margin: 4px 0 0;
+    }
+
+    :global(.prose-about #my-toolkit-spring-2026 ~ ol) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 40px;
+    }
+
+    :global(.prose-about #what-im-building ~ ol li > p:first-child) {
+        font-size: 16px;
+    }
+
+    :global(.prose-about #what-im-building ~ ol li > p + p) {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 519px) {
+        :global(.prose-about #my-toolkit-spring-2026 ~ ol) {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
