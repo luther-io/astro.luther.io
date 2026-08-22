@@ -122,7 +122,7 @@ Three file-backed collections using the Content Layer `glob()` loader with patte
 | `articles` | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
 | `projects` | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                     |
 | `pages`    | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
-| `links`    | `PUBLIC_LINKBLOG_FEED` (LinkLog RSS) | `title`, `url`, `domain`, `date`, optional `commentary`/`source` — loaded by `src/lib/linklog-loader.ts`                          |
+| `links`    | `PUBLIC_LINKBLOG_FEED` (LinkLog RSS) | `title`, `url`, `domain`, `date`, optional `description`/`source` — loaded by `src/lib/linklog-loader.ts`                         |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
 `getCollection("links")`.

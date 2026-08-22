@@ -9,7 +9,6 @@ export interface FeedItem {
   external: boolean;
   domain?: string;
   description?: string;
-  commentary?: string;
   readMinutes?: number;
 }
 
@@ -33,7 +32,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     href: entry.data.url,
     external: true,
     domain: entry.data.domain,
-    commentary: entry.data.commentary,
+    description: entry.data.description,
   }));
 
   return [...articleItems, ...linkItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());

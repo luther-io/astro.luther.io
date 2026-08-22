@@ -31,7 +31,7 @@ export function linklogLoader(): Loader {
             title: item.title || "Untitled",
             url,
             domain: extractDomain(url),
-            commentary: item.summary || item.content || undefined,
+            description: item.summary || item.content || undefined,
             date: new Date(item.pubDate || item.isoDate || Date.now()),
             source: item.creator || feed.title || undefined,
           };

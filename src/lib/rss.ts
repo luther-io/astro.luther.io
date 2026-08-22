@@ -30,7 +30,7 @@ export async function getLinkItems(): Promise<RSSFeedItem[]> {
       (entry): RSSFeedItem => ({
         title: `→ ${entry.data.title}`,
         pubDate: entry.data.date,
-        description: entry.data.commentary ?? `Link: ${entry.data.domain}`,
+        description: entry.data.description ?? `Link: ${entry.data.domain}`,
         link: entry.data.url,
         categories: ["link", entry.data.domain],
       }),

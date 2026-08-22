@@ -54,7 +54,7 @@ export const collections = {
       title: z.string(),
       url: z.string(),
       domain: z.string(),
-      commentary: z.string().optional(),
+      description: z.string().optional(),
       date: z.coerce.date(),
       source: z.string().optional(),
     }),
