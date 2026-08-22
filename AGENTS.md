@@ -67,9 +67,9 @@ Tooling in force — do not introduce alternatives without asking:
 
 ### Naming
 
-- **PascalCase**: `.astro` component files (e.g. `ArticlePreview.astro`)
+- **PascalCase**: `.astro` component files (e.g. `FeedList.astro`)
 - **camelCase**: variables, functions, TypeScript files (e.g. `feed.ts`, `og-fonts.ts`)
-- **kebab-case**: URL slugs, icon names passed to `Icon.astro`, content filenames
+- **kebab-case**: URL slugs, content filenames
 
 ### Formatting
 
@@ -148,16 +148,18 @@ Article images live beside the content in `src/content/articles/images/`.
 
 ### Routing
 
+- `/[...page].astro`, `/articles/[...page].astro`, `/links/[...page].astro` — paginated feed
+  lists (everything / articles only / links only) rendered by `FeedList.astro` from
+  `src/lib/feed.ts`
 - `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
-- `/articles.astro`, `/projects.astro`, `/about.astro`, `/404.astro`
-- `/tags/index.astro`, `/tags/[tag]/index.astro` — tags are lowercased on both sides
-- `/blogroll/index.astro` — fetches OPML at build time; interesting posts come from the `links` collection
+- `/projects.astro`, `/about.astro`, `/404.astro`
 - `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
   excluded from the sitemap
-- `/rss.xml.ts`, `/llms.txt.ts`, `/llms-full.txt.ts`, `/vidluther-resume.md`
+- `/rss.xml.ts` (articles + links), `/articles/rss.xml.ts` (articles only), `/llms.txt.ts`,
+  `/llms-full.txt.ts`, `/vidluther-resume.md`
 - OG image endpoints mirror the routes: `/og.png.ts`, `/articles/og.png.ts`,
   `/articles/[slug]/og.png.ts`, `/projects/og.png.ts`, `/projects/[id]/og.png.ts`,
-  `/blogroll/og.png.ts`, `/astrowp/[slug]/og.png.ts`
+  `/links/og.png.ts`, `/astrowp/[slug]/og.png.ts`
 
 ### Navigation & Social Links
 
@@ -194,14 +196,6 @@ function generateAccentColor(title: string) {
   }
   return `hsl(${hash % 360}, 70%, 50%)`;
 }
-```
-
-### Icons
-
-`Icon.astro` wraps the `simple-icons` library. Pass kebab-case names:
-
-```astro
-<Icon icon="bluesky" />   <!-- resolved to siBluesky -->
 ```
 
 ### OG Images
@@ -262,7 +256,6 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
-PUBLIC_FEEDLAND_OPML          # FeedLand OPML URL (blogroll)
 PUBLIC_LINKBLOG_FEED          # LinkLog RSS feed URL (links collection loader)
 ```
 
@@ -273,8 +266,8 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 ## Gotchas
 
 - **`links` is a feed-backed collection, not file-backed.** Its custom loader
-  (`src/lib/linklog-loader.ts`) fetches `PUBLIC_LINKBLOG_FEED` once per build. The homepage and
-  blogroll consume it via `getCollection("links")`. Content is only as fresh as the last build, and
+  (`src/lib/linklog-loader.ts`) fetches `PUBLIC_LINKBLOG_FEED` once per build. The homepage, `/links`,
+  and the RSS feed consume it via `getCollection("links")`. Content is only as fresh as the last build, and
   a failed fetch degrades to an empty collection (logged, not fatal).
 - New pages should pass an `image` prop to `BaseLayout` — `MetaData.astro` otherwise falls back to
   the generic `/og.png`.
