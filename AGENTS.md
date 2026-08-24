@@ -122,7 +122,7 @@ Three file-backed collections using the Content Layer `glob()` loader with patte
 | `articles` | `src/content/articles/`                  | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
 | `projects` | `src/content/projects/`                  | same, minus `relatedArticles`                                                                                                     |
 | `pages`    | `src/content/pages/`                     | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
-| `links`    | `PUBLIC_MICROBLOG_FEED` (micro.blog RSS) | `title`, `url`, `domain`, `date`, optional `description`/`source` — loaded by `src/lib/linklog-loader.ts`                         |
+| `links`    | `PUBLIC_LINKBLOG_FEED` (LinkLog RSS) | `title`, `url`, `domain`, `date`, optional `description`/`source` — loaded by `src/lib/linklog-loader.ts`                         |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
 `getCollection("links")`.
@@ -256,7 +256,7 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
-PUBLIC_MICROBLOG_FEED         # micro.blog RSS feed URL (links collection loader)
+PUBLIC_LINKBLOG_FEED          # LinkLog RSS feed URL (links collection loader)
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
@@ -266,15 +266,9 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 ## Gotchas
 
 - **`links` is a feed-backed collection, not file-backed.** Its custom loader
-  (`src/lib/linklog-loader.ts`) fetches `PUBLIC_MICROBLOG_FEED` (micro.blog at mb.luther.io) once per
-  build. The homepage, `/links`, and the RSS feed consume it via `getCollection("links")`. Content is
-  only as fresh as the last build, and a failed fetch degrades to an empty collection (logged, not
-  fatal).
-- **micro.blog feed is a rolling ~25-item window, not the full archive.** Older link posts live on
-  mb.luther.io only. Item `url` is the mb.luther.io permalink (not the external article); `domain` is
-  parsed from links inside the content HTML, falling back to `mb.luther.io`. Title-less posts (personal
-  notes) are skipped. Nothing triggers rebuilds on new micro.blog posts yet — links appear only when a
-  build runs.
+  (`src/lib/linklog-loader.ts`) fetches `PUBLIC_LINKBLOG_FEED` once per build. The homepage, `/links`,
+  and the RSS feed consume it via `getCollection("links")`. Content is only as fresh as the last build, and
+  a failed fetch degrades to an empty collection (logged, not fatal).
 - New pages should pass an `image` prop to `BaseLayout` — `MetaData.astro` otherwise falls back to
   the generic `/og.png`.
 - `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.
