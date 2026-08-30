@@ -117,11 +117,11 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 Three file-backed collections using the Content Layer `glob()` loader with pattern
 `**/[^_]*.{md,mdx}`, plus one feed-backed collection with a custom loader:
 
-| Collection | Base / Source                            | Schema                                                                                                                            |
-| ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `articles` | `src/content/articles/`                  | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
-| `projects` | `src/content/projects/`                  | same, minus `relatedArticles`                                                                                                     |
-| `pages`    | `src/content/pages/`                     | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
+| Collection | Base / Source                        | Schema                                                                                                                            |
+| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `articles` | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
+| `projects` | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                     |
+| `pages`    | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
 | `links`    | `PUBLIC_LINKBLOG_FEED` (LinkLog RSS) | `title`, `url`, `domain`, `date`, optional `description`/`source` — loaded by `src/lib/linklog-loader.ts`                         |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
@@ -257,6 +257,7 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
 PUBLIC_LINKBLOG_FEED          # LinkLog RSS feed URL (links collection loader)
+MATTER_API_TOKEN              # Matter API token (scripts/linklog-to-matter.mjs only, not the build)
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
