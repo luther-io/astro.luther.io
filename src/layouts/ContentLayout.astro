@@ -20,6 +20,7 @@ interface Props {
     secondaryHref?: string;
     secondaryLabel?: string;
     proseClass?: string;
+    articlePage?: boolean;
     // Compat props — dropped when the projects page moves to the new API.
     accentColor?: string;
     backLink?: string;
@@ -47,6 +48,7 @@ const {
     backLink,
     readingTime,
     proseClass,
+    articlePage = false,
 } = Astro.props;
 
 const pageUrl = typeof url === "string" ? url : url.toString();
@@ -95,7 +97,12 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     type="article"
     jsonLd={jsonLd}
 >
-    <section class="bg-surface border-b-2 border-divider">
+    <section
+        class:list={[
+            "bg-surface border-b-2 border-divider",
+            { "article-header": articlePage },
+        ]}
+    >
         <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-9 pb-9 xs:pb-14">
             {
                 resolvedBackHref && backLabel ? (
@@ -122,16 +129,47 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
         </div>
     </section>
 
-    <section>
+    <section class:list={[{ "article-page": articlePage }]}>
         <div
-            class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px] grid gap-14 grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]"
+            class="content-grid mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px] grid gap-14 grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]"
         >
+            {
+                articlePage && tocHeadings.length > 0 && (
+                    <details class="mobile-toc md:hidden border-y border-divider">
+                        <summary class="py-4 cursor-pointer font-heading font-extrabold text-xs uppercase tracking-[0.1em]">
+                            On this page
+                        </summary>
+                        <nav aria-label="Table of contents" class="pb-3">
+                            <ol class="list-none m-0 p-0">
+                                {tocHeadings.map((h) => (
+                                    <li>
+                                        <a
+                                            href={`#${h.slug}`}
+                                            class:list={[
+                                                "block py-3 text-sm leading-relaxed no-underline text-ink hover:text-accent",
+                                                { "pl-4 border-l border-neutral-300": h.depth === 3 },
+                                            ]}
+                                        >
+                                            {h.text}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ol>
+                        </nav>
+                    </details>
+                )
+            }
             <aside
-                class="md:sticky md:top-[84px] self-start flex flex-col gap-[26px]"
+                class="content-rail md:sticky md:top-[84px] self-start flex flex-col gap-[26px]"
             >
                 {
                     tocHeadings.length > 0 ? (
-                        <div class="border-t-2 border-divider pt-3.5">
+                        <div
+                            class:list={[
+                                "border-t-2 border-divider pt-3.5",
+                                { "hidden md:block": articlePage },
+                            ]}
+                        >
                             <p
                                 class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
                             >
@@ -152,57 +190,67 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                         </div>
                     ) : null
                 }
-                {
-                    tags && tags.length > 0 ? (
-                        <div class="border-t-2 border-divider pt-3.5">
-                            <p
-                                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
-                            >
-                                Tags
-                            </p>
-                            <div class="flex flex-wrap gap-1.5">
-                                {
-                                    tags.map((tag) => (
-                                        <span
-                                            class="tag tag-neutral border border-neutral-300"
-                                        >
-                                            {tag}
-                                        </span>
-                                    ))
-                                }
+                <div class="content-meta flex flex-col gap-[26px]">
+                    {
+                        tags && tags.length > 0 ? (
+                            <div class="border-t-2 border-divider pt-3.5">
+                                <p
+                                    class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                                >
+                                    Tags
+                                </p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    {
+                                        tags.map((tag) => (
+                                            <span
+                                                class="tag tag-neutral border border-neutral-300"
+                                            >
+                                                {tag}
+                                            </span>
+                                        ))
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    ) : null
-                }
-                <slot name="rail-group" />
+                        ) : null
+                    }
+                    <slot name="rail-group" />
+                </div>
             </aside>
 
-            <div class="min-w-0">
-                <article class:list={["prose max-w-[70ch]", proseClass]}>
+            <div class="content-column min-w-0">
+                <article
+                    class:list={[
+                        "prose max-w-[70ch]",
+                        proseClass,
+                        { "prose-article": articlePage },
+                    ]}
+                >
                     <slot />
                 </article>
 
-                <slot name="after-content" />
+                <div class="content-ending min-w-0">
+                    <slot name="after-content" />
 
-                <footer class="mt-14 pt-6 border-t-2 border-divider flex gap-3 flex-wrap">
-                    {
-                        resolvedPrimaryHref && resolvedPrimaryLabel ? (
-                            <a
-                                href={resolvedPrimaryHref}
-                                class="btn btn-primary"
-                            >
-                                {resolvedPrimaryLabel}
-                            </a>
-                        ) : null
-                    }
-                    {
-                        secondaryHref && secondaryLabel ? (
-                            <a href={secondaryHref} class="btn btn-secondary">
-                                {secondaryLabel}
-                            </a>
-                        ) : null
-                    }
-                </footer>
+                    <footer class="mt-14 pt-6 border-t-2 border-divider flex gap-3 flex-wrap">
+                        {
+                            resolvedPrimaryHref && resolvedPrimaryLabel ? (
+                                <a
+                                    href={resolvedPrimaryHref}
+                                    class="btn btn-primary"
+                                >
+                                    {resolvedPrimaryLabel}
+                                </a>
+                            ) : null
+                        }
+                        {
+                            secondaryHref && secondaryLabel ? (
+                                <a href={secondaryHref} class="btn btn-secondary">
+                                    {secondaryLabel}
+                                </a>
+                            ) : null
+                        }
+                    </footer>
+                </div>
             </div>
         </div>
     </section>
@@ -462,6 +510,158 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     @media (max-width: 519px) {
         :global(.prose-about #my-toolkit-spring-2026 ~ ol) {
             grid-template-columns: 1fr;
+        }
+    }
+
+    .article-header h1 {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    :global(.prose-article) {
+        overflow-wrap: anywhere;
+    }
+
+    :global(.prose-article :is(h2, h3, h4)) {
+        scroll-margin-top: 100px;
+    }
+
+    :global(.prose-article > :first-child) {
+        margin-top: 0;
+    }
+
+    :global(.prose-article table) {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        margin: 1.75rem 0;
+        border-collapse: collapse;
+        font-size: 0.875em;
+        line-height: 1.5;
+        overflow-wrap: normal;
+    }
+
+    :global(.prose-article :is(th, td)) {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--color-neutral-300);
+        text-align: left;
+    }
+
+    :global(.prose-article th) {
+        background: var(--color-neutral-100);
+    }
+
+    @media (max-width: 759px) {
+        .article-header > div {
+            padding-top: 24px;
+            padding-bottom: 28px;
+        }
+
+        .article-header h1 {
+            font-size: clamp(1.875rem, 7.5vw, 2.375rem);
+            line-height: 1.12;
+        }
+
+        .article-header p {
+            font-size: 11px;
+            line-height: 1.8;
+            letter-spacing: 0.08em;
+        }
+
+        .article-header a {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .article-page .content-grid {
+            padding-top: 24px;
+            padding-bottom: 56px;
+            gap: 28px;
+        }
+
+        /* Let the desktop rail's metadata follow the article on small screens. */
+        .article-page .content-rail,
+        .article-page .content-column {
+            display: contents;
+        }
+
+        .mobile-toc {
+            order: 1;
+            min-width: 0;
+        }
+
+        .article-page article {
+            order: 2;
+            min-width: 0;
+        }
+
+        .article-page .content-meta {
+            order: 3;
+            gap: 20px;
+        }
+
+        .article-page .content-ending {
+            order: 4;
+        }
+
+        .article-page :global(.content-meta a),
+        .article-page .btn {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .article-page :global(.content-ending > section:first-child) {
+            margin-top: 0;
+        }
+
+        .article-page footer {
+            margin-top: 32px;
+        }
+
+        :global(.prose-article) {
+            line-height: 1.75;
+        }
+
+        :global(.prose-article :is(h2, h3, h4)) {
+            line-height: 1.25;
+            text-wrap: balance;
+        }
+
+        :global(.prose-article h2) {
+            font-size: 24px;
+            margin-top: 2rem;
+        }
+
+        :global(.prose-article h3) {
+            font-size: 20px;
+        }
+
+        :global(.prose-article blockquote),
+        :global(.prose-article blockquote p) {
+            font-size: 21px;
+            line-height: 1.4;
+        }
+
+        :global(.prose-article blockquote) {
+            padding: 20px 0;
+        }
+
+        :global(.prose-article pre) {
+            padding: 16px;
+            margin: 1.5rem 0;
+            overflow-wrap: normal;
+        }
+
+        :global(.prose-article div:has(> img + img)) {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        :global(.prose-article ol) {
+            list-style: none;
         }
     }
 </style>
