@@ -20,7 +20,7 @@ I'm not sure I agree with the **allied nations** part of this statement.
 
 > “Addressing industrial-scale distillation merits a coordinated response across the AI ecosystem, including effective information-sharing, spanning the U.S. Government, private industry, and allied nations”
 
-Where does [Sarvam](https://www.sarvam.ai/blogs/sarvam-30b-105b) fit in? They're saying training was conducted in India, but where was the data actually collected? Did they not do any distillation? Or, could it be that since no one I know has heard of these models, they aren't posing a threat to the US based companies?**tbh** I just found out about these models as I was doing research for this post. I'll have to try them out.
+Where does [Sarvam](https://www.sarvam.ai/blogs/sarvam-30b-105b) fit in? They're saying training was conducted in India, but where was the data actually collected? Did they not do any distillation? Or, could it be that since no one I know has heard of these models, they aren't posing a threat to the US based companies? **tbh** I just found out about these models as I was doing research for this post. I'll have to try them out.
 
 [Jakub Pachocki](https://openai.com/index/an-alien-mind/#scalable-defense) makes the case for a coordinated response across the AI ecosystem, which I support.
 
