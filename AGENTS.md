@@ -117,12 +117,12 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 Three file-backed collections using the Content Layer `glob()` loader with pattern
 `**/[^_]*.{md,mdx}`, plus one feed-backed collection with a custom loader:
 
-| Collection | Base / Source                        | Schema                                                                                                                            |
-| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `articles` | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles) |
-| `projects` | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                     |
-| `pages`    | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                |
-| `links`    | `PUBLIC_LINKBLOG_FEED` (LinkLog RSS) | `title`, `url`, `domain`, `date`, optional `description`/`source` — loaded by `src/lib/linklog-loader.ts`                         |
+| Collection | Base / Source                       | Schema                                                                                                                                            |
+| ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `articles` | `src/content/articles/`             | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                 |
+| `projects` | `src/content/projects/`             | same, minus `relatedArticles`                                                                                                                     |
+| `pages`    | `src/content/pages/`                | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                |
+| `links`    | Matter API (items tagged `linklog`) | `title`, `url`, `domain`, `date` (Matter `updated_at`), optional `description`/`source`, `position`, `annotations[]` — `src/lib/matter-loader.ts` |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
 `getCollection("links")`.
@@ -256,8 +256,8 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
-PUBLIC_LINKBLOG_FEED          # LinkLog RSS feed URL (links collection loader)
-MATTER_API_TOKEN              # Matter API token (scripts/linklog-to-matter.mjs only, not the build)
+MATTER_API_TOKEN              # Matter API token — REQUIRED by the build (links collection loader)
+                              # and by scripts/linklog-to-matter.mjs. Never PUBLIC_.
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
@@ -266,10 +266,17 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 
 ## Gotchas
 
-- **`links` is a feed-backed collection, not file-backed.** Its custom loader
-  (`src/lib/linklog-loader.ts`) fetches `PUBLIC_LINKBLOG_FEED` once per build. The homepage, `/links`,
-  and the RSS feed consume it via `getCollection("links")`. Content is only as fresh as the last build, and
-  a failed fetch degrades to an empty collection (logged, not fatal).
+- **`links` is an API-backed collection, not file-backed.** Its loader (`src/lib/matter-loader.ts`,
+  client in `src/lib/matter-api.ts`) fetches every Matter item tagged `linklog` plus its annotations
+  once per build, then replaces the store. Rules: the tag is the only publish gate (any reading
+  status); removing the tag or the item drops the link on the next build; links are ordered by Matter's
+  `library_position` (its own queue order, stable under reading/annotating), never by date; the
+  displayed "Updated" date and RSS `pubDate` are Matter's `updated_at`; on the combined homepage,
+  dates decide where articles fall among the links and the link slots are filled in queue order;
+  annotations with a nonblank note render as quotation + comment, bare highlights are fetched but not
+  rendered. **API failures are fatal** — a missing token, 401, exhausted retries, or malformed data
+  fails the build so the previous deploy stays live. There is no stale-cache fallback by design.
+  Cloudflare builds on push to `main`; `MATTER_API_TOKEN` must be set as a build secret there.
 - New pages should pass an `image` prop to `BaseLayout` — `MetaData.astro` otherwise falls back to
   the generic `/og.png`.
 - `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.
