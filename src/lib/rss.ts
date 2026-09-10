@@ -1,5 +1,6 @@
 import type { RSSFeedItem } from "@astrojs/rss";
 import { getCollection } from "astro:content";
+import { describeLink } from "./links";
 
 const byDateDesc = (a: RSSFeedItem, b: RSSFeedItem): number =>
   (b.pubDate?.valueOf() ?? 0) - (a.pubDate?.valueOf() ?? 0);
@@ -30,7 +31,11 @@ export async function getLinkItems(): Promise<RSSFeedItem[]> {
       (entry): RSSFeedItem => ({
         title: `→ ${entry.data.title}`,
         pubDate: entry.data.date,
-        description: entry.data.description ?? `Link: ${entry.data.domain}`,
+        description: describeLink(
+          entry.data.description,
+          entry.data.domain,
+          entry.data.annotations,
+        ),
         link: entry.data.url,
         categories: ["link", entry.data.domain],
       }),
