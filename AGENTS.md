@@ -270,7 +270,8 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   client in `src/lib/matter-api.ts`) fetches every Matter item tagged `linklog` plus its annotations
   once per build, then replaces the store. Rules: the tag is the only publish gate (any reading
   status); removing the tag or the item drops the link on the next build; links are ordered by Matter's
-  `library_position` (its own queue order, stable under reading/annotating), never by date; the
+  own queue order, never by date: inbox-only items first (by `inbox_position`), then library items
+  (by `library_position`); both are stable under reading/annotating; the
   displayed "Updated" date and RSS `pubDate` are Matter's `updated_at`; on the combined homepage,
   dates decide where articles fall among the links and the link slots are filled in queue order;
   annotations with a nonblank note render as quotation + comment, bare highlights are fetched but not

@@ -18,9 +18,34 @@ const MAX_TOTAL_WAIT_MS = 120_000;
 const DEFAULT_RETRY_AFTER_MS = 10_000;
 const MAX_PAGES = 500;
 
-const isoDate = z
-  .string()
-  .refine((value) => !Number.isNaN(Date.parse(value)), { message: "invalid ISO date" });
+const ISO_DATETIME =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * Strict RFC 3339 timestamp: correct shape and a real calendar date. `Date.parse` alone
+ * accepts prose dates and silently rolls "2026-02-30" into March, so both are checked.
+ */
+export function isStrictIsoDate(value: string): boolean {
+  const match = ISO_DATETIME.exec(value);
+  if (!match || Number.isNaN(Date.parse(value))) return false;
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  const roundTrip = new Date(Date.UTC(year, month - 1, day));
+  return (
+    roundTrip.getUTCFullYear() === year &&
+    roundTrip.getUTCMonth() === month - 1 &&
+    roundTrip.getUTCDate() === day
+  );
+}
+
+const isoDate = z.string().refine(isStrictIsoDate, { message: "invalid RFC 3339 timestamp" });
 
 export const matterTagSchema = z.object({
   id: z.string().min(1),

@@ -36,3 +36,21 @@ export function compareLinkPosition(
       : b.position.value - a.position.value;
   return byValue || a.id.localeCompare(b.id);
 }
+
+/**
+ * Combined-feed order shared by the homepage and RSS: everything is placed by date, which
+ * decides where articles fall among the links, then the link slots are refilled in Matter
+ * queue order so links never reshuffle when their `updated_at` changes.
+ */
+export function orderFeed<T>(
+  items: T[],
+  dateOf: (item: T) => Date,
+  linkPositionOf: (item: T) => { id: string; position: LinkPosition } | undefined,
+): T[] {
+  const byDate = [...items].sort((a, b) => dateOf(b).valueOf() - dateOf(a).valueOf());
+  const links = byDate
+    .filter((item) => linkPositionOf(item) !== undefined)
+    .sort((a, b) => compareLinkPosition(linkPositionOf(a)!, linkPositionOf(b)!));
+  let nextLink = 0;
+  return byDate.map((item) => (linkPositionOf(item) === undefined ? item : links[nextLink++]!));
+}

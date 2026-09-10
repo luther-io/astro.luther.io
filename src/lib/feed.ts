@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
-import { compareLinkPosition, publishableAnnotations, type LinkAnnotation } from "./links";
+import { orderFeed, publishableAnnotations, type LinkAnnotation, type LinkPosition } from "./links";
 
 export interface FeedItem {
   type: "article" | "link";
@@ -13,6 +13,8 @@ export interface FeedItem {
   readMinutes?: number;
   /** Highlight + note pairs from Matter. Links only; bare highlights are filtered out. */
   annotations?: LinkAnnotation[];
+  /** Matter queue position. Links only; drives link order instead of `date`. */
+  position?: { id: string; position: LinkPosition };
 }
 
 export async function getFeedItems(): Promise<FeedItem[]> {
@@ -28,13 +30,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     readMinutes: getReadingTime(entry.body ?? ""),
   }));
 
-  // Links follow Matter's queue order (stable under reading/annotating), not their
-  // "Updated" date. In the combined feed, dates decide where articles fall among the
-  // links; the link slots themselves are then filled in queue order.
-  const orderedLinks = [...links].sort((a, b) =>
-    compareLinkPosition({ id: a.id, ...a.data }, { id: b.id, ...b.data }),
-  );
-  const linkItems: FeedItem[] = orderedLinks.map((entry) => ({
+  const linkItems: FeedItem[] = links.map((entry) => ({
     type: "link",
     title: entry.data.title,
     date: entry.data.date,
@@ -43,11 +39,12 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     domain: entry.data.domain,
     description: entry.data.description,
     annotations: publishableAnnotations(entry.data.annotations),
+    position: { id: entry.id, position: entry.data.position },
   }));
 
-  const byDate = [...articleItems, ...linkItems].sort(
-    (a, b) => b.date.valueOf() - a.date.valueOf(),
+  return orderFeed(
+    [...articleItems, ...linkItems],
+    (item) => item.date,
+    (item) => item.position,
   );
-  let nextLink = 0;
-  return byDate.map((item) => (item.type === "link" ? linkItems[nextLink++]! : item));
 }

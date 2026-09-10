@@ -22,9 +22,10 @@ separately instructed. Implement and validate the change locally.
 | Publication         | An item must have the `linklog` tag. A highlight alone does not publish it.                                                                   |
 | Reading status      | Do not restrict to the queue. Tagged items remain eligible regardless of inbox, queue, or archive status.                                     |
 | Removal             | Removing the tag or deleting the item removes the link on the next successful build.                                                          |
-| Date                | Map Matter's item `updated_at` to the existing `date` field. Label link dates “Updated.”                                                      |
-| Ordering            | Sort newest first using that date, retaining the combined ordering with original articles.                                                    |
-| Date changes        | Reading activity, tagging, or annotation edits may move an old link upward. Vid accepts this for now.                                         |
+| Date                | Map Matter's item `updated_at` to the existing `date` field. Label link dates “Updated.” Display and RSS `pubDate` only.                      |
+| Ordering            | Links follow Matter's queue order (`inbox_position`, then `library_position`), never date. Superseded date ordering on 2026-09-10.            |
+| Combined feed       | Dates decide where articles fall among the links; the link slots are then filled in queue order. Homepage and combined RSS share this order.  |
+| Date changes        | Reading, tagging, or annotation edits change the displayed date but do not move the link.                                                     |
 | Historical dates    | Do not preserve original Linklog dates. This supersedes the earlier preservation proposal.                                                    |
 | Fetching            | Fetch directly during Astro content loading; no separate manual sync step.                                                                    |
 | Persistence         | No committed snapshots, date registry, database, or cross-build cache dependency.                                                             |
