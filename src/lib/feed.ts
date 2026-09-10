@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
+import { orderFeed, publishableAnnotations, type LinkAnnotation, type LinkPosition } from "./links";
 
 export interface FeedItem {
   type: "article" | "link";
@@ -10,6 +11,10 @@ export interface FeedItem {
   domain?: string;
   description?: string;
   readMinutes?: number;
+  /** Highlight + note pairs from Matter. Links only; bare highlights are filtered out. */
+  annotations?: LinkAnnotation[];
+  /** Matter queue position. Links only; drives link order instead of `date`. */
+  position?: { id: string; position: LinkPosition };
 }
 
 export async function getFeedItems(): Promise<FeedItem[]> {
@@ -33,7 +38,13 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     external: true,
     domain: entry.data.domain,
     description: entry.data.description,
+    annotations: publishableAnnotations(entry.data.annotations),
+    position: { id: entry.id, position: entry.data.position },
   }));
 
-  return [...articleItems, ...linkItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  return orderFeed(
+    [...articleItems, ...linkItems],
+    (item) => item.date,
+    (item) => item.position,
+  );
 }
