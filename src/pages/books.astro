@@ -1,0 +1,74 @@
+---
+import { getCollection } from "astro:content";
+import BookCard from "@components/BookCard.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { absoluteUrl } from "../lib/urls";
+
+const shelves = (await getCollection("bookshelves")).sort((a, b) => a.data.position - b.data.position);
+const emptyMessages = {
+    reading: "Between books at the moment.",
+    finished: "No finished books on this shelf yet.",
+    "to-read": "Room for the next good recommendation.",
+};
+---
+
+<BaseLayout
+    title="Books | Vidyut Luther"
+    description="What I'm reading, what I've read, and what's next on my bookshelf."
+    image={absoluteUrl("/books/og.png")}
+>
+    <main id="main-content">
+        <section class="bg-surface border-b-2 border-divider">
+            <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
+                <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">The bookshelf</p>
+                <h1 class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]">Books</h1>
+                <p class="m-0 text-base max-w-[52ch] text-neutral-700">What I'm reading, what I've read, and what's next.</p>
+                {shelves.length > 0 && (
+                    <nav aria-label="Bookshelves" class="flex flex-wrap gap-x-6 gap-y-3 mt-7">
+                        {shelves.map(({ data }) => (
+                            <a href={`#${data.type}`} class="text-xs no-underline text-ink hover:text-accent-700">
+                                {data.title} <span class="ml-1 text-neutral-700 tabular-nums">{data.books.length}</span>
+                            </a>
+                        ))}
+                    </nav>
+                )}
+            </div>
+        </section>
+
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
+            {shelves.length === 0 && <p class="text-neutral-700">The bookshelf is empty for now.</p>}
+            {shelves.map(({ data }, index) => (
+                <section id={data.type} aria-labelledby={`heading-${data.type}`} class:list={["shelf", { "mt-12 xs:mt-16": index > 0 }]}>
+                    <div class="flex items-baseline justify-between gap-4 border-b border-divider pb-4 mb-7">
+                        <h2 id={`heading-${data.type}`} class="m-0 font-heading font-extrabold text-2xl tracking-[-0.02em]">{data.title}</h2>
+                        <span class="text-xs text-neutral-700 whitespace-nowrap">{data.books.length} {data.books.length === 1 ? "book" : "books"}</span>
+                    </div>
+                    {data.books.length === 0 ? (
+                        <p class="text-neutral-700">{emptyMessages[data.type]}</p>
+                    ) : (
+                        <ul class:list={["list-none m-0 p-0", data.type === "reading" ? "grid gap-8" : "book-grid"]}>
+                            {data.books.map((book) => (
+                                <li class="min-w-0"><BookCard book={book} featured={data.type === "reading"} /></li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            ))}
+        </div>
+    </main>
+</BaseLayout>
+
+<style>
+    .shelf { scroll-margin-top: 100px; }
+    .book-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px 20px;
+    }
+    @media (min-width: 520px) {
+        .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 24px; }
+    }
+    @media (min-width: 760px) {
+        .book-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+</style>
