@@ -2,6 +2,7 @@
 
 export const textLinks = [
   { label: "Articles", href: "/articles/" },
+  { label: "Books", href: "/books/" },
   { label: "Projects", href: "/projects/" },
   { label: "About", href: "/about/" },
   { label: "GitHub", href: "https://github.com/vidluther", external: true },

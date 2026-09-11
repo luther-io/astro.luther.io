@@ -115,17 +115,24 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 ### Content Collections (`src/content.config.ts`)
 
 Three file-backed collections using the Content Layer `glob()` loader with pattern
-`**/[^_]*.{md,mdx}`, plus one feed-backed collection with a custom loader:
+`**/[^_]*.{md,mdx}`, plus two API-backed collections with custom loaders:
 
-| Collection | Base / Source                       | Schema                                                                                                                                            |
-| ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `articles` | `src/content/articles/`             | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                 |
-| `projects` | `src/content/projects/`             | same, minus `relatedArticles`                                                                                                                     |
-| `pages`    | `src/content/pages/`                | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                |
-| `links`    | Matter API (items tagged `linklog`) | `title`, `url`, `domain`, `date` (Matter `updated_at`), optional `description`/`source`, `position`, `annotations[]` — `src/lib/matter-loader.ts` |
+| Collection    | Base / Source                       | Schema                                                                                                                                            |
+| ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `articles`    | `src/content/articles/`             | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                 |
+| `projects`    | `src/content/projects/`             | same, minus `relatedArticles`                                                                                                                     |
+| `pages`       | `src/content/pages/`                | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                |
+| `links`       | Matter API (items tagged `linklog`) | `title`, `url`, `domain`, `date` (Matter `updated_at`), optional `description`/`source`, `position`, `annotations[]` — `src/lib/matter-loader.ts` |
+| `bookshelves` | Micro.blog Books API                | `title`, `type`, `position`, `books[]` — `src/lib/microblog-loader.ts`                                                                            |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
 `getCollection("links")`.
+
+`bookshelves` is another API-backed collection (`src/lib/microblog-loader.ts`), queried with
+`getCollection("bookshelves")`. Each entry contains a shelf title, type, position, and ordered
+books (ID, title, authors, URL, optional cover, ISBN, and completion year). Only Micro.blog's `reading`, `to-read`,
+and `finished` shelf types are published, in that order; custom shelves are excluded. Shelf IDs
+are discovered at build time. Books retain API order and are not added to the homepage or RSS.
 
 **Slugs are explicit and authoritative.** Every entry carries a `slug:` field in frontmatter, which
 the loader uses as the entry `id`. URLs are `/articles/<slug>/`, so filenames are cosmetic:
@@ -153,6 +160,7 @@ Article images live beside the content in `src/content/articles/images/`.
   `src/lib/feed.ts`
 - `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
 - `/projects.astro`, `/about.astro`, `/404.astro`
+- `/books.astro` — Micro.blog bookshelf display; `/books/og.png.ts` generates its social image.
 - `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
   excluded from the sitemap
 - `/rss.xml.ts` (articles + links), `/articles/rss.xml.ts` (articles only), `/llms.txt.ts`,
@@ -258,6 +266,8 @@ SITE_URL                      # Base URL (defaults to https://luther.io if unset
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
 MATTER_API_TOKEN              # Matter API token — REQUIRED by the build (links collection loader)
                               # and by scripts/linklog-to-matter.mjs. Never PUBLIC_.
+MB_APP_TOKEN                  # Micro.blog app token — REQUIRED by the build (bookshelves loader).
+                              # Set as a private Cloudflare build secret. Never PUBLIC_.
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
@@ -266,6 +276,16 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 
 ## Gotchas
 
+- **Bookshelves refresh on each build**, with no schedule, client-side API calls, or write-back to
+  Micro.blog. The loader follows same-endpoint JSON Feed pagination, checks book counts, and
+  validates the complete selected shelf set before replacing the store. Missing/invalid tokens,
+  malformed/incomplete responses, and exhausted bounded retries fail the build. A successful empty
+  response clears old entries; failures never publish empty/partial data as success. Covers are
+  loaded from the supplied public image URLs, with a text fallback when absent or broken. Finished
+  books display only “Read in YYYY”, using the calendar year of `date_published` (the field Epilogue
+  uses for its finished-date editor). Missing or invalid timestamps produce no year label. January 1
+  can be used in Micro.blog when only the year is known; the site never displays a month or day.
+  Other shelves have no date labels. Blurbs, reviews, and reading goals are not displayed.
 - **`links` is an API-backed collection, not file-backed.** Its loader (`src/lib/matter-loader.ts`,
   client in `src/lib/matter-api.ts`) fetches every Matter item tagged `linklog` plus its annotations
   once per build, then replaces the store. Rules: the tag is the only publish gate (any reading
