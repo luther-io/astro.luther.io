@@ -13,7 +13,7 @@ const emptyMessages = {
 ---
 
 <BaseLayout
-    title="Books | Vidyut Luther"
+    title="My Bookshelf | Vidyut Luther"
     description="What I'm reading, what I've read, and what's next on my bookshelf."
     image={absoluteUrl("/books/og.png")}
 >
@@ -46,9 +46,9 @@ const emptyMessages = {
                     {data.books.length === 0 ? (
                         <p class="text-neutral-700">{emptyMessages[data.type]}</p>
                     ) : (
-                        <ul class:list={["list-none m-0 p-0", data.type === "reading" ? "grid gap-8" : "book-grid"]}>
+                        <ul class="list-none m-0 p-0 book-grid">
                             {data.books.map((book) => (
-                                <li class="min-w-0"><BookCard book={book} featured={data.type === "reading"} /></li>
+                                <li class="min-w-0"><BookCard book={book} /></li>
                             ))}
                         </ul>
                     )}
