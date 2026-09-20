@@ -14,12 +14,15 @@ server islands, SSR, and on-request rendering are not available. Anything that l
 ```bash
 pnpm install           # Install dependencies (pnpm 10.28.2, Node v24.13.0 — see .nvmrc)
 pnpm run dev           # Start dev server at localhost:4321
-pnpm run build         # astro check (type check) then astro build → ./dist/
+pnpm run build         # astro build → ./dist/, then astro check --noSync (type check)
 pnpm run preview       # Preview production build locally
 pnpm run astro ...     # Run Astro CLI commands (e.g. astro add, astro check)
 ```
 
 There is **no test suite** in this project. Validation is type checking and a successful build.
+
+The build runs content loaders once. The subsequent type check reuses generated types with
+`--noSync`; both steps must succeed before deployment.
 
 ## Lint & Format Commands
 

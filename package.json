@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro build && astro check --noSync",
     "preview": "astro preview",
     "astro": "astro",
     "rename:articles": "node scripts/rename-articles.mjs",

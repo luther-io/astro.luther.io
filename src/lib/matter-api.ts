@@ -11,7 +11,8 @@ export const MATTER_API_BASE = "https://api.getmatter.com/public/v1";
 
 /** Matter's documented limits: 120 reads/min sustained, 5 requests/sec burst. */
 const SUSTAINED_LIMIT_PER_MINUTE = 110;
-const MIN_INTERVAL_MS = 250;
+const MIN_INTERVAL_MS = Math.ceil(60_000 / SUSTAINED_LIMIT_PER_MINUTE);
+const QUOTA_RESET_BUFFER_MS = 250;
 const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_ATTEMPTS = 5;
 const MAX_TOTAL_WAIT_MS = 120_000;
@@ -125,6 +126,7 @@ export class MatterClient {
   private readonly log: (message: string) => void;
   private readonly sleepImpl: (ms: number) => Promise<void>;
   private readonly recentStarts: number[] = [];
+  private quotaNextStart = 0;
   private totalWaitMs = 0;
   private requestCount = 0;
 
@@ -221,6 +223,8 @@ export class MatterClient {
         continue;
       }
 
+      this.observeQuota(response.headers);
+
       if (response.ok) {
         try {
           return await response.json();
@@ -240,7 +244,10 @@ export class MatterClient {
       }
 
       if (response.status === 429) {
-        const waitMs = parseRetryAfterMs(response.headers.get("Retry-After"));
+        const waitMs = Math.max(
+          parseRetryAfterMs(response.headers.get("Retry-After")),
+          this.quotaNextStart - Date.now(),
+        );
         lastFailure = `rate limited (HTTP 429), asked to wait ${Math.ceil(waitMs / 1000)}s`;
         this.log(`Matter ${pathWithQuery} attempt ${attempt}/${MAX_ATTEMPTS} — ${lastFailure}`);
         await this.wait(waitMs);
@@ -269,6 +276,31 @@ export class MatterClient {
     return this.wait(1000 * 2 ** (attempt - 1));
   }
 
+  /** Spread the account's remaining quota over its window, including other clients' usage. */
+  private observeQuota(headers: Headers): void {
+    const remainingHeader = headers.get("X-RateLimit-Remaining");
+    const resetHeader = headers.get("X-RateLimit-Reset");
+    if (!remainingHeader?.trim() || !resetHeader?.trim()) return;
+
+    const remaining = Number(remainingHeader);
+    const resetMs = Number(resetHeader) * 1000;
+    const now = Date.now();
+    if (
+      !Number.isInteger(remaining) ||
+      remaining < 0 ||
+      !Number.isFinite(resetMs) ||
+      resetMs <= now
+    ) {
+      return;
+    }
+
+    const delay =
+      remaining === 0
+        ? resetMs - now + QUOTA_RESET_BUFFER_MS
+        : Math.ceil((resetMs - now) / remaining);
+    this.quotaNextStart = Math.max(this.quotaNextStart, now + delay);
+  }
+
   /** Wait as instructed, but never beyond the total retry budget. */
   private async wait(ms: number): Promise<void> {
     if (this.totalWaitMs + ms > MAX_TOTAL_WAIT_MS) {
@@ -282,13 +314,20 @@ export class MatterClient {
     await this.sleepImpl(ms);
   }
 
-  /** Keep request starts under both the per-second burst and per-minute sustained limits. */
+  /** Pace evenly, and honor the server's quota before starting another request. */
   private async pace(): Promise<void> {
     const now = Date.now();
-    while (this.recentStarts.length > 0 && now - this.recentStarts[0]! > 60_000) {
+    while (this.recentStarts.length > 0 && now - this.recentStarts[0]! >= 60_000) {
       this.recentStarts.shift();
     }
-    let delay = 0;
+    // Normal quota pacing is not a failed-request retry, but an individual server
+    // wait is still bounded. Never truncate a longer wait and send prematurely.
+    let delay = Math.max(0, this.quotaNextStart - now);
+    if (delay > MAX_TOTAL_WAIT_MS) {
+      throw new MatterApiError(
+        `Matter quota wait exceeds the ${MAX_TOTAL_WAIT_MS / 1000}s limit; refusing to request early`,
+      );
+    }
     const last = this.recentStarts[this.recentStarts.length - 1];
     if (last !== undefined) delay = Math.max(delay, last + MIN_INTERVAL_MS - now);
     if (this.recentStarts.length >= SUSTAINED_LIMIT_PER_MINUTE) {
