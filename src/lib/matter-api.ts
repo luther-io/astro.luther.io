@@ -82,7 +82,7 @@ export type MatterTag = z.infer<typeof matterTagSchema>;
 export type MatterItem = z.infer<typeof matterItemSchema>;
 export type MatterAnnotation = z.infer<typeof matterAnnotationSchema>;
 
-const listEnvelope = <T extends z.ZodTypeAny>(results: T) =>
+const listEnvelope = <T extends z.ZodType>(results: T) =>
   z.object({
     results: z.array(results),
     has_more: z.boolean(),
@@ -165,7 +165,7 @@ export class MatterClient {
     );
   }
 
-  private async paginate<T extends z.ZodTypeAny>(
+  private async paginate<T extends z.ZodType>(
     path: string,
     params: URLSearchParams,
     schema: T,

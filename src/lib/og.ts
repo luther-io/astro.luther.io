@@ -96,7 +96,7 @@ function footerRow(left: string, right: string) {
 }
 
 /** Compact page card — kicker, title, optional description, attribution footer. */
-export async function generateOgImage(options: OgImageOptions): Promise<Buffer> {
+export async function generateOgImage(options: OgImageOptions): Promise<Uint8Array<ArrayBuffer>> {
   const {
     title,
     description,
@@ -236,7 +236,7 @@ export async function generateOgImage(options: OgImageOptions): Promise<Buffer> 
     },
   );
 
-  return await sharp(Buffer.from(svg)).png().toBuffer();
+  return new Uint8Array(await sharp(Buffer.from(svg)).png().toBuffer());
 }
 
 export interface ProfileOgOptions {
@@ -246,7 +246,9 @@ export interface ProfileOgOptions {
 }
 
 /** Homepage/default OG card: name + blurb + "Website Homepage" label, text only. */
-export async function generateProfileOgImage(options: ProfileOgOptions): Promise<Buffer> {
+export async function generateProfileOgImage(
+  options: ProfileOgOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
   const { name, category, tagline } = options;
   const fonts = await loadFonts();
 
@@ -313,5 +315,5 @@ export async function generateProfileOgImage(options: ProfileOgOptions): Promise
     },
   );
 
-  return await sharp(Buffer.from(svg)).png().toBuffer();
+  return new Uint8Array(await sharp(Buffer.from(svg)).png().toBuffer());
 }

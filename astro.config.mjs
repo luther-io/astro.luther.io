@@ -13,6 +13,18 @@ export default defineConfig({
   compressHTML: true, // keep v6 whitespace behavior (v7 default is 'jsx')
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rolldownOptions: {
+        // Astro marks MDX propagated-asset modules with a "use astro:head-inject" directive
+        // that it reads itself; Rolldown's warning about it is noise.
+        onLog(level, log, defaultHandler) {
+          if (log.code === "MODULE_LEVEL_DIRECTIVE" && log.message.includes("astro:head-inject")) {
+            return;
+          }
+          defaultHandler(level, log);
+        },
+      },
+    },
   },
   integrations: [
     sitemap({
