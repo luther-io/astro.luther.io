@@ -301,6 +301,23 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   rendered. **API failures are fatal** — a missing token, 401, exhausted retries, or malformed data
   fails the build so the previous deploy stays live. There is no stale-cache fallback by design.
   Cloudflare builds on push to `main`; `MATTER_API_TOKEN` must be set as a build secret there.
+- **The `links` loader revalidates annotations, it does not refetch them.** Items are always listed
+  in full every run, so untagging or deleting one still drops it immediately. But Matter defines an
+  item's `updated_at` as the last change to the item _or its associated data_, annotations included,
+  so an unchanged `updated_at` proves the annotations are unchanged and the per-item annotations
+  request is skipped. That request is the whole cost: 86 requests and ~57s for 84 links, paced under
+  Matter's rate limit, versus ~2s when nothing changed. The cache lives in the collection's `meta`
+  store under `annotation-cache` (`src/lib/matter-loader.ts`), keyed by item ID and holding Matter's
+  raw `updated_at` string — compare it verbatim, never as a parsed `Date`, which round-trips to a
+  different format. It is rebuilt from the items seen each run, so dropped items evict themselves,
+  and written only after the run validates, so a failed build never poisons the next one. This does
+  not weaken the fatal-on-failure rule above: cached annotations are only used for items the live
+  item list just confirmed, never as a fallback when the API fails. The store lives in
+  `node_modules/.astro/data-store.json` (**not** the `.astro/` directory, which holds generated
+  types and a stale copy), so Cloudflare always starts cold and does a full sync — meaning a change
+  to the annotation shape can only ever affect a local preview. There is deliberately no cache
+  version constant; `rm -rf node_modules/.astro` is the fix. See
+  `docs/plans/2026-09-20-matter-incremental-sync.md`.
 - **Node 26 is required, and the `.nvmrc` pin guards production.** Node ≤24 defaults
   `autoSelectFamilyAttemptTimeout` to 250ms, which is shorter than micro.blog's ~250–500ms connect;
   Node then abandons the working IPv4 connection, falls through to an unreachable IPv6 address, and
