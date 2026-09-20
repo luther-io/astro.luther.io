@@ -106,6 +106,35 @@ function retryDelay(header: string | null, attempt: number): number {
   return 1000 * 2 ** (attempt - 1);
 }
 
+function networkFailureReason(error: unknown): string {
+  if (error instanceof Error && ["AbortError", "TimeoutError"].includes(error.name)) {
+    return "request timed out";
+  }
+
+  const cause =
+    error instanceof Error && error.cause && typeof error.cause === "object"
+      ? error.cause
+      : undefined;
+  const code = cause && "code" in cause ? cause.code : undefined;
+  switch (code) {
+    case "ENOTFOUND":
+      return "DNS lookup failed for micro.blog";
+    case "EAI_AGAIN":
+      return "DNS lookup temporarily failed for micro.blog";
+    case "ECONNREFUSED":
+      return "connection refused by micro.blog";
+    case "ECONNRESET":
+      return "connection reset by micro.blog";
+    case "ETIMEDOUT":
+    case "UND_ERR_CONNECT_TIMEOUT":
+      return "connection to micro.blog timed out";
+    case "UND_ERR_HEADERS_TIMEOUT":
+      return "micro.blog did not respond in time";
+    default:
+      return "network request failed";
+  }
+}
+
 export function microblogBookshelvesLoader(options: MicroblogLoaderOptions = {}): Loader {
   return {
     name: "microblog-bookshelves",
@@ -119,6 +148,8 @@ export function microblogBookshelvesLoader(options: MicroblogLoaderOptions = {})
       let totalWaitMs = 0;
 
       async function getJson(url: string): Promise<unknown> {
+        const path = new URL(url).pathname;
+        let lastFailure = "network request failed";
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
           let response: Response | undefined;
           try {
@@ -127,8 +158,9 @@ export function microblogBookshelvesLoader(options: MicroblogLoaderOptions = {})
               signal: AbortSignal.timeout(20_000),
               redirect: "error",
             });
-          } catch {
-            // Network errors and timeouts are retried; do not log credentials or raw errors.
+          } catch (error) {
+            // Use a safe diagnosis; raw errors may include implementation details.
+            lastFailure = networkFailureReason(error);
           }
           if (response?.ok) {
             try {
@@ -145,9 +177,14 @@ export function microblogBookshelvesLoader(options: MicroblogLoaderOptions = {})
           if (status !== undefined && status !== 429 && status < 500) {
             throw new Error(`Micro.blog bookshelf request failed (HTTP ${status}).`);
           }
+          if (status === 429) {
+            lastFailure = "rate limited (HTTP 429)";
+          } else if (status !== undefined) {
+            lastFailure = `server error (HTTP ${status})`;
+          }
           if (attempt === MAX_ATTEMPTS) {
             throw new Error(
-              `Micro.blog bookshelf request failed after ${MAX_ATTEMPTS} attempts (${status ?? "network error"}).`,
+              `Micro.blog ${path} request failed after ${MAX_ATTEMPTS} attempts: ${lastFailure}.`,
             );
           }
           const delay = retryDelay(response?.headers.get("Retry-After") ?? null, attempt);
@@ -156,7 +193,7 @@ export function microblogBookshelvesLoader(options: MicroblogLoaderOptions = {})
           }
           totalWaitMs += delay;
           logger.warn(
-            `Micro.blog bookshelf request failed; retrying in ${Math.ceil(delay / 1000)}s.`,
+            `Micro.blog ${path} request failed: ${lastFailure}; retrying in ${Math.ceil(delay / 1000)}s.`,
           );
           await sleep(delay);
         }

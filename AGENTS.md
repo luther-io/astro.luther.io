@@ -12,7 +12,7 @@ server islands, SSR, and on-request rendering are not available. Anything that l
 ## Build & Dev Commands
 
 ```bash
-pnpm install           # Install dependencies (pnpm 10.28.2, Node v24.13.0 — see .nvmrc)
+pnpm install           # Install dependencies (pnpm 10.28.2, Node v26.9.0 — see .nvmrc)
 pnpm run dev           # Start dev server at localhost:4321
 pnpm run build         # astro build → ./dist/, then astro check --noSync (type check)
 pnpm run preview       # Preview production build locally
@@ -301,6 +301,12 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   rendered. **API failures are fatal** — a missing token, 401, exhausted retries, or malformed data
   fails the build so the previous deploy stays live. There is no stale-cache fallback by design.
   Cloudflare builds on push to `main`; `MATTER_API_TOKEN` must be set as a build secret there.
+- **Node 26 is required, and the `.nvmrc` pin guards production.** Node ≤24 defaults
+  `autoSelectFamilyAttemptTimeout` to 250ms, which is shorter than micro.blog's ~250–500ms connect;
+  Node then abandons the working IPv4 connection, falls through to an unreachable IPv6 address, and
+  fails with `ETIMEDOUT` in ~0.27s — roughly half the time, failing the build. Node 26 raised the
+  default to 500ms; it was never backported to 24.x. Cloudflare Workers Builds defaults to Node
+  24.18.0 and reads `.nvmrc`, so **do not lower that pin** without expecting flaky deploys.
 - New pages should pass an `image` prop to `BaseLayout` — `MetaData.astro` otherwise falls back to
   the generic `/og.png`.
 - `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.
