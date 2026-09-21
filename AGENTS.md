@@ -70,7 +70,7 @@ Tooling in force — do not introduce alternatives without asking:
 
 ### Naming
 
-- **PascalCase**: `.astro` component files (e.g. `FeedList.astro`)
+- **PascalCase**: `.astro` component files (e.g. `EntryList.astro`)
 - **camelCase**: variables, functions, TypeScript files (e.g. `feed.ts`, `og-fonts.ts`)
 - **kebab-case**: URL slugs, content filenames
 
@@ -159,7 +159,7 @@ Article images live beside the content in `src/content/articles/images/`.
 ### Routing
 
 - `/[...page].astro`, `/articles/[...page].astro`, `/links/[...page].astro` — paginated feed
-  lists (everything / articles only / links only) rendered by `FeedList.astro` from
+  lists (everything / articles only / links only) rendered by `EntryList.astro` from
   `src/lib/feed.ts`
 - `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
 - `/projects.astro`, `/about.astro`, `/404.astro`
@@ -245,12 +245,17 @@ date sort looks like a no-op and would silently destroy that placement. Spread i
 only to hand it to `paginate()`.
 
 To take a subset, use `onlyArticles()` / `onlyLinks()`, which narrow to the specific variant and
-keep the ordering brand. Do not hand-filter on `item.type`: `orderFeed` and `FeedList` must agree
+keep the ordering brand. Do not hand-filter on `item.type`: `orderFeed` and `EntryList` must agree
 about what a row is, and these helpers are what guarantee it. For articles alone the result is date
 order; for links alone it is Matter queue order.
 
 `src/lib/rss.ts` is the second adapter over the same policy — it derives its link rows from
 `getFeedItems()` rather than re-querying Matter, so RSS queue order is decided in one place.
+
+`EntryList` owns the feed's presentation: the three routes pass `<EntryList feed="all"|"articles"|"links" page={page} />`
+and the component derives its own pivots, range/page labels, pagination hrefs and empty state from
+that pair. Pagination hrefs come from `Section.path` (`src/shared/sections.ts`), never
+`page.url.prev`/`next`, so every link keeps the trailing slash that is the site's canonical form.
 
 ### Section Copy
 

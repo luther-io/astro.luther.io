@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import FeedList from "@components/FeedList.astro";
+import EntryList from "@components/EntryList.astro";
 import { getFeedItems, onlyArticles, type ArticleFeedItem } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
 import { articles, ogImagePath } from "../../shared/sections";
@@ -16,22 +16,6 @@ interface Props {
 }
 
 const { page } = Astro.props;
-
-const start = (page.currentPage - 1) * page.size + 1;
-const end = Math.min(page.currentPage * page.size, page.total);
-const rangeLabel = `${start}–${end} of ${page.total} entries`;
-const pageLabel = `Page ${page.currentPage} of ${page.lastPage}`;
-const basePath = "/articles";
-const pages = Array.from({ length: page.lastPage }, (_, i) => ({
-  n: i + 1,
-  href: i === 0 ? `${basePath}/` : `${basePath}/${i + 1}`,
-  current: page.currentPage === i + 1,
-}));
-const pivots = [
-  { label: "All", href: "/", active: false },
-  { label: "Articles", href: "/articles/", active: true },
-  { label: "Links", href: "/links/", active: false },
-];
 ---
 
 <BaseLayout
@@ -55,13 +39,5 @@ const pivots = [
         </div>
     </section>
 
-    <FeedList
-        items={page.data}
-        pivots={pivots}
-        rangeLabel={rangeLabel}
-        pageLabel={pageLabel}
-        prevHref={page.url.prev}
-        nextHref={page.url.next}
-        pages={pages}
-    />
+            <EntryList feed="articles" page={page} />
 </BaseLayout>
