@@ -252,6 +252,11 @@ order; for links alone it is Matter queue order.
 `src/lib/rss.ts` is the second adapter over the same policy — it derives its link rows from
 `getFeedItems()` rather than re-querying Matter, so RSS queue order is decided in one place.
 
+`EntryList` owns the feed's presentation: the three routes pass `<EntryList feed="all"|"articles"|"links" page={page} />`
+and the component derives its own pivots, range/page labels, pagination hrefs and empty state from
+that pair. Pagination hrefs come from `Section.path` (`src/shared/sections.ts`), never
+`page.url.prev`/`next`, so every link keeps the trailing slash that is the site's canonical form.
+
 ### Section Copy
 
 `src/shared/sections.ts` holds the strings each section's page **and** its OG card both need:
