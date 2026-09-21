@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import BookCard from "@components/BookCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { absoluteUrl } from "../lib/urls";
+import { books, ogImagePath } from "../shared/sections";
 
 const shelves = (await getCollection("bookshelves")).sort((a, b) => a.data.position - b.data.position);
 const emptyMessages = {
@@ -13,16 +14,16 @@ const emptyMessages = {
 ---
 
 <BaseLayout
-    title="My Bookshelf | Vidyut Luther"
-    description="What I'm reading, what I've read, and what's next on my bookshelf."
-    image={absoluteUrl("/books/og.png")}
+    title={books.pageTitle}
+    description={books.description}
+    image={absoluteUrl(ogImagePath(books))}
 >
     <main id="main-content">
         <section class="bg-surface border-b-2 border-divider">
             <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
-                <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">The bookshelf</p>
-                <h1 class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]">Books</h1>
-                <p class="m-0 text-base max-w-[52ch] text-neutral-700">What I'm reading, what I've read, and what's next.</p>
+                <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">{books.kicker}</p>
+                <h1 class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]">{books.heading}</h1>
+                <p class="m-0 text-base max-w-[52ch] text-neutral-700">{books.blurb}</p>
                 {shelves.length > 0 && (
                     <nav aria-label="Bookshelves" class="flex flex-wrap gap-x-6 gap-y-3 mt-7">
                         {shelves.map(({ data }) => (

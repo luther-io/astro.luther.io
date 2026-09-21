@@ -1,11 +1,10 @@
-import { generateProfileOgImage } from "../lib/og";
+import { profileOgImageResponse } from "../lib/og";
+import { home } from "../shared/sections";
 
-export async function GET() {
-  const buffer = await generateProfileOgImage({
+export function GET(): Promise<Response> {
+  return profileOgImageResponse({
     name: "Vidyut Luther",
-    category: "Articles & Links",
-    tagline: "Thoughts on AI, Agentic Engineering, and other random things.",
+    category: home.cardKicker,
+    tagline: home.blurb,
   });
-
-  return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }

@@ -15,7 +15,7 @@ interface PageLink {
 }
 
 interface Props {
-  items: FeedItem[];
+  items: readonly FeedItem[];
   pivots: Pivot[];
   rangeLabel: string;
   pageLabel: string;
@@ -110,8 +110,8 @@ const {
                             >
                                 <a
                                     href={item.href}
-                                    target={item.external ? "_blank" : undefined}
-                                    rel={item.external ? "noopener" : undefined}
+                                    target={item.type === "link" ? "_blank" : undefined}
+                                    rel={item.type === "link" ? "noopener" : undefined}
                                     class="no-underline text-ink hover:text-accent-700"
                                 >
                                     {item.title}
@@ -130,7 +130,8 @@ const {
                                 ) : null
                             }
                             {
-                                item.annotations?.map((annotation) => (
+                                item.type === "link" &&
+                                item.annotations.map((annotation) => (
                                     <div class="mt-3.5 max-w-[72ch]">
                                         {annotation.highlight ? (
                                             <blockquote class="m-0 mb-2 pl-4 border-l-2 border-accent-300 text-[15px] leading-[1.6] text-neutral-700 whitespace-pre-line text-pretty">
