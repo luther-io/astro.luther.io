@@ -1,10 +1,10 @@
-import { generateOgImage } from "../../lib/og";
+import { ogImageResponse } from "../../lib/og";
+import { books } from "../../shared/sections";
 
-export async function GET(): Promise<Response> {
-  const buffer = await generateOgImage({
-    title: "Books",
-    description: "What I'm reading, what I've read, and what's next.",
-    category: "luther.io/books",
+export function GET(): Promise<Response> {
+  return ogImageResponse({
+    title: books.heading,
+    description: books.blurb,
+    category: books.cardKicker,
   });
-  return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }

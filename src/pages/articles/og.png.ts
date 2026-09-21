@@ -1,13 +1,13 @@
 import { getCollection } from "astro:content";
-import { generateOgImage } from "../../lib/og";
+import { ogImageResponse } from "../../lib/og";
+import { articles } from "../../shared/sections";
 
-export async function GET() {
-  const articles = await getCollection("articles");
-  const buffer = await generateOgImage({
-    title: "Articles",
-    description: "One stream, newest first.",
-    category: "luther.io/articles",
-    count: { value: String(articles.length), label: "Articles" },
+export async function GET(): Promise<Response> {
+  const entries = await getCollection("articles");
+  return ogImageResponse({
+    title: articles.heading,
+    description: articles.blurb,
+    category: articles.cardKicker,
+    count: { value: entries.length, label: articles.countLabel ?? articles.heading },
   });
-  return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }

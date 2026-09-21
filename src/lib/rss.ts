@@ -1,6 +1,7 @@
 import type { RSSFeedItem } from "@astrojs/rss";
 import { getCollection } from "astro:content";
-import { describeLink, orderFeed, type LinkPosition } from "./links";
+import { getFeedItems, onlyLinks, type LinkFeedItem } from "./feed";
+import { describeLink, orderFeed, type QueuePlacement } from "./links";
 
 const byDateDesc = (a: RSSFeedItem, b: RSSFeedItem): number =>
   (b.pubDate?.valueOf() ?? 0) - (a.pubDate?.valueOf() ?? 0);
@@ -23,49 +24,44 @@ export async function getWritingItems(): Promise<RSSFeedItem[]> {
     .sort(byDateDesc);
 }
 
-interface LinkRssItem {
+/** One linklog entry as an RSS item, pointing at the external URL. */
+function linkRssItem(link: LinkFeedItem): RSSFeedItem {
+  return {
+    title: `→ ${link.title}`,
+    pubDate: link.date,
+    description: describeLink(link.description, link.domain, link.annotations),
+    link: link.href,
+    categories: ["link", link.domain],
+  };
+}
+
+/** An RSS item plus the queue placement `orderFeed` needs; `undefined` for writing. */
+interface RssEntry {
   item: RSSFeedItem;
-  position: { id: string; position: LinkPosition };
+  placement: QueuePlacement | undefined;
 }
 
-/** Linkblog entries in Matter queue order, pointing at the external URL. */
-async function getLinkRssItems(): Promise<LinkRssItem[]> {
-  const links = await getCollection("links");
-  return links.map(
-    (entry): LinkRssItem => ({
-      position: { id: entry.id, position: entry.data.position },
-      item: {
-        title: `→ ${entry.data.title}`,
-        pubDate: entry.data.date,
-        description: describeLink(
-          entry.data.description,
-          entry.data.domain,
-          entry.data.annotations,
-        ),
-        link: entry.data.url,
-        categories: ["link", entry.data.domain],
-      },
-    }),
-  );
-}
-
-/** Linkblog entries in Matter queue order (pubDate is Matter `updated_at`). */
-export async function getLinkItems(): Promise<RSSFeedItem[]> {
-  const links = await getLinkRssItems();
-  return orderFeed(
-    links,
-    (link) => link.item.pubDate ?? new Date(0),
-    (link) => link.position,
-  ).map((link) => link.item);
-}
-
-/** Everything the homepage shows, in the same order as the homepage. */
+/**
+ * The combined feed, in the same order as the homepage.
+ *
+ * Not identical *contents*: this includes projects, which the homepage feed does not.
+ * Link rows come from `getFeedItems`, so their queue order is the homepage's, decided
+ * in one place rather than recomputed here.
+ */
 export async function getAllItems(): Promise<RSSFeedItem[]> {
-  const [writing, links] = await Promise.all([getWritingItems(), getLinkRssItems()]);
-  const writingEntries = writing.map((item) => ({ item, position: undefined }));
+  const [writing, feed] = await Promise.all([getWritingItems(), getFeedItems()]);
+
+  const entries: RssEntry[] = [
+    ...writing.map((item) => ({ item, placement: undefined })),
+    ...onlyLinks(feed).map((link) => ({
+      item: linkRssItem(link),
+      placement: { id: link.id, position: link.position },
+    })),
+  ];
+
   return orderFeed(
-    [...writingEntries, ...links],
+    entries,
     (entry) => entry.item.pubDate ?? new Date(0),
-    (entry) => entry.position,
+    (entry) => entry.placement,
   ).map((entry) => entry.item);
 }

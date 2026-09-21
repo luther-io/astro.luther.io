@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
 import { absoluteUrl } from "../lib/urls";
+import { ogImagePath, projects as section } from "../shared/sections";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
@@ -10,9 +11,9 @@ const projects = (await getCollection("projects")).sort(
 ---
 
 <BaseLayout
-    title="Projects that I'm working on | Vid Luther"
-    description="Side projects and experiments I'm tinkering with."
-    image={absoluteUrl("/projects/og.png")}
+    title={section.pageTitle}
+    description={section.description}
+    image={absoluteUrl(ogImagePath(section))}
 >
     <section class="bg-surface border-b-2 border-divider">
         <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
@@ -25,7 +26,7 @@ const projects = (await getCollection("projects")).sort(
                 Projects
             </h1>
             <p class="m-0 text-base max-w-[52ch] text-muted">
-                Things I'm tinkering with, building, and experimenting on.
+                {section.blurb}
             </p>
         </div>
     </section>

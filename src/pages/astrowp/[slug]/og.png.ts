@@ -1,31 +1,20 @@
-import { generateOgImage } from "../../../lib/og";
+import { ogImageResponse } from "../../../lib/og";
 import { stripHtml } from "../../../lib/content-utils";
 import type { WPContent } from "../../../lib/wp-types";
 import { fetchAllWPContent } from "../../../lib/wp-types";
 
-export const prerender = true;
-
-interface AstroContext {
-  props: {
-    content: WPContent;
-  };
+interface Props {
+  params: { slug: string };
+  props: { content: WPContent };
 }
 
-export async function GET({ props }: AstroContext) {
+export function GET({ props }: Props): Promise<Response> {
   const { content } = props;
-
-  if (!content) {
-    return new Response("Content not found", { status: 404 });
-  }
-
-  const description = stripHtml(content.excerpt.rendered).slice(0, 100);
-
-  const buffer = await generateOgImage({
+  return ogImageResponse({
     title: content.title.rendered,
-    description,
+    description: stripHtml(content.excerpt.rendered).slice(0, 100),
     category: "AstroWP",
   });
-  return new Response(buffer, { headers: { "Content-Type": "image/png" } });
 }
 
 export async function getStaticPaths() {
