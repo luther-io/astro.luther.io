@@ -168,14 +168,15 @@ Article images live beside the content in `src/content/articles/images/`.
   excluded from the sitemap
 - `/rss.xml.ts` (articles + links), `/articles/rss.xml.ts` (articles only), `/llms.txt.ts`,
   `/llms-full.txt.ts`, `/vidluther-resume.md`
-- OG image endpoints mirror the routes: `/og.png.ts`, `/articles/og.png.ts`,
-  `/articles/[slug]/og.png.ts`, `/projects/og.png.ts`, `/projects/[id]/og.png.ts`,
-  `/links/og.png.ts`, `/astrowp/[slug]/og.png.ts`
+- OG image endpoints mirror the routes — nine of them: `/og.png.ts`, `/about/og.png.ts`,
+  `/articles/og.png.ts`, `/articles/[slug]/og.png.ts`, `/projects/og.png.ts`,
+  `/projects/[id]/og.png.ts`, `/links/og.png.ts`, `/books/og.png.ts`, `/astrowp/[slug]/og.png.ts`
 
 ### Navigation & Social Links
 
 All nav and social links are centralised in `src/shared/links.js`. Edit there to update everywhere —
-`Footer`, `Nav`, and the `Person` JSON-LD `sameAs` array all read from it.
+`Footer`, `Nav`, and the `Person` JSON-LD `sameAs` array all read from it. Per-section page and card
+copy lives alongside it in `src/shared/sections.ts` (see **Section Copy**).
 
 ### SEO & Structured Data
 
@@ -211,9 +212,58 @@ function generateAccentColor(title: string) {
 
 ### OG Images
 
-Shared generator in `src/lib/og.ts` using Satori + Sharp, 1200×630. Fonts are **JetBrains Mono and
-Source Serif 4** TTFs bundled in `src/lib/fonts/`, loaded through a module-level cache in
-`src/lib/og-fonts.ts`. Each content type has a thin `og.png.ts` wrapper page.
+Shared generator in `src/lib/og.ts` using Satori + Sharp. The font is **Archivo** — latin-subset
+`.woff` files bundled in `src/lib/fonts/` at weights 400/600/800, loaded through a module-level
+cache in `src/lib/og-fonts.ts`. Non-latin titles render as blank glyphs rather than throwing.
+
+Every card goes through one internal `renderCard()`, so the frame, the canvas size, the font set
+and the PNG encode are decided once. Two card shapes are exposed: `generateOgImage` (kicker, title,
+optional description, optional big count) and `generateProfileOgImage` (the homepage name card).
+
+**Endpoints return the response, they do not build it.** Call `ogImageResponse()` or
+`profileOgImageResponse()` from `src/lib/og.ts`; an `og.png.ts` file should contain card data and
+nothing else — no `new Response`, no `Content-Type`, no `prerender`. Dimensions live in
+`src/lib/og-format.ts` (`OG_IMAGE_WIDTH`/`HEIGHT`/`CONTENT_TYPE`), which `MetaData.astro` imports so
+the advertised `og:image:width`/`height` cannot drift from what is rendered. That module is separate
+from `og.ts` purely to keep satori and sharp out of every page's module graph.
+
+Card copy comes from `src/shared/sections.ts` — see **Section copy** below. `titleSize` also scales
+the title's clamp height (`titleSize * 3.3`), so lowering it reduces how many lines survive.
+
+### The Feed
+
+`src/lib/feed.ts` owns what a feed row is. `FeedItem` is a **discriminated union** on `type` —
+`ArticleFeedItem` (local `href`, `readMinutes`) or `LinkFeedItem` (external `href`, `domain`,
+`annotations`, Matter `position`). Link-only fields live on the link variant, so an item cannot
+carry them without being a link. Build items only through `getFeedItems()`.
+
+**Ordering is part of the type.** `getFeedItems()` returns `Ordered<FeedItem>` (`src/lib/links.ts`),
+a branded readonly array, because the sequence is _not_ plain date order: `orderFeed` places
+everything by date, then refills the link slots in Matter queue order so links never reshuffle when
+their `updated_at` changes. `Ordered` is readonly precisely so `.sort()` is a compile error — a
+date sort looks like a no-op and would silently destroy that placement. Spread it (`[...items]`)
+only to hand it to `paginate()`.
+
+To take a subset, use `onlyArticles()` / `onlyLinks()`, which narrow to the specific variant and
+keep the ordering brand. Do not hand-filter on `item.type`: `orderFeed` and `FeedList` must agree
+about what a row is, and these helpers are what guarantee it. For articles alone the result is date
+order; for links alone it is Matter queue order.
+
+`src/lib/rss.ts` is the second adapter over the same policy — it derives its link rows from
+`getFeedItems()` rather than re-querying Matter, so RSS queue order is decided in one place.
+
+### Section Copy
+
+`src/shared/sections.ts` holds the strings each section's page **and** its OG card both need:
+`pageTitle`, `description`, `heading`, `blurb`, `cardKicker`, optional `kicker` and `countLabel`,
+plus `path` and `ogImagePath()`. These used to be typed twice — once in the page, once in
+`og.png.ts` — and had already drifted apart on books, projects and about.
+
+Two deliberate distinctions: `kicker` is the page's editorial label while `cardKicker` names the URL
+on the card (they coincide only by chance, and projects computes its page label from a count, so it
+has no `kicker`); `description` is the meta description while `blurb` is the on-page and on-card
+one-liner. `/about` is not a section entry — its card reads the `pages` collection, the same source
+its page reads.
 
 ### Tailwind CSS
 
@@ -221,13 +271,18 @@ Tailwind v4 loaded via the `@tailwindcss/vite` plugin (not PostCSS). Design toke
 `@theme {}` block in `src/styles/global.css` — that file is the source of truth:
 
 ```
---font-display: "JetBrains Mono"     --color-bg: #ffffff
---font-body:    "Source Serif 4"     --color-text: #1a1a1a
-                                     --color-surface: #f0ede8
---color-accent: #c44d2b              --color-surface-raised: #e8e4dd
---color-accent-hover: #a83d22        --color-border-subtle: #e0dcd5
---color-muted: #6b6b6b               --color-tag-bg: #e8e4dd
+--font-display / --font-body /        --color-bg: #f3f2f2
+--font-accent  / --font-heading:      --color-surface: #eae9e9
+  all "Archivo", system-ui, sans-serif --color-ink: #201e1d
+
+--color-accent: #ec3013               --color-accent-100…900 ramp
+--color-divider: ink @ 40%             --color-neutral-100…900 ramp
+--color-muted:   ink @ 55%
 ```
+
+`--color-text`, `--color-surface-raised`, `--color-border-subtle`, `--color-accent-hover` and
+`--color-tag-bg` are **legacy aliases**, kept only so the untouched `/astrowp` demo pages still
+render. Don't reach for them in new code.
 
 `@tailwindcss/typography`, `/forms`, and `/container-queries` are in `package.json` but **not
 loaded** — v4 requires an `@plugin` directive in CSS and `global.css` has none. Prose styling is
@@ -328,9 +383,10 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   the generic `/og.png`.
 - `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.
 - `src/lib/` has no path alias — always use relative imports.
-- `rss.xml.ts` concatenates articles and projects after sorting each separately, so the combined
-  feed is not in date order. `BaseLayout` also advertises it as `application/atom+xml` though it is
-  RSS 2.0.
+- **`/rss.xml` carries projects; the homepage feed does not.** `getAllItems` composes
+  `getWritingItems()` (articles **+ projects**) with the links from `getFeedItems()`, so the
+  combined feed is in the homepage's _order_ but not its _contents_. Both feeds are correctly
+  sorted and correctly declared `application/rss+xml`.
 - Plans live in `docs/plans/YYYY-MM-DD-<feature-name>.md`. One file per feature.
 
 ### Known cruft — safe to ignore, safe to delete
