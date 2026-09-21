@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import FeedList from "@components/FeedList.astro";
+import EntryList from "@components/EntryList.astro";
 import { getFeedItems, onlyLinks, type LinkFeedItem } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
 import { links, ogImagePath } from "../../shared/sections";
@@ -65,7 +65,7 @@ const pivots = [
                 </div>
             </section>
         ) : (
-            <FeedList
+            <EntryList
                 items={page.data}
                 pivots={pivots}
                 rangeLabel={rangeLabel}
