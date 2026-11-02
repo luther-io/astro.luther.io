@@ -16,14 +16,14 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/mdx": "^8.0.1",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.1.2",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/og": "^0.6.8",
-    "astro": "^7.3.3",
+    "astro": "^7.4.4",
     "astro-robots-txt": "^1.0.0",
     "dotenv": "^16.6.1",
     "rss-parser": "^3.13.0",
@@ -38,5 +38,5 @@
     "oxfmt": "^0.27.0",
     "oxlint": "latest"
   },
-  "packageManager": "pnpm@10.28.2"
+  "packageManager": "pnpm@12.16.1"
 }
