@@ -1,6 +1,5 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import robotsTxt from "astro-robots-txt";
 import tailwindcss from "@tailwindcss/vite";
 
 import mdx from "@astrojs/mdx";
@@ -30,7 +29,6 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.includes("/astrowp/"),
     }),
-    robotsTxt(),
     mdx(),
   ],
   markdown: {
