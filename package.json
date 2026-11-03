@@ -35,7 +35,7 @@
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
-    "oxfmt": "^0.27.0",
+    "oxfmt": "^0.75.0",
     "oxlint": "latest"
   },
   "packageManager": "pnpm@12.16.1"
