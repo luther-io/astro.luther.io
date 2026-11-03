@@ -25,7 +25,7 @@
     "@vercel/og": "^0.6.8",
     "astro": "^7.4.4",
     "astro-robots-txt": "^1.0.0",
-    "dotenv": "^16.6.1",
+    "dotenv": "^18.0.9",
     "rss-parser": "^3.13.0",
     "satori": "^0.19.3",
     "sharp": "^0.35.4",
