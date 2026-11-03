@@ -25,7 +25,7 @@ pnpm-debug.log*
 # editor/AI tool configs
 .codex/
 .claude/
-
+docs/plans/*
 docs/design-handoff/
 # Cloudflare Wrangler local state
 .wrangler
