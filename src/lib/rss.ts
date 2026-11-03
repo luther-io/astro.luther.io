@@ -13,14 +13,12 @@ export async function getWritingItems(): Promise<RSSFeedItem[]> {
     getCollection("projects"),
   ]);
   return [...articles, ...projects]
-    .map(
-      (post): RSSFeedItem => ({
-        title: post.data.title,
-        pubDate: post.data.publishDate,
-        description: post.data.description,
-        link: `/${post.collection}/${post.id}/`,
-      }),
-    )
+    .map((post): RSSFeedItem => ({
+      title: post.data.title,
+      pubDate: post.data.publishDate,
+      description: post.data.description,
+      link: `/${post.collection}/${post.id}/`,
+    }))
     .sort(byDateDesc);
 }
 
