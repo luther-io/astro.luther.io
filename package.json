@@ -22,7 +22,7 @@
     "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/vite": "^4.3.3",
-    "@vercel/og": "^0.6.8",
+    "@vercel/og": "^1.0.3",
     "astro": "^7.4.4",
     "astro-robots-txt": "^1.0.0",
     "dotenv": "^18.0.9",
