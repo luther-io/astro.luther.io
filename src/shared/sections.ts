@@ -31,13 +31,13 @@ export interface Section {
 
 export const home: Section = {
   path: "/",
-  pageTitle: "Vid Luther (Vidyut Luther) — Writing & Links",
+  pageTitle: "Vid Luther (Vidyut Luther) — Writing",
   description:
     "Thoughts on AI, Agentic Engineering, and other random things by Vidyut Luther (Vid Luther).",
   heading: "Vid Luther",
   blurb: "Thoughts on AI, Agentic Engineering, and other random things.",
-  kicker: "Articles & Links",
-  cardKicker: "Articles & Links",
+  kicker: "Writing",
+  cardKicker: "Writing",
 };
 
 export const articles: Section = {
@@ -49,17 +49,6 @@ export const articles: Section = {
   kicker: "luther.io/articles",
   cardKicker: "luther.io/articles",
   countLabel: "Articles",
-};
-
-export const links: Section = {
-  path: "/links/",
-  pageTitle: "Links — Vid Luther",
-  description: "Stuff I found on the internet and made me go Hmmm...",
-  heading: "Links",
-  blurb: "Stuff I found on the internet and made me go Hmmm...",
-  kicker: "luther.io/links",
-  cardKicker: "luther.io/links",
-  countLabel: "Links",
 };
 
 export const projects: Section = {

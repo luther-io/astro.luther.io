@@ -1,65 +1,42 @@
 import type { RSSFeedItem } from "@astrojs/rss";
 import { getCollection } from "astro:content";
-import { getFeedItems, onlyLinks, type LinkFeedItem } from "./feed";
-import { describeLink, orderFeed, type QueuePlacement } from "./links";
+import { assertUniqueArticleSlugs } from "./feed";
 
 const byDateDesc = (a: RSSFeedItem, b: RSSFeedItem): number =>
   (b.pubDate?.valueOf() ?? 0) - (a.pubDate?.valueOf() ?? 0);
 
-/** Articles + projects, newest first, linking to their luther.io pages. */
+/** All articles (local + Micro.blog) and projects, newest first, linking to luther.io pages. */
 export async function getWritingItems(): Promise<RSSFeedItem[]> {
-  const [articles, projects] = await Promise.all([
+  const [articles, microblogPosts, projects] = await Promise.all([
     getCollection("articles"),
+    getCollection("microblogPosts"),
     getCollection("projects"),
   ]);
-  return [...articles, ...projects]
-    .map((post): RSSFeedItem => ({
-      title: post.data.title,
-      pubDate: post.data.publishDate,
-      description: post.data.description,
-      link: `/${post.collection}/${post.id}/`,
-    }))
-    .sort(byDateDesc);
+
+  assertUniqueArticleSlugs(
+    articles.map((entry) => entry.id),
+    microblogPosts.map((entry) => entry.id),
+  );
+
+  const localWritingItems: RSSFeedItem[] = [...articles, ...projects].map((post) => ({
+    title: post.data.title,
+    pubDate: post.data.publishDate,
+    description: post.data.description,
+    link: `/${post.collection}/${post.id}/`,
+  }));
+
+  const microblogItems: RSSFeedItem[] = microblogPosts.map((post) => ({
+    title: post.data.title,
+    pubDate: post.data.publishDate,
+    description: post.data.description,
+    link: `/articles/${post.id}/`,
+    ...(post.data.tags.length > 0 ? { categories: post.data.tags } : {}),
+  }));
+
+  return [...localWritingItems, ...microblogItems].sort(byDateDesc);
 }
 
-/** One linklog entry as an RSS item, pointing at the external URL. */
-function linkRssItem(link: LinkFeedItem): RSSFeedItem {
-  return {
-    title: `→ ${link.title}`,
-    pubDate: link.date,
-    description: describeLink(link.description, link.domain, link.annotations),
-    link: link.href,
-    categories: ["link", link.domain],
-  };
-}
-
-/** An RSS item plus the queue placement `orderFeed` needs; `undefined` for writing. */
-interface RssEntry {
-  item: RSSFeedItem;
-  placement: QueuePlacement | undefined;
-}
-
-/**
- * The combined feed, in the same order as the homepage.
- *
- * Not identical *contents*: this includes projects, which the homepage feed does not.
- * Link rows come from `getFeedItems`, so their queue order is the homepage's, decided
- * in one place rather than recomputed here.
- */
-export async function getAllItems(): Promise<RSSFeedItem[]> {
-  const [writing, feed] = await Promise.all([getWritingItems(), getFeedItems()]);
-
-  const entries: RssEntry[] = [
-    ...writing.map((item) => ({ item, placement: undefined })),
-    ...onlyLinks(feed).map((link) => ({
-      item: linkRssItem(link),
-      placement: { id: link.id, position: link.position },
-    })),
-  ];
-
-  return orderFeed(
-    entries,
-    (entry) => entry.item.pubDate ?? new Date(0),
-    (entry) => entry.placement,
-  ).map((entry) => entry.item);
+/** The combined site feed: all articles (local + Micro.blog) and projects, newest first. */
+export function getAllItems(): Promise<RSSFeedItem[]> {
+  return getWritingItems();
 }

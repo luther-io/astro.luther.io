@@ -1,13 +1,17 @@
 import { defineCollection, reference } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
-import { linkSchema, matterLinksLoader } from "./lib/matter-loader";
 import { bookshelfSchema, microblogBookshelvesLoader } from "./lib/microblog-loader";
+import { microblogPostSchema, microblogPostsLoader } from "./lib/microblog-posts-loader";
 
 export const collections = {
   bookshelves: defineCollection({
     loader: microblogBookshelvesLoader(),
     schema: bookshelfSchema,
+  }),
+  microblogPosts: defineCollection({
+    loader: microblogPostsLoader(),
+    schema: microblogPostSchema,
   }),
   articles: defineCollection({
     loader: glob({
@@ -52,9 +56,5 @@ export const collections = {
       img: z.string().optional(),
       img_alt: z.string().optional(),
     }),
-  }),
-  links: defineCollection({
-    loader: matterLinksLoader(),
-    schema: linkSchema,
   }),
 };

@@ -1,40 +1,72 @@
 ---
 export const prerender = true;
 
-import {
-    type CollectionEntry,
-    getCollection,
-    getEntry,
-    render,
-} from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import RelatedArticles from "@components/RelatedArticles.astro";
 import { getReadingTime, formatDate } from "../../lib/content-utils";
+import { assertUniqueArticleSlugs } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
 
-interface Props {
-    entry: CollectionEntry<"articles">;
-}
+type Props =
+    | {
+          source: "local";
+          entry: CollectionEntry<"articles">;
+      }
+    | {
+          source: "microblog";
+          entry: CollectionEntry<"microblogPosts">;
+      };
 
 export async function getStaticPaths() {
-    const articles = await getCollection("articles");
-    return articles.map((entry) => ({
-        params: { id: entry.id },
-        props: { entry },
-    }));
+    const [articles, microblogPosts] = await Promise.all([
+        getCollection("articles"),
+        getCollection("microblogPosts"),
+    ]);
+
+    assertUniqueArticleSlugs(
+        articles.map((entry) => entry.id),
+        microblogPosts.map((entry) => entry.id),
+    );
+
+    return [
+        ...articles.map((entry) => ({
+            params: { id: entry.id },
+            props: { source: "local" as const, entry },
+        })),
+        ...microblogPosts.map((entry) => ({
+            params: { id: entry.id },
+            props: { source: "microblog" as const, entry },
+        })),
+    ];
 }
 
-const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
+const props = Astro.props;
+const { entry } = props;
+const { Content, headings } =
+    props.source === "microblog"
+        ? await render(props.entry)
+        : await render(props.entry);
 
-const readingTime = getReadingTime(entry.body ?? "");
-const kicker = `Article · ${formatDate(entry.data.publishDate)} · ${readingTime} min read`;
+const readingTime =
+    props.source === "microblog"
+        ? props.entry.data.readMinutes
+        : getReadingTime(props.entry.body ?? "");
+const isUntitledNote =
+    props.source === "microblog" && !props.entry.data.hasTitle;
+const heading = isUntitledNote
+    ? formatDate(entry.data.publishDate)
+    : entry.data.title;
+const kicker = isUntitledNote
+    ? "Note"
+    : `Article · ${formatDate(entry.data.publishDate)} · ${readingTime} min read`;
 const shareUrl = Astro.url.toString();
 ---
 
 <ContentLayout
     articlePage
     title={entry.data.title}
+    heading={heading}
     description={entry.data.description}
     headings={headings}
     kicker={kicker}
@@ -45,8 +77,6 @@ const shareUrl = Astro.url.toString();
     image={absoluteUrl(`/articles/${entry.id}/og.png`)}
     url={shareUrl}
     schemaType="BlogPosting"
-    secondaryHref="/projects/"
-    secondaryLabel="See the projects"
 >
     <Content />
     <Fragment slot="rail-group">
