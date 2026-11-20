@@ -51,6 +51,17 @@ export const articles: Section = {
   countLabel: "Articles",
 };
 
+export const bookmarks: Section = {
+  path: "/bookmarks/",
+  pageTitle: "Bookmarks — Vid Luther",
+  description: "Links and articles I've bookmarked from around the web.",
+  heading: "Bookmarks",
+  blurb: "Links and articles I've bookmarked from around the web.",
+  kicker: "luther.io/bookmarks",
+  cardKicker: "luther.io/bookmarks",
+  countLabel: "Bookmarks",
+};
+
 export const projects: Section = {
   path: "/projects/",
   pageTitle: "Projects that I'm working on | Vid Luther",

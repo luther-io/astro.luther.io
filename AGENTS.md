@@ -118,7 +118,7 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 ### Content Collections (`src/content.config.ts`)
 
 Three file-backed collections using the Content Layer `glob()` loader with pattern
-`**/[^_]*.{md,mdx}`, plus two API-backed collections with custom loaders:
+`**/[^_]*.{md,mdx}`, plus three API-backed collections with custom loaders:
 
 | Collection       | Base / Source                        | Schema                                                                                                                                                                          |
 | ---------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -126,10 +126,11 @@ Three file-backed collections using the Content Layer `glob()` loader with patte
 | `projects`       | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                                                                   |
 | `pages`          | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                                              |
 | `bookshelves`    | Micro.blog Books API                 | `title`, `type`, `position`, `books[]` — `src/lib/microblog-loader.ts`                                                                                                          |
+| `bookmarks`      | Micro.blog Bookmarks API             | `title`, `url`, `domain`, `date`, optional `summary`, `tags[]`, `position` — `src/lib/microblog-bookmarks-loader.ts`                                                            |
 | `microblogPosts` | Micro.blog Micropub (`mb.luther.io`) | `uid`, `title`, `hasTitle`, `description`, `listExcerpt?`, `publishDate`, `tags[]`, `sourceUrl`, `plainText`, `readMinutes`, `imageCount` — `src/lib/microblog-posts-loader.ts` |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
-`getCollection("microblogPosts")`.
+`getCollection("bookmarks")` / `getCollection("microblogPosts")`.
 
 `bookshelves` is another API-backed collection (`src/lib/microblog-loader.ts`), queried with
 `getCollection("bookshelves")`. Each entry contains a shelf title, type, position, and ordered
@@ -162,14 +163,15 @@ Article images live beside the content in `src/content/articles/images/`.
   posts, newest first) rendered by `EntryList.astro` from `src/lib/feed.ts`
 - `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
 - `/projects.astro`, `/about.astro`, `/404.astro`
+- `/bookmarks/[...page].astro` — paginated Micro.blog bookmarks list (`/bookmarks/`, `/bookmarks/og.png.ts`)
 - `/books.astro` — Micro.blog bookshelf display; `/books/og.png.ts` generates its social image.
 - `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
   excluded from the sitemap
 - `/rss.xml.ts` and `/articles/rss.xml.ts` (both carry local articles, Micro.blog posts, and projects),
   `/llms.txt.ts`, `/llms-full.txt.ts` (both include local articles, Micro.blog posts, and projects),
   `/vidluther-resume.md`
-- OG image endpoints mirror the routes — eight of them: `/og.png.ts`, `/about/og.png.ts`,
-  `/articles/og.png.ts`, `/articles/[slug]/og.png.ts`, `/projects/og.png.ts`,
+- OG image endpoints mirror the routes — nine of them: `/og.png.ts`, `/about/og.png.ts`,
+  `/articles/og.png.ts`, `/articles/[slug]/og.png.ts`, `/bookmarks/og.png.ts`, `/projects/og.png.ts`,
   `/projects/[id]/og.png.ts`, `/books/og.png.ts`, `/astrowp/[slug]/og.png.ts`
 
 ### Navigation & Social Links
@@ -312,8 +314,9 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
-MB_APP_TOKEN                  # Micro.blog app token — REQUIRED by the build (bookshelves and
-                              # microblogPosts loaders). Set as a private Cloudflare build secret. Never PUBLIC_.
+MB_APP_TOKEN                  # Micro.blog app token — REQUIRED by the build (bookshelves,
+                              # bookmarks, and microblogPosts loaders). Set as a private Cloudflare
+                              # build secret. Never PUBLIC_.
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
@@ -333,6 +336,13 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   `Source` link), `RelatedArticles`, generated OG images, `/rss.xml`, `/articles/rss.xml`, `/llms.txt`,
   and `/llms-full.txt` (using sanitized `plainText` in `llms-full.txt`). API, validation, pagination,
   or slug collision errors fail the build.
+- **`bookmarks` is loaded from Micro.blog Bookmarks (`GET /posts/bookmarks`) at build time.** Its
+  loader (`src/lib/microblog-bookmarks-loader.ts`, client in `src/lib/microblog-api.ts`) requires
+  `MB_APP_TOKEN`, paginates in full via `before_id` (newest first by `_microblog.date_favorited`,
+  falling back to `date_published`), decodes HTML entities in bookmark `url`s, and strips private
+  `post_archived_links` reader links when extracting titles from `content_html`. Bookmarks render
+  only at `/bookmarks/` (with `/bookmarks/og.png`) and are excluded from `/`, RSS, and `llms*.txt`.
+  API, pagination, or validation failures fail the build.
 - **Bookshelves refresh on each build**, with no schedule, client-side API calls, or write-back to
   Micro.blog. The loader follows same-endpoint JSON Feed pagination, checks book counts, and
   validates the complete selected shelf set before replacing the store. Missing/invalid tokens,
