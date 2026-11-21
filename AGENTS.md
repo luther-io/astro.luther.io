@@ -118,18 +118,19 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 ### Content Collections (`src/content.config.ts`)
 
 Three file-backed collections using the Content Layer `glob()` loader with pattern
-`**/[^_]*.{md,mdx}`, plus two API-backed collections with custom loaders:
+`**/[^_]*.{md,mdx}`, plus three API-backed collections with custom loaders:
 
-| Collection    | Base / Source                       | Schema                                                                                                                                            |
-| ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `articles`    | `src/content/articles/`             | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                 |
-| `projects`    | `src/content/projects/`             | same, minus `relatedArticles`                                                                                                                     |
-| `pages`       | `src/content/pages/`                | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                |
-| `links`       | Matter API (items tagged `linklog`) | `title`, `url`, `domain`, `date` (Matter `updated_at`), optional `description`/`source`, `position`, `annotations[]` — `src/lib/matter-loader.ts` |
-| `bookshelves` | Micro.blog Books API                | `title`, `type`, `position`, `books[]` — `src/lib/microblog-loader.ts`                                                                            |
+| Collection       | Base / Source                        | Schema                                                                                                                                                                          |
+| ---------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `articles`       | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                                               |
+| `projects`       | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                                                                   |
+| `pages`          | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                                              |
+| `bookshelves`    | Micro.blog Books API                 | `title`, `type`, `position`, `books[]` — `src/lib/microblog-loader.ts`                                                                                                          |
+| `bookmarks`      | Micro.blog Bookmarks API             | `title`, `url`, `domain`, `date`, optional `summary`, `tags[]`, `position` — `src/lib/microblog-bookmarks-loader.ts`                                                            |
+| `microblogPosts` | Micro.blog Micropub (`mb.luther.io`) | `uid`, `title`, `hasTitle`, `description`, `listExcerpt?`, `publishDate`, `tags[]`, `sourceUrl`, `plainText`, `readMinutes`, `imageCount` — `src/lib/microblog-posts-loader.ts` |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
-`getCollection("links")`.
+`getCollection("bookmarks")` / `getCollection("microblogPosts")`.
 
 `bookshelves` is another API-backed collection (`src/lib/microblog-loader.ts`), queried with
 `getCollection("bookshelves")`. Each entry contains a shelf title, type, position, and ordered
@@ -158,19 +159,20 @@ Article images live beside the content in `src/content/articles/images/`.
 
 ### Routing
 
-- `/[...page].astro`, `/articles/[...page].astro`, `/links/[...page].astro` — paginated feed
-  lists (everything / articles only / links only) rendered by `EntryList.astro` from
-  `src/lib/feed.ts`
+- `/[...page].astro`, `/articles/[...page].astro` — paginated feed lists (local articles + Micro.blog
+  posts, newest first) rendered by `EntryList.astro` from `src/lib/feed.ts`
 - `/articles/[id].astro`, `/projects/[id].astro` — detail pages via `getStaticPaths()`
 - `/projects.astro`, `/about.astro`, `/404.astro`
+- `/bookmarks/[...page].astro` — paginated Micro.blog bookmarks list (`/bookmarks/`, `/bookmarks/og.png.ts`)
 - `/books.astro` — Micro.blog bookshelf display; `/books/og.png.ts` generates its social image.
 - `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
   excluded from the sitemap
-- `/rss.xml.ts` (articles + links), `/articles/rss.xml.ts` (articles only), `/llms.txt.ts`,
-  `/llms-full.txt.ts`, `/vidluther-resume.md`
+- `/rss.xml.ts` and `/articles/rss.xml.ts` (both carry local articles, Micro.blog posts, and projects),
+  `/llms.txt.ts`, `/llms-full.txt.ts` (both include local articles, Micro.blog posts, and projects),
+  `/vidluther-resume.md`
 - OG image endpoints mirror the routes — nine of them: `/og.png.ts`, `/about/og.png.ts`,
-  `/articles/og.png.ts`, `/articles/[slug]/og.png.ts`, `/projects/og.png.ts`,
-  `/projects/[id]/og.png.ts`, `/links/og.png.ts`, `/books/og.png.ts`, `/astrowp/[slug]/og.png.ts`
+  `/articles/og.png.ts`, `/articles/[slug]/og.png.ts`, `/bookmarks/og.png.ts`, `/projects/og.png.ts`,
+  `/projects/[id]/og.png.ts`, `/books/og.png.ts`, `/astrowp/[slug]/og.png.ts`
 
 ### Navigation & Social Links
 
@@ -232,30 +234,15 @@ the title's clamp height (`titleSize * 3.3`), so lowering it reduces how many li
 
 ### The Feed
 
-`src/lib/feed.ts` owns what a feed row is. `FeedItem` is a **discriminated union** on `type` —
-`ArticleFeedItem` (local `href`, `readMinutes`) or `LinkFeedItem` (external `href`, `domain`,
-`annotations`, Matter `position`). Link-only fields live on the link variant, so an item cannot
-carry them without being a link. Build items only through `getFeedItems()`.
+`src/lib/feed.ts` owns what a feed row is (`FeedItem`) and exposes `getFeedItems()`, which combines
+local `articles` and `microblogPosts` into a single source-agnostic, strictly newest-first
+chronological list (enforcing slug uniqueness across both collections via `assertUniqueArticleSlugs`).
 
-**Ordering is part of the type.** `getFeedItems()` returns `Ordered<FeedItem>` (`src/lib/links.ts`),
-a branded readonly array, because the sequence is _not_ plain date order: `orderFeed` places
-everything by date, then refills the link slots in Matter queue order so links never reshuffle when
-their `updated_at` changes. `Ordered` is readonly precisely so `.sort()` is a compile error — a
-date sort looks like a no-op and would silently destroy that placement. Spread it (`[...items]`)
-only to hand it to `paginate()`.
-
-To take a subset, use `onlyArticles()` / `onlyLinks()`, which narrow to the specific variant and
-keep the ordering brand. Do not hand-filter on `item.type`: `orderFeed` and `EntryList` must agree
-about what a row is, and these helpers are what guarantee it. For articles alone the result is date
-order; for links alone it is Matter queue order.
-
-`src/lib/rss.ts` is the second adapter over the same policy — it derives its link rows from
-`getFeedItems()` rather than re-querying Matter, so RSS queue order is decided in one place.
-
-`EntryList` owns the feed's presentation: the three routes pass `<EntryList feed="all"|"articles"|"links" page={page} />`
-and the component derives its own pivots, range/page labels, pagination hrefs and empty state from
-that pair. Pagination hrefs come from `Section.path` (`src/shared/sections.ts`), never
-`page.url.prev`/`next`, so every link keeps the trailing slash that is the site's canonical form.
+`EntryList` owns the feed's presentation: `/` and `/articles/` pass `<EntryList feed="all"|"articles" page={page} />`
+and the component derives its entry count header, range/page labels, pagination hrefs, and empty state
+with no filter tabs or source badges (rows show date + reading time for titled entries, or date +
+photo count for untitled photo notes). Pagination hrefs come from `Section.path` (`src/shared/sections.ts`),
+never `page.url.prev`/`next`, so every link keeps the trailing slash that is the site's canonical form.
 
 ### Section Copy
 
@@ -327,10 +314,9 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
 PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
-MATTER_API_TOKEN              # Matter API token — REQUIRED by the build (links collection loader)
-                              # and by scripts/linklog-to-matter.mjs. Never PUBLIC_.
-MB_APP_TOKEN                  # Micro.blog app token — REQUIRED by the build (bookshelves loader).
-                              # Set as a private Cloudflare build secret. Never PUBLIC_.
+MB_APP_TOKEN                  # Micro.blog app token — REQUIRED by the build (bookshelves,
+                              # bookmarks, and microblogPosts loaders). Set as a private Cloudflare
+                              # build secret. Never PUBLIC_.
 ```
 
 All of these are read at **build time**. Changing a feed URL requires a rebuild, not just a redeploy.
@@ -339,6 +325,24 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 
 ## Gotchas
 
+- **`microblogPosts` is loaded from Micro.blog Micropub (`mb.luther.io`) at build time.** Its
+  loader (`src/lib/microblog-posts-loader.ts`, client in `src/lib/microblog-api.ts`) requires
+  `MB_APP_TOKEN`, discovers the `mb.luther.io` destination via `q=config`, paginates published
+  `mp-channel=default` `h-entry` items (`q=source`), renders Markdown via `renderMarkdown()`,
+  and sanitizes the resulting HTML with `sanitize-html` (stripping scripts such as `quoteback.js`
+  and unsafe attributes) before storing entries. Posts are first-class articles unified with local
+  articles across `/`, `/articles/`, `/articles/<slug>/` (with an `Article` kicker for titled posts
+  and a `Note` kicker with date heading for untitled posts, with no `Micro.blog` badge or external
+  `Source` link), `RelatedArticles`, generated OG images, `/rss.xml`, `/articles/rss.xml`, `/llms.txt`,
+  and `/llms-full.txt` (using sanitized `plainText` in `llms-full.txt`). API, validation, pagination,
+  or slug collision errors fail the build.
+- **`bookmarks` is loaded from Micro.blog Bookmarks (`GET /posts/bookmarks`) at build time.** Its
+  loader (`src/lib/microblog-bookmarks-loader.ts`, client in `src/lib/microblog-api.ts`) requires
+  `MB_APP_TOKEN`, paginates in full via `before_id` (newest first by `_microblog.date_favorited`,
+  falling back to `date_published`), decodes HTML entities in bookmark `url`s, and strips private
+  `post_archived_links` reader links when extracting titles from `content_html`. Bookmarks render
+  only at `/bookmarks/` (with `/bookmarks/og.png`) and are excluded from `/`, RSS, and `llms*.txt`.
+  API, pagination, or validation failures fail the build.
 - **Bookshelves refresh on each build**, with no schedule, client-side API calls, or write-back to
   Micro.blog. The loader follows same-endpoint JSON Feed pagination, checks book counts, and
   validates the complete selected shelf set before replacing the store. Missing/invalid tokens,
@@ -349,35 +353,6 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   uses for its finished-date editor). Missing or invalid timestamps produce no year label. January 1
   can be used in Micro.blog when only the year is known; the site never displays a month or day.
   Other shelves have no date labels. Blurbs, reviews, and reading goals are not displayed.
-- **`links` is an API-backed collection, not file-backed.** Its loader (`src/lib/matter-loader.ts`,
-  client in `src/lib/matter-api.ts`) fetches every Matter item tagged `linklog` plus its annotations
-  once per build, then replaces the store. Rules: the tag is the only publish gate (any reading
-  status); removing the tag or the item drops the link on the next build; links are ordered by Matter's
-  own queue order, never by date: inbox-only items first (by `inbox_position`), then library items
-  (by `library_position`); both are stable under reading/annotating; the
-  displayed "Updated" date and RSS `pubDate` are Matter's `updated_at`; on the combined homepage,
-  dates decide where articles fall among the links and the link slots are filled in queue order;
-  annotations with a nonblank note render as quotation + comment, bare highlights are fetched but not
-  rendered. **API failures are fatal** — a missing token, 401, exhausted retries, or malformed data
-  fails the build so the previous deploy stays live. There is no stale-cache fallback by design.
-  Cloudflare builds on push to `main`; `MATTER_API_TOKEN` must be set as a build secret there.
-- **The `links` loader revalidates annotations, it does not refetch them.** Items are always listed
-  in full every run, so untagging or deleting one still drops it immediately. But Matter defines an
-  item's `updated_at` as the last change to the item _or its associated data_, annotations included,
-  so an unchanged `updated_at` proves the annotations are unchanged and the per-item annotations
-  request is skipped. That request is the whole cost: 86 requests and ~57s for 84 links, paced under
-  Matter's rate limit, versus ~2s when nothing changed. The cache lives in the collection's `meta`
-  store under `annotation-cache` (`src/lib/matter-loader.ts`), keyed by item ID and holding Matter's
-  raw `updated_at` string — compare it verbatim, never as a parsed `Date`, which round-trips to a
-  different format. It is rebuilt from the items seen each run, so dropped items evict themselves,
-  and written only after the run validates, so a failed build never poisons the next one. This does
-  not weaken the fatal-on-failure rule above: cached annotations are only used for items the live
-  item list just confirmed, never as a fallback when the API fails. The store lives in
-  `node_modules/.astro/data-store.json` (**not** the `.astro/` directory, which holds generated
-  types and a stale copy), so Cloudflare always starts cold and does a full sync — meaning a change
-  to the annotation shape can only ever affect a local preview. There is deliberately no cache
-  version constant; `rm -rf node_modules/.astro` is the fix. See
-  `docs/plans/2026-09-20-matter-incremental-sync.md`.
 - **Node 26 is required, and the `.nvmrc` pin guards production.** Node ≤24 defaults
   `autoSelectFamilyAttemptTimeout` to 250ms, which is shorter than micro.blog's ~250–500ms connect;
   Node then abandons the working IPv4 connection, falls through to an unreachable IPv6 address, and
@@ -388,10 +363,9 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   the generic `/og.png`.
 - `src/components/Analytics.astro` (gtag + PostHog) is excluded from linting via `.eslintignore`.
 - `src/lib/` has no path alias — always use relative imports.
-- **`/rss.xml` carries projects; the homepage feed does not.** `getAllItems` composes
-  `getWritingItems()` (articles **+ projects**) with the links from `getFeedItems()`, so the
-  combined feed is in the homepage's _order_ but not its _contents_. Both feeds are correctly
-  sorted and correctly declared `application/rss+xml`.
+- **`/rss.xml` and `/articles/rss.xml` both carry local articles, Micro.blog posts, and projects.**
+  `getAllItems()` delegates to `getWritingItems()`, sorted newest first. Both feeds are correctly
+  declared `application/rss+xml`.
 - Plans live in `docs/plans/YYYY-MM-DD-<feature-name>.md`. One file per feature.
 
 ### Known cruft — safe to ignore, safe to delete
@@ -402,7 +376,7 @@ These exist but do nothing. They are documented here so they stop reading as liv
   it would throw if anything did. See [#133](https://github.com/vidluther/astro.luther.io/issues/133).
 - `yarn.lock` — stale; pnpm is the package manager.
 - `@assets/*` in `tsconfig.json` — points at a directory that doesn't exist.
-- `getEntry` is imported but unused in both `[id].astro` route files.
+- `getEntry` is imported but unused in `src/pages/projects/[id].astro`.
 
 ---
 

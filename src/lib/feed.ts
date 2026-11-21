@@ -1,57 +1,44 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
-import {
-  narrowOrdered,
-  orderFeed,
-  publishableAnnotations,
-  type LinkAnnotation,
-  type LinkPosition,
-  type Ordered,
-  type QueuePlacement,
-} from "./links";
 
-interface FeedItemFields {
+/** A feed entry — either a local Markdown/MDX article or a Micro.blog post. */
+export interface FeedItem {
+  hasTitle: boolean;
   title: string;
   date: Date;
   href: string;
   description?: string;
-}
-
-/** An article written here. Local `href`, placed in the feed by `date`. */
-export interface ArticleFeedItem extends FeedItemFields {
-  type: "article";
   readMinutes: number;
+  imageCount?: number;
 }
 
-/** A Matter linklog entry. External `href`, placed in the feed by `position`, not `date`. */
-export interface LinkFeedItem extends FeedItemFields {
-  type: "link";
-  /** Matter item id — the tie-break for equal queue positions. */
-  id: string;
-  domain: string;
-  /** Highlight + note pairs. Bare highlights are filtered out before they get here. */
-  annotations: LinkAnnotation[];
-  /** Matter queue position, which drives order instead of `date`. */
-  position: LinkPosition;
+/** Fail the build if a Micro.blog slug collides with a local article slug. */
+export function assertUniqueArticleSlugs(
+  localIds: Iterable<string>,
+  microblogIds: Iterable<string>,
+): void {
+  const localSet = new Set(localIds);
+  for (const id of microblogIds) {
+    if (localSet.has(id)) {
+      throw new Error(`Micro.blog post slug "${id}" collides with a local article slug.`);
+    }
+  }
 }
 
-/**
- * One row of the feed. A discriminated union on `type`, so an item cannot carry
- * link fields without being a link: the renderer and `orderFeed` both key off `type`
- * and therefore cannot disagree about what a row is.
- */
-export type FeedItem = ArticleFeedItem | LinkFeedItem;
+/** Local articles + Micro.blog posts, strictly newest-first by publish date. */
+export async function getFeedItems(): Promise<FeedItem[]> {
+  const [articles, microblogPosts] = await Promise.all([
+    getCollection("articles"),
+    getCollection("microblogPosts"),
+  ]);
 
-/** The single discriminant: links are placed by queue position, articles by date. */
-const placementOf = (item: FeedItem): QueuePlacement | undefined =>
-  item.type === "link" ? { id: item.id, position: item.position } : undefined;
+  assertUniqueArticleSlugs(
+    articles.map((entry) => entry.id),
+    microblogPosts.map((entry) => entry.id),
+  );
 
-/** Articles + links in the canonical combined order. See `orderFeed`. */
-export async function getFeedItems(): Promise<Ordered<FeedItem>> {
-  const [articles, links] = await Promise.all([getCollection("articles"), getCollection("links")]);
-
-  const articleItems: ArticleFeedItem[] = articles.map((entry) => ({
-    type: "article",
+  const articleItems: FeedItem[] = articles.map((entry) => ({
+    hasTitle: true,
     title: entry.data.title,
     date: entry.data.publishDate,
     href: `/articles/${entry.id}/`,
@@ -59,25 +46,15 @@ export async function getFeedItems(): Promise<Ordered<FeedItem>> {
     readMinutes: getReadingTime(entry.body ?? ""),
   }));
 
-  const linkItems: LinkFeedItem[] = links.map((entry) => ({
-    type: "link",
-    id: entry.id,
+  const microblogItems: FeedItem[] = microblogPosts.map((entry) => ({
+    hasTitle: entry.data.hasTitle,
     title: entry.data.title,
-    date: entry.data.date,
-    href: entry.data.url,
-    domain: entry.data.domain,
-    description: entry.data.description,
-    annotations: publishableAnnotations(entry.data.annotations),
-    position: entry.data.position,
+    date: entry.data.publishDate,
+    href: `/articles/${entry.id}/`,
+    description: entry.data.listExcerpt,
+    readMinutes: entry.data.readMinutes,
+    imageCount: entry.data.imageCount,
   }));
 
-  return orderFeed([...articleItems, ...linkItems], (item) => item.date, placementOf);
+  return [...articleItems, ...microblogItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }
-
-/** Just the articles, still in feed order — which for articles alone is date order. */
-export const onlyArticles = (feed: Ordered<FeedItem>): Ordered<ArticleFeedItem> =>
-  narrowOrdered(feed, (item): item is ArticleFeedItem => item.type === "article");
-
-/** Just the links, still in feed order — which for links alone is Matter queue order. */
-export const onlyLinks = (feed: Ordered<FeedItem>): Ordered<LinkFeedItem> =>
-  narrowOrdered(feed, (item): item is LinkFeedItem => item.type === "link");

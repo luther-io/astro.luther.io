@@ -2,6 +2,7 @@
 
 export const textLinks = [
   { label: "Articles", href: "/articles/" },
+  { label: "Bookmarks", href: "/bookmarks/" },
   { label: "Books", href: "/books/" },
   { label: "Projects", href: "/projects/" },
   { label: "About", href: "/about/" },

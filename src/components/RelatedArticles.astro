@@ -2,23 +2,29 @@
 import { type CollectionEntry, getCollection, getEntries } from "astro:content";
 import { getReadingTime, formatDate } from "../lib/content-utils";
 
+type ArticleEntry = CollectionEntry<"articles"> | CollectionEntry<"microblogPosts">;
+
 interface Props {
-  entry: CollectionEntry<"articles">;
+  entry: ArticleEntry;
 }
 
 const { entry } = Astro.props;
 const MAX_RELATED = 3;
 
-let related: CollectionEntry<"articles">[] = [];
+let related: ArticleEntry[] = [];
 
-if (entry.data.relatedArticles) {
+if (entry.collection === "articles" && entry.data.relatedArticles) {
   related = await getEntries(entry.data.relatedArticles);
-} else {
-  const allArticles = await getCollection("articles");
+} else if (entry.data.tags.length > 0) {
+  const [localArticles, microblogPosts] = await Promise.all([
+    getCollection("articles"),
+    getCollection("microblogPosts"),
+  ]);
+  const allArticles: ArticleEntry[] = [...localArticles, ...microblogPosts];
   const currentTags = new Set(entry.data.tags);
 
   const scored = allArticles
-    .filter((a) => a.slug !== entry.slug)
+    .filter((a) => a.id !== entry.id)
     .map((a) => ({
       article: a,
       sharedTags: a.data.tags.filter((t) => currentTags.has(t)).length,
@@ -26,7 +32,7 @@ if (entry.data.relatedArticles) {
     .filter((a) => a.sharedTags > 0)
     .sort((a, b) =>
       b.sharedTags - a.sharedTags ||
-      b.article.data.publishDate.getTime() - a.article.data.publishDate.getTime()
+      b.article.data.publishDate.getTime() - a.article.data.publishDate.getTime(),
     );
 
   related = scored.slice(0, MAX_RELATED).map((s) => s.article);
@@ -39,31 +45,37 @@ if (entry.data.relatedArticles) {
       Related Articles
     </h2>
     <ol class="list-none m-0 p-0">
-      {related.map((article, idx) => (
-        <li class="flex gap-[18px] py-[22px] border-b border-neutral-300">
-          <span class="text-[13px] flex-none w-[22px] pt-[3px] tabular-nums text-neutral-400">
-            {idx + 1}
-          </span>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-baseline gap-3 flex-wrap mb-1.5">
-              <span class="text-xs text-muted">
-                {formatDate(article.data.publishDate)}
-              </span>
-              <span class="text-xs text-muted">
-                {getReadingTime(article.body ?? "")} min read
-              </span>
+      {related.map((article, idx) => {
+        const readMinutes =
+          article.collection === "microblogPosts"
+            ? article.data.readMinutes
+            : getReadingTime(article.body ?? "");
+        return (
+          <li class="flex gap-[18px] py-[22px] border-b border-neutral-300">
+            <span class="text-[13px] flex-none w-[22px] pt-[3px] tabular-nums text-neutral-400">
+              {idx + 1}
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline gap-3 flex-wrap mb-1.5">
+                <span class="text-xs text-muted">
+                  {formatDate(article.data.publishDate)}
+                </span>
+                <span class="text-xs text-muted">
+                  {readMinutes} min read
+                </span>
+              </div>
+              <p class="m-0 font-heading font-extrabold text-lg leading-[1.3] max-w-[60ch]">
+                <a
+                  href={`/articles/${article.id}/`}
+                  class="no-underline text-ink hover:text-accent-700"
+                >
+                  {article.data.title}
+                </a>
+              </p>
             </div>
-            <p class="m-0 font-heading font-extrabold text-lg leading-[1.3] max-w-[60ch]">
-              <a
-                href={`/articles/${article.id}/`}
-                class="no-underline text-ink hover:text-accent-700"
-              >
-                {article.data.title}
-              </a>
-            </p>
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ol>
   </section>
 )}
