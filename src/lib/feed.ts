@@ -1,8 +1,10 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
+import type { MicroblogPhoto, PostKind } from "./microblog-posts-loader";
 
 /** A feed entry — either a local Markdown/MDX article or a Micro.blog post. */
 export interface FeedItem {
+  kind: PostKind;
   hasTitle: boolean;
   title: string;
   date: Date;
@@ -10,6 +12,7 @@ export interface FeedItem {
   description?: string;
   readMinutes: number;
   imageCount?: number;
+  photos?: MicroblogPhoto[];
 }
 
 /** Fail the build if a Micro.blog slug collides with a local article slug. */
@@ -38,6 +41,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
   );
 
   const articleItems: FeedItem[] = articles.map((entry) => ({
+    kind: "article",
     hasTitle: true,
     title: entry.data.title,
     date: entry.data.publishDate,
@@ -47,6 +51,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
   }));
 
   const microblogItems: FeedItem[] = microblogPosts.map((entry) => ({
+    kind: entry.data.kind,
     hasTitle: entry.data.hasTitle,
     title: entry.data.title,
     date: entry.data.publishDate,
@@ -54,6 +59,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     description: entry.data.listExcerpt,
     readMinutes: entry.data.readMinutes,
     imageCount: entry.data.imageCount,
+    ...(entry.data.kind === "photo" ? { photos: entry.data.photos } : {}),
   }));
 
   return [...articleItems, ...microblogItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());

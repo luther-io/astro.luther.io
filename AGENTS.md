@@ -120,14 +120,14 @@ PRs squash-merge into `main` with the PR number appended by GitHub.
 Three file-backed collections using the Content Layer `glob()` loader with pattern
 `**/[^_]*.{md,mdx}`, plus three API-backed collections with custom loaders:
 
-| Collection       | Base / Source                        | Schema                                                                                                                                                                          |
-| ---------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `articles`       | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                                               |
-| `projects`       | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                                                                   |
-| `pages`          | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                                              |
-| `bookshelves`    | Micro.blog Books API                 | `title`, `type`, `position`, `books[]` — `src/lib/microblog-loader.ts`                                                                                                          |
-| `bookmarks`      | Micro.blog Bookmarks API             | `title`, `url`, `domain`, `date`, optional `summary`, `tags[]`, `position` — `src/lib/microblog-bookmarks-loader.ts`                                                            |
-| `microblogPosts` | Micro.blog Micropub (`mb.luther.io`) | `uid`, `title`, `hasTitle`, `description`, `listExcerpt?`, `publishDate`, `tags[]`, `sourceUrl`, `plainText`, `readMinutes`, `imageCount` — `src/lib/microblog-posts-loader.ts` |
+| Collection       | Base / Source                        | Schema                                                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `articles`       | `src/content/articles/`              | `title`, `description`, `publishDate`, `tags[]`, optional `img`/`img_alt`, optional `relatedArticles` (references other articles)                                                                                                                |
+| `projects`       | `src/content/projects/`              | same, minus `relatedArticles`                                                                                                                                                                                                                    |
+| `pages`          | `src/content/pages/`                 | `title`, `description`, optional `img`/`img_alt` — no date or tags                                                                                                                                                                               |
+| `bookshelves`    | Micro.blog Books API                 | `title`, `type`, `position`, `books[]` — `src/lib/microblog-loader.ts`                                                                                                                                                                           |
+| `bookmarks`      | Micro.blog Bookmarks API             | `title`, `url`, `domain`, `date`, optional `summary`, `tags[]`, `position` — `src/lib/microblog-bookmarks-loader.ts`                                                                                                                             |
+| `microblogPosts` | Micro.blog Micropub (`mb.luther.io`) | `uid`, `kind` (`article \| note \| photo`), `title`, `hasTitle`, `description`, `listExcerpt?`, `captionHtml?`, `publishDate`, `tags[]`, `sourceUrl`, `plainText`, `readMinutes`, `imageCount`, `photos[]` — `src/lib/microblog-posts-loader.ts` |
 
 Query via `getCollection("articles")` / `getCollection("projects")` / `getCollection("pages")` /
 `getCollection("bookmarks")` / `getCollection("microblogPosts")`.
@@ -218,30 +218,25 @@ Shared generator in `src/lib/og.ts` using Satori + Sharp. The font is **Archivo*
 `.woff` files bundled in `src/lib/fonts/` at weights 400/600/800, loaded through a module-level
 cache in `src/lib/og-fonts.ts`. Non-latin titles render as blank glyphs rather than throwing.
 
-Every card goes through one internal `renderCard()`, so the frame, the canvas size, the font set
-and the PNG encode are decided once. Two card shapes are exposed: `generateOgImage` (kicker, title,
-optional description, optional big count) and `generateProfileOgImage` (the homepage name card).
+Every card goes through one internal `renderCard()` (for standard text cards with `boxSizing: "border-box"` so 64px padding fits the `1200×630` frame) or `generatePhotoOgImage()` (for Micro.blog `kind: "photo"` posts). Three card shapes are exposed: `generateOgImage` (kicker, title, optional description, optional big count), `generateProfileOgImage` (the homepage name card), and `generatePhotoOgImage` (Split Modernist card: left `640px` editorial panel + right `560px` full-color Sharp collage).
 
-**Endpoints return the response, they do not build it.** Call `ogImageResponse()` or
-`profileOgImageResponse()` from `src/lib/og.ts`; an `og.png.ts` file should contain card data and
-nothing else — no `new Response`, no `Content-Type`, no `prerender`. Dimensions live in
-`src/lib/og-format.ts` (`OG_IMAGE_WIDTH`/`HEIGHT`/`CONTENT_TYPE`), which `MetaData.astro` imports so
-the advertised `og:image:width`/`height` cannot drift from what is rendered. That module is separate
-from `og.ts` purely to keep satori and sharp out of every page's module graph.
+**Endpoints return the response, they do not build it.** Call `ogImageResponse()`, `profileOgImageResponse()`, or `photoOgImageResponse()` from `src/lib/og.ts`; an `og.png.ts` file should contain card data and nothing else — no `new Response`, no `Content-Type`, no `prerender`. Dimensions live in `src/lib/og-format.ts` (`OG_IMAGE_WIDTH`/`HEIGHT`/`CONTENT_TYPE`), which `MetaData.astro` imports so the advertised `og:image:width`/`height` cannot drift from what is rendered. That module is separate from `og.ts` purely to keep satori and sharp out of every page's module graph.
 
 Card copy comes from `src/shared/sections.ts` — see **Section copy** below. `titleSize` also scales
 the title's clamp height (`titleSize * 3.3`), so lowering it reduces how many lines survive.
 
 ### The Feed
 
-`src/lib/feed.ts` owns what a feed row is (`FeedItem`) and exposes `getFeedItems()`, which combines
-local `articles` and `microblogPosts` into a single source-agnostic, strictly newest-first
-chronological list (enforcing slug uniqueness across both collections via `assertUniqueArticleSlugs`).
+`src/lib/feed.ts` owns what a feed row is (`FeedItem`, including `kind` and `photos?`) and exposes
+`getFeedItems()`, which combines local `articles` and `microblogPosts` into a single source-agnostic,
+strictly newest-first chronological list (enforcing slug uniqueness across both collections via
+`assertUniqueArticleSlugs`).
 
 `EntryList` owns the feed's presentation: `/` and `/articles/` pass `<EntryList feed="all"|"articles" page={page} />`
 and the component derives its entry count header, range/page labels, pagination hrefs, and empty state
-with no filter tabs or source badges (rows show date + reading time for titled entries, or date +
-photo count for untitled photo notes). Pagination hrefs come from `Section.path` (`src/shared/sections.ts`),
+with no filter tabs or source badges (rows show date + `Photo` / `<N> photos` and a small full-color
+thumbnail strip of up to 4 square thumbnails for `kind === "photo"` entries, date + reading time for
+titled articles, or date only for notes). Pagination hrefs come from `Section.path` (`src/shared/sections.ts`),
 never `page.url.prev`/`next`, so every link keeps the trailing slash that is the site's canonical form.
 
 ### Section Copy
@@ -330,10 +325,15 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
   `MB_APP_TOKEN`, discovers the `mb.luther.io` destination via `q=config`, paginates published
   `mp-channel=default` `h-entry` items (`q=source`), renders Markdown via `renderMarkdown()`,
   and sanitizes the resulting HTML with `sanitize-html` (stripping scripts such as `quoteback.js`
-  and unsafe attributes) before storing entries. Posts are first-class articles unified with local
-  articles across `/`, `/articles/`, `/articles/<slug>/` (with an `Article` kicker for titled posts
-  and a `Note` kicker with date heading for untitled posts, with no `Micro.blog` badge or external
-  `Source` link), `RelatedArticles`, generated OG images, `/rss.xml`, `/articles/rss.xml`, `/llms.txt`,
+  and unsafe attributes) before storing entries. Each post is classified into `kind`: `"article" | "note" | "photo"`
+  (`"article"` category overrides to `"article"`; `"photo"`/`"photos"` category with images, untitled
+  posts with images, or titled posts with images, `0` headings, and `<= 60` words classify as `"photo"`),
+  with structured `photos[]` and stripped `captionHtml?` stored alongside. Posts are first-class articles unified with local
+  articles across `/`, `/articles/`, `/articles/<slug>/` (`ContentLayout.astro` with an `Article`
+  kicker or `Note` kicker for text posts; `PhotoLayout.astro` with a static full-color gallery,
+  no 220px rail, and `Photo:` / `<N> Photos:` `og:title` for photo posts; no `Micro.blog` badge or external
+  `Source` link), `RelatedArticles`, generated OG images (Split Modernist photo cards via
+  `photoOgImageResponse` for photo posts), `/rss.xml`, `/articles/rss.xml`, `/llms.txt`,
   and `/llms-full.txt` (using sanitized `plainText` in `llms-full.txt`). API, validation, pagination,
   or slug collision errors fail the build.
 - **`bookmarks` is loaded from Micro.blog Bookmarks (`GET /posts/bookmarks`) at build time.** Its

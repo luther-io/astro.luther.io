@@ -1,0 +1,313 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { formatDate } from "../lib/content-utils";
+import type { MicroblogPhoto } from "../lib/microblog-posts-loader";
+
+interface Props {
+    title: string;
+    hasTitle: boolean;
+    description: string;
+    plainText: string;
+    captionHtml?: string | undefined;
+    photos: MicroblogPhoto[];
+    tags?: string[] | undefined;
+    publishDate: Date;
+    image: string;
+    url: string | URL;
+    backHref?: string | undefined;
+    backLabel?: string | undefined;
+}
+
+const {
+    title,
+    hasTitle,
+    description,
+    plainText,
+    captionHtml,
+    photos,
+    tags,
+    publishDate,
+    image,
+    url,
+    backHref = "/articles/",
+    backLabel = "All articles",
+} = Astro.props;
+
+const pageUrl = typeof url === "string" ? url : url.toString();
+const photoCount = photos.length;
+const photoPrefix = photoCount === 1 ? "Photo" : `${photoCount} Photos`;
+const formattedDate = formatDate(publishDate);
+const heading = hasTitle ? title : formattedDate;
+const kicker = hasTitle
+    ? photoCount === 1
+        ? `Photo · ${formattedDate}`
+        : `Photos · ${formattedDate} · ${photoCount} photos`
+    : photoPrefix;
+const ogTitle = /^(?:Photo|\d+ Photos) · /.test(title)
+    ? title
+    : `${photoPrefix}: ${title}`;
+
+const normalizedPlainText = plainText.replace(/\s+/g, " ").trim().toLowerCase();
+
+const galleryClass =
+    photoCount === 1
+        ? "photo-gallery photo-gallery--single"
+        : photoCount === 2 || photoCount === 4
+          ? "photo-gallery grid grid-cols-1 xs:grid-cols-2 gap-6 items-start"
+          : "photo-gallery grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 gap-6 items-start";
+
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    url: pageUrl,
+    image: [image, ...photos.map((photo) => photo.src)],
+    datePublished: new Date(publishDate).toISOString().split("T")[0],
+    ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
+    author: {
+        "@type": "Person",
+        name: "Vidyut Luther",
+        alternateName: ["Vid Luther", "Vid"],
+        url: "https://luther.io/about/",
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+};
+---
+
+<BaseLayout
+    title={title}
+    ogTitle={ogTitle}
+    imageAlt={ogTitle}
+    image={image}
+    description={description}
+    url={pageUrl}
+    type="article"
+    jsonLd={jsonLd}
+>
+    <section class="bg-surface border-b-2 border-divider photo-header">
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-9 pb-9 xs:pb-14">
+            {
+                backHref && backLabel ? (
+                    <a
+                        href={backHref}
+                        class="inline-block mb-7 no-underline text-xs uppercase tracking-[0.12em] text-accent-700 hover:text-accent"
+                    >
+                        ← {backLabel}
+                    </a>
+                ) : null
+            }
+            <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
+                {kicker}
+            </p>
+            <h1
+                class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
+            >
+                {heading}
+            </h1>
+        </div>
+    </section>
+
+    <section class="photo-page">
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
+            <article>
+                {
+                    captionHtml ? (
+                        <div
+                            class="photo-caption max-w-[65ch] mb-8"
+                            set:html={captionHtml}
+                        />
+                    ) : null
+                }
+
+                <div class={galleryClass}>
+                    {
+                        photos.map((photo, idx) => {
+                            const showCaption =
+                                photo.alt.length > 0 &&
+                                photo.alt.toLowerCase() !== normalizedPlainText;
+                            return (
+                                <figure class="m-0 flex flex-col">
+                                    <div
+                                        class={
+                                            photoCount === 1
+                                                ? "bg-surface border border-neutral-300 p-4 xs:p-8 flex justify-center"
+                                                : "bg-surface border border-neutral-300 p-3 xs:p-4 flex justify-center"
+                                        }
+                                    >
+                                        <img
+                                            src={photo.src}
+                                            alt={photo.alt}
+                                            width={photo.width}
+                                            height={photo.height}
+                                            fetchpriority={
+                                                idx === 0 ? "high" : undefined
+                                            }
+                                            loading={
+                                                idx >= 3 ? "lazy" : undefined
+                                            }
+                                            decoding={
+                                                idx === 0 ? undefined : "async"
+                                            }
+                                            class={
+                                                photoCount === 1
+                                                    ? "block max-w-full max-h-[75dvh] w-auto h-auto border border-neutral-300"
+                                                    : "block max-w-full max-h-[70dvh] w-auto h-auto border border-neutral-300"
+                                            }
+                                        />
+                                    </div>
+                                    {showCaption ? (
+                                        <figcaption class="mt-2.5 text-xs leading-[1.5] text-muted">
+                                            {photo.alt}
+                                        </figcaption>
+                                    ) : null}
+                                </figure>
+                            );
+                        })
+                    }
+                </div>
+            </article>
+
+            <div
+                class="photo-meta mt-12 pt-6 border-t-2 border-divider flex flex-wrap items-start justify-between gap-8"
+            >
+                {
+                    tags && tags.length > 0 ? (
+                        <div>
+                            <p
+                                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                            >
+                                Tags
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                {tags.map((tag) => (
+                                    <span
+                                        class="tag tag-neutral border border-neutral-300"
+                                    >
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null
+                }
+
+                <div>
+                    <p
+                        class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                    >
+                        Share
+                    </p>
+                    <div class="flex flex-wrap gap-x-6">
+                        <a
+                            href={`https://bsky.app/intent/compose?text=${encodeURIComponent(title + " " + pageUrl)}`}
+                            target="_blank"
+                            rel="noopener"
+                            class="text-sm no-underline text-ink hover:text-accent"
+                        >
+                            Bluesky
+                        </a>
+                        <a
+                            href={`https://mastodon.social/share?text=${encodeURIComponent(title)}&url=${encodeURIComponent(pageUrl)}`}
+                            target="_blank"
+                            rel="noopener"
+                            class="text-sm no-underline text-ink hover:text-accent"
+                        >
+                            Mastodon
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <slot name="after-content" />
+
+            <footer class="mt-14 pt-6 border-t-2 border-divider flex gap-3 flex-wrap">
+                {
+                    backHref && backLabel ? (
+                        <a href={backHref} class="btn btn-primary">
+                            {`Back to ${backLabel.toLowerCase()}`}
+                        </a>
+                    ) : null
+                }
+            </footer>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .photo-header h1 {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    :global(.photo-caption) {
+        font-size: 17px;
+        line-height: 1.65;
+        color: var(--color-ink);
+        overflow-wrap: anywhere;
+    }
+
+    :global(.photo-caption > :first-child) {
+        margin-top: 0;
+    }
+
+    :global(.photo-caption > :last-child) {
+        margin-bottom: 0;
+    }
+
+    :global(.photo-caption p) {
+        margin: 1rem 0;
+        color: var(--color-ink);
+    }
+
+    :global(.photo-caption a) {
+        color: var(--color-accent-700);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    :global(.photo-caption a:hover) {
+        color: var(--color-accent);
+    }
+
+    @media (max-width: 759px) {
+        .photo-header > div {
+            padding-top: 24px;
+            padding-bottom: 28px;
+        }
+
+        .photo-header h1 {
+            font-size: clamp(1.875rem, 7.5vw, 2.375rem);
+            line-height: 1.12;
+        }
+
+        .photo-header p {
+            font-size: 11px;
+            line-height: 1.8;
+            letter-spacing: 0.08em;
+        }
+
+        .photo-header a {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .photo-page > div {
+            padding-top: 24px;
+            padding-bottom: 56px;
+        }
+
+        .photo-meta a,
+        .photo-page .btn {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .photo-page footer {
+            margin-top: 32px;
+        }
+    }
+</style>

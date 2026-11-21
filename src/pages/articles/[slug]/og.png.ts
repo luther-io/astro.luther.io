@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { ogImageResponse } from "../../../lib/og";
+import { ogImageResponse, photoOgImageResponse } from "../../../lib/og";
 import { formatDate, getReadingTime } from "../../../lib/content-utils";
 import { assertUniqueArticleSlugs } from "../../../lib/feed";
 
@@ -16,12 +16,32 @@ type Props =
 export function GET({ props }: Props): Promise<Response> {
   if (props.source === "microblog") {
     const { post } = props;
+    if (post.data.kind === "photo" && post.data.photos.length > 0) {
+      const count = post.data.photos.length;
+      const countLabel = count === 1 ? "Photo" : `${count} Photos`;
+      const isCaptionlessUntitled = !post.data.hasTitle && !post.data.plainText;
+
+      return photoOgImageResponse({
+        title: isCaptionlessUntitled ? formatDate(post.data.publishDate) : post.data.title,
+        category: isCaptionlessUntitled
+          ? countLabel
+          : `${countLabel} · ${formatDate(post.data.publishDate)}`,
+        description: isCaptionlessUntitled
+          ? post.data.photos.find((photo) => Boolean(photo.alt))?.alt
+          : post.data.hasTitle
+            ? post.data.listExcerpt
+            : undefined,
+        photos: post.data.photos.map((photo) => photo.src),
+      });
+    }
+
     return ogImageResponse({
       title: post.data.title,
       description: post.data.hasTitle ? post.data.description : post.data.listExcerpt,
-      category: post.data.hasTitle
-        ? `Article · ${formatDate(post.data.publishDate)} · ${post.data.readMinutes} min read`
-        : `Note · ${formatDate(post.data.publishDate)}`,
+      category:
+        post.data.kind === "note"
+          ? `Note · ${formatDate(post.data.publishDate)}`
+          : `Article · ${formatDate(post.data.publishDate)} · ${post.data.readMinutes} min read`,
       titleSize: 56,
     });
   }

@@ -16,12 +16,27 @@ const DEFAULT_SITE_HOST = "mb.luther.io";
 const PAGE_LIMIT = 50;
 const MAX_PAGES = 100;
 
+export const postKindSchema = z.enum(["article", "note", "photo"]);
+
+export type PostKind = z.infer<typeof postKindSchema>;
+
+export const microblogPhotoSchema = z.object({
+  src: webUrlSchema,
+  alt: z.string(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+});
+
+export type MicroblogPhoto = z.infer<typeof microblogPhotoSchema>;
+
 export const microblogPostSchema = z.object({
   uid: z.string(),
+  kind: postKindSchema,
   title: z.string().trim().min(1),
   hasTitle: z.boolean(),
   description: z.string().trim().min(1),
   listExcerpt: z.string().trim().min(1).optional(),
+  captionHtml: z.string().optional(),
   publishDate: z.coerce.date(),
   tags: z.array(z.string()),
   sourceUrl: webUrlSchema,
@@ -29,6 +44,7 @@ export const microblogPostSchema = z.object({
   plainText: z.string(),
   readMinutes: z.number().int().min(1),
   imageCount: z.number().int().nonnegative(),
+  photos: z.array(microblogPhotoSchema),
 });
 
 export type MicroblogPost = z.infer<typeof microblogPostSchema>;
@@ -340,6 +356,110 @@ export function truncateWords(text: string, maxLength: number): string {
   return `${trimmed || fallback.trimEnd()}…`;
 }
 
+/** Count whitespace-delimited words in plain text. */
+export function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function parsePositiveIntAttr(value: string | undefined): number | undefined {
+  if (!value || !/^\d+$/.test(value.trim())) return undefined;
+  const parsed = Number.parseInt(value.trim(), 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+/** Extract validated image metadata from already-sanitized HTML. */
+export function extractPhotosFromHtml(sanitizedHtml: string): MicroblogPhoto[] {
+  const photos: MicroblogPhoto[] = [];
+  const imgTagRegex = /<img\b[^>]*>/gi;
+  const attrRegex = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+
+  for (const tagMatch of sanitizedHtml.matchAll(imgTagRegex)) {
+    const attrs = new Map<string, string>();
+    for (const attrMatch of tagMatch[0].matchAll(attrRegex)) {
+      const name = attrMatch[1]?.toLowerCase();
+      const rawValue = attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? "";
+      if (name) {
+        attrs.set(name, rawValue);
+      }
+    }
+
+    const rawSrc = attrs.get("src");
+    if (!rawSrc) continue;
+    const parsedSrc = webUrlSchema.safeParse(decodeHtmlEntities(rawSrc).trim());
+    if (!parsedSrc.success) continue;
+
+    const alt = decodeHtmlEntities(attrs.get("alt") ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const width = parsePositiveIntAttr(attrs.get("width"));
+    const height = parsePositiveIntAttr(attrs.get("height"));
+
+    photos.push({
+      src: parsedSrc.data,
+      alt,
+      ...(width !== undefined ? { width } : {}),
+      ...(height !== undefined ? { height } : {}),
+    });
+  }
+
+  return photos;
+}
+
+/**
+ * Strip `<img>` elements and empty wrappers from already-sanitized HTML so a photo post's
+ * prose caption renders above the gallery without duplicating images.
+ */
+export function stripImagesForCaptionHtml(sanitizedHtml: string): string | undefined {
+  let cleaned = sanitizedHtml.replace(/<img\b[^>]*\/?>/gi, "");
+
+  let previous = "";
+  while (cleaned !== previous) {
+    previous = cleaned;
+    cleaned = cleaned
+      .replace(/<picture\b[^>]*>\s*(?:<source\b[^>]*\/?>\s*)*<\/picture>/gi, "")
+      .replace(/<a\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*\/?>)*<\/a>/gi, "")
+      .replace(/<figure\b[^>]*>\s*(?:<figcaption\b[^>]*>\s*<\/figcaption>\s*)?<\/figure>/gi, "")
+      .replace(/(<p\b[^>]*>)(?:\s|&nbsp;|&#160;|<br\s*\/?>)+/gi, "$1")
+      .replace(/(?:\s|&nbsp;|&#160;|<br\s*\/?>)+(<\/p>)/gi, "$1")
+      .replace(/<(p|div|figure)\b[^>]*>\s*<\/\1>/gi, "");
+  }
+
+  cleaned = cleaned.trim();
+  const textOnly = decodeHtmlEntities(cleaned.replace(/<[^>]*>/g, ""))
+    .replace(/\u00a0/g, " ")
+    .trim();
+  return textOnly ? cleaned : undefined;
+}
+
+/** Classify a Micro.blog post into an article, note, or photo post. */
+export function classifyMicroblogPost(input: {
+  hasTitle: boolean;
+  tags: readonly string[];
+  photoCount: number;
+  plainText: string;
+  headingCount: number;
+}): PostKind {
+  const normalizedTags = new Set(input.tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean));
+
+  if (normalizedTags.has("article")) {
+    return "article";
+  }
+  if ((normalizedTags.has("photo") || normalizedTags.has("photos")) && input.photoCount > 0) {
+    return "photo";
+  }
+  if (input.photoCount > 0) {
+    if (!input.hasTitle) {
+      return "photo";
+    }
+    if (input.headingCount === 0 && countWords(input.plainText) <= 60) {
+      return "photo";
+    }
+  }
+
+  return input.hasTitle ? "article" : "note";
+}
+
 function uniqueTags(raw: string[] | null | undefined): string[] {
   if (!raw) return [];
   const seen = new Set<string>();
@@ -469,19 +589,67 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
         const sanitizedHtml = sanitizeMicroblogHtml(rendered.html);
         const paragraphs = extractParagraphs(sanitizedHtml);
         const plainText = paragraphs.join("\n\n");
-        const imageCount = (sanitizedHtml.match(/<img\b/gi) ?? []).length;
+        const photos = extractPhotosFromHtml(sanitizedHtml);
+        const imageCount = photos.length;
+        const headingCount = (sanitizedHtml.match(/<h[1-6]\b/gi) ?? []).length;
+        const tags = uniqueTags(props.category);
         const readMinutes = getReadingTime(plainText || "a");
         const publishDate = new Date(props.published[0]!);
 
         const rawTitle = nonBlank(props.name?.[0]);
         const rawSummary = nonBlank(props.summary?.[0]);
         const hasTitle = rawTitle !== undefined;
+        const kind = classifyMicroblogPost({
+          hasTitle,
+          tags,
+          photoCount: photos.length,
+          plainText,
+          headingCount,
+        });
+        const captionHtml = kind === "photo" ? stripImagesForCaptionHtml(sanitizedHtml) : undefined;
+
+        const normalizedPlainText = plainText.replace(/\s+/g, " ").trim();
+        const seenAlts = new Set<string>();
+        const distinctAlts: string[] = [];
+        for (const photo of photos) {
+          if (photo.alt && photo.alt !== normalizedPlainText && !seenAlts.has(photo.alt)) {
+            seenAlts.add(photo.alt);
+            distinctAlts.push(photo.alt);
+          }
+        }
+        const altSummary = distinctAlts.join(" · ");
+        const photoLabelCap = photos.length === 1 ? "Photo" : `${photos.length} Photos`;
 
         let title: string;
         let description: string;
         let listExcerpt: string | undefined;
 
-        if (hasTitle) {
+        if (kind === "photo" && hasTitle) {
+          title = rawTitle;
+          description =
+            rawSummary ??
+            (plainText
+              ? truncateWords(plainText, 180)
+              : altSummary
+                ? truncateWords(altSummary, 180)
+                : `${photoLabelCap} by Vidyut Luther · ${formatDate(publishDate)}`);
+          listExcerpt = rawSummary ?? (plainText ? truncateWords(plainText, 180) : undefined);
+        } else if (kind === "photo") {
+          const firstParagraph = paragraphs[0] ?? "";
+          title = firstParagraph
+            ? truncateWords(firstParagraph, 110)
+            : `${photoLabelCap} · ${formatDate(publishDate)}`;
+          description =
+            rawSummary ??
+            (plainText
+              ? truncateWords(plainText, 200)
+              : altSummary
+                ? truncateWords(altSummary, 200)
+                : `${photoLabelCap} by Vidyut Luther · ${formatDate(publishDate)}`);
+          listExcerpt =
+            rawSummary ??
+            (paragraphs.length > 1 ? truncateWords(paragraphs.slice(1).join(" "), 180) : undefined);
+        } else if (hasTitle) {
           title = rawTitle;
           description =
             rawSummary ??
@@ -504,17 +672,20 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
 
         const postData: MicroblogPost = {
           uid,
+          kind,
           title,
           hasTitle,
           description,
           listExcerpt,
+          ...(captionHtml !== undefined ? { captionHtml } : {}),
           publishDate,
-          tags: uniqueTags(props.category),
+          tags,
           sourceUrl: props.url[0]!,
           inReplyTo: firstValidUrl(props["in-reply-to"]),
           plainText,
           readMinutes,
           imageCount,
+          photos,
         };
 
         const data = await parseData({ id, data: postData });

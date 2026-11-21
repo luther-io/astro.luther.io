@@ -10,23 +10,37 @@ import Footer from "../components/Footer.astro";
 import Analytics from "../components/Analytics.astro";
 interface Props {
     title?: string | undefined;
+    ogTitle?: string | undefined;
     description?: string | undefined;
     image?: string | undefined;
+    imageAlt?: string | undefined;
     url?: string | undefined;
     type?: string | undefined;
     noindex?: boolean | undefined;
     jsonLd?: object | undefined;
 }
 
-const { title, description, image, url, type, noindex, jsonLd } = Astro.props;
+const {
+    title,
+    ogTitle,
+    description,
+    image,
+    imageAlt,
+    url,
+    type,
+    noindex,
+    jsonLd,
+} = Astro.props;
 ---
 
 <html lang="en">
     <head>
         <MetaData
             title={title}
+            ogTitle={ogTitle}
             description={description}
             image={image}
+            imageAlt={imageAlt}
             url={Astro.request.url}
             type={type}
             noindex={noindex}

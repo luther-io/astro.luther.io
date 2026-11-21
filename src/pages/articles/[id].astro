@@ -3,6 +3,7 @@ export const prerender = true;
 
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
+import PhotoLayout from "../../layouts/PhotoLayout.astro";
 import RelatedArticles from "@components/RelatedArticles.astro";
 import { getReadingTime, formatDate } from "../../lib/content-utils";
 import { assertUniqueArticleSlugs } from "../../lib/feed";
@@ -43,17 +44,26 @@ export async function getStaticPaths() {
 
 const props = Astro.props;
 const { entry } = props;
-const { Content, headings } =
-    props.source === "microblog"
-        ? await render(props.entry)
-        : await render(props.entry);
+const isPhotoPost =
+    props.source === "microblog" &&
+    props.entry.data.kind === "photo" &&
+    props.entry.data.photos.length > 0;
+
+const rendered = isPhotoPost
+    ? undefined
+    : props.source === "microblog"
+      ? await render(props.entry)
+      : await render(props.entry);
+
+const Content = rendered?.Content;
+const headings = rendered?.headings ?? [];
 
 const readingTime =
     props.source === "microblog"
         ? props.entry.data.readMinutes
         : getReadingTime(props.entry.body ?? "");
 const isUntitledNote =
-    props.source === "microblog" && !props.entry.data.hasTitle;
+    props.source === "microblog" && props.entry.data.kind === "note";
 const heading = isUntitledNote
     ? formatDate(entry.data.publishDate)
     : entry.data.title;
@@ -61,52 +71,74 @@ const kicker = isUntitledNote
     ? "Note"
     : `Article · ${formatDate(entry.data.publishDate)} · ${readingTime} min read`;
 const shareUrl = Astro.url.toString();
+const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
 ---
 
-<ContentLayout
-    articlePage
-    title={entry.data.title}
-    heading={heading}
-    description={entry.data.description}
-    headings={headings}
-    kicker={kicker}
-    tags={entry.data.tags}
-    publishDate={entry.data.publishDate}
-    backHref="/articles/"
-    backLabel="All articles"
-    image={absoluteUrl(`/articles/${entry.id}/og.png`)}
-    url={shareUrl}
-    schemaType="BlogPosting"
->
-    <Content />
-    <Fragment slot="rail-group">
-        <div class="border-t-2 border-divider pt-3.5">
-            <p
-                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
-            >
-                Share
-            </p>
-            <div class="flex flex-wrap gap-x-6 md:flex-col md:gap-2">
-                <a
-                    href={`https://bsky.app/intent/compose?text=${encodeURIComponent(entry.data.title + " " + shareUrl)}`}
-                    target="_blank"
-                    rel="noopener"
-                    class="text-sm no-underline text-ink hover:text-accent"
-                >
-                    Bluesky
-                </a>
-                <a
-                    href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(shareUrl)}`}
-                    target="_blank"
-                    rel="noopener"
-                    class="text-sm no-underline text-ink hover:text-accent"
-                >
-                    Mastodon
-                </a>
-            </div>
-        </div>
-    </Fragment>
-    <Fragment slot="after-content">
-        <RelatedArticles entry={entry} />
-    </Fragment>
-</ContentLayout>
+{
+    isPhotoPost && props.source === "microblog" ? (
+        <PhotoLayout
+            title={entry.data.title}
+            hasTitle={props.entry.data.hasTitle}
+            description={entry.data.description}
+            plainText={props.entry.data.plainText}
+            captionHtml={props.entry.data.captionHtml}
+            photos={props.entry.data.photos}
+            tags={entry.data.tags}
+            publishDate={entry.data.publishDate}
+            backHref="/articles/"
+            backLabel="All articles"
+            image={ogImageUrl}
+            url={shareUrl}
+        >
+            <RelatedArticles entry={entry} slot="after-content" />
+        </PhotoLayout>
+    ) : (
+        <ContentLayout
+            articlePage
+            title={entry.data.title}
+            heading={heading}
+            description={entry.data.description}
+            headings={headings}
+            kicker={kicker}
+            tags={entry.data.tags}
+            publishDate={entry.data.publishDate}
+            backHref="/articles/"
+            backLabel="All articles"
+            image={ogImageUrl}
+            url={shareUrl}
+            schemaType="BlogPosting"
+        >
+            {Content && <Content />}
+            <Fragment slot="rail-group">
+                <div class="border-t-2 border-divider pt-3.5">
+                    <p
+                        class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                    >
+                        Share
+                    </p>
+                    <div class="flex flex-wrap gap-x-6 md:flex-col md:gap-2">
+                        <a
+                            href={`https://bsky.app/intent/compose?text=${encodeURIComponent(entry.data.title + " " + shareUrl)}`}
+                            target="_blank"
+                            rel="noopener"
+                            class="text-sm no-underline text-ink hover:text-accent"
+                        >
+                            Bluesky
+                        </a>
+                        <a
+                            href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(shareUrl)}`}
+                            target="_blank"
+                            rel="noopener"
+                            class="text-sm no-underline text-ink hover:text-accent"
+                        >
+                            Mastodon
+                        </a>
+                    </div>
+                </div>
+            </Fragment>
+            <Fragment slot="after-content">
+                <RelatedArticles entry={entry} />
+            </Fragment>
+        </ContentLayout>
+    )
+}

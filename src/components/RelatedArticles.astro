@@ -46,6 +46,14 @@ if (entry.collection === "articles" && entry.data.relatedArticles) {
     </h2>
     <ol class="list-none m-0 p-0">
       {related.map((article, idx) => {
+        const isMicroblogPhoto =
+          article.collection === "microblogPosts" && article.data.kind === "photo";
+        const isMicroblogNote =
+          article.collection === "microblogPosts" && article.data.kind === "note";
+        const photoCount =
+          article.collection === "microblogPosts"
+            ? article.data.photos.length || article.data.imageCount
+            : 0;
         const readMinutes =
           article.collection === "microblogPosts"
             ? article.data.readMinutes
@@ -60,9 +68,15 @@ if (entry.collection === "articles" && entry.data.relatedArticles) {
                 <span class="text-xs text-muted">
                   {formatDate(article.data.publishDate)}
                 </span>
-                <span class="text-xs text-muted">
-                  {readMinutes} min read
-                </span>
+                {isMicroblogPhoto ? (
+                  <span class="text-xs text-muted">
+                    {photoCount === 1 ? "Photo" : `${photoCount} photos`}
+                  </span>
+                ) : !isMicroblogNote ? (
+                  <span class="text-xs text-muted">
+                    {readMinutes} min read
+                  </span>
+                ) : null}
               </div>
               <p class="m-0 font-heading font-extrabold text-lg leading-[1.3] max-w-[60ch]">
                 <a

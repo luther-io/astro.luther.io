@@ -1,5 +1,6 @@
 import satori from "satori";
 import sharp from "sharp";
+import type { OverlayOptions } from "sharp";
 import { loadFonts } from "./og-fonts";
 import { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "./og-format";
 
@@ -7,6 +8,8 @@ export { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH };
 
 const COLORS = {
   bg: "#f3f2f2",
+  surface: "#eae9e9",
+  border: "#d7d3d3",
   ink: "#201e1d",
   accent: "#ec3013",
   accent700: "#ae1800",
@@ -15,6 +18,17 @@ const COLORS = {
 };
 
 const DEFAULT_ATTRIBUTION = "By Vidyut Luther";
+const PHOTO_PANEL_LEFT = 640;
+const PHOTO_PANEL_WIDTH = OG_IMAGE_WIDTH - PHOTO_PANEL_LEFT;
+const PHOTO_GUTTER = 4;
+
+interface DecodedPhoto {
+  buffer: Buffer;
+  width: number;
+  height: number;
+}
+
+const photoCache = new Map<string, Promise<DecodedPhoto | null>>();
 
 /**
  * A node in the satori element tree.
@@ -126,6 +140,7 @@ async function renderCard(body: OgNode[], footerRight: string): Promise<Uint8Arr
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
+          boxSizing: "border-box",
           width: "100%",
           height: "100%",
           padding: "64px",
@@ -179,46 +194,49 @@ export async function generateOgImage(options: OgImageOptions): Promise<Uint8Arr
     count,
   } = options;
 
-  const heading = column([
-    accentBar(),
-    kicker(category),
-    {
-      type: "div",
-      props: {
-        style: {
-          fontSize: `${titleSize}px`,
-          fontWeight: 800,
-          letterSpacing: "-0.03em",
-          lineHeight: 1.08,
-          color: COLORS.ink,
-          maxWidth: "980px",
-          maxHeight: `${Math.round(titleSize * 3.3)}px`,
-          overflow: "hidden",
-        },
-        children: title,
-      },
-    },
-    ...(description
-      ? [
-          {
-            type: "div",
-            props: {
-              style: {
-                fontSize: "24px",
-                fontWeight: 400,
-                lineHeight: 1.5,
-                color: COLORS.muted,
-                marginTop: "20px",
-                maxWidth: "860px",
-                maxHeight: "74px",
-                overflow: "hidden",
-              },
-              children: description,
-            },
+  const heading = column(
+    [
+      accentBar(),
+      kicker(category),
+      {
+        type: "div",
+        props: {
+          style: {
+            fontSize: `${titleSize}px`,
+            fontWeight: 800,
+            letterSpacing: "-0.03em",
+            lineHeight: 1.08,
+            color: COLORS.ink,
+            maxWidth: "980px",
+            maxHeight: `${Math.round(titleSize * 3.3)}px`,
+            overflow: "hidden",
           },
-        ]
-      : []),
-  ]);
+          children: title,
+        },
+      },
+      ...(description
+        ? [
+            {
+              type: "div",
+              props: {
+                style: {
+                  fontSize: "24px",
+                  fontWeight: 400,
+                  lineHeight: 1.5,
+                  color: COLORS.muted,
+                  marginTop: "20px",
+                  maxWidth: "860px",
+                  maxHeight: "74px",
+                  overflow: "hidden",
+                },
+                children: description,
+              },
+            },
+          ]
+        : []),
+    ],
+    { flex: 1, minWidth: 0 },
+  );
 
   const tally = count
     ? [
@@ -326,6 +344,320 @@ export async function generateProfileOgImage(
   );
 }
 
+async function loadDecodedPhoto(url: string): Promise<DecodedPhoto | null> {
+  try {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+        const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+
+        if (!response.ok) {
+          const status = response.status;
+          await response.body?.cancel();
+          if (attempt === 1 && (status === 429 || status >= 500)) {
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            continue;
+          }
+          console.error(`OG photo fetch failed (${status}) for ${url}`);
+          return null;
+        }
+
+        if (!contentType.startsWith("image/")) {
+          await response.body?.cancel();
+          console.error(
+            `OG photo fetch returned non-image content-type "${contentType}" for ${url}`,
+          );
+          return null;
+        }
+
+        const rawBuffer = Buffer.from(await response.arrayBuffer());
+        const { data, info } = await sharp(rawBuffer)
+          .rotate()
+          .toBuffer({ resolveWithObject: true });
+        if (!info.width || !info.height) {
+          console.error(`OG photo decode returned invalid dimensions for ${url}`);
+          return null;
+        }
+
+        return { buffer: data, width: info.width, height: info.height };
+      } catch (error) {
+        if (attempt === 1) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          continue;
+        }
+        console.error(`OG photo fetch/decode failed for ${url}:`, error);
+        return null;
+      }
+    }
+  } catch (error) {
+    console.error(`OG photo loader failed for ${url}:`, error);
+  }
+  return null;
+}
+
+function fetchDecodedPhoto(url: string): Promise<DecodedPhoto | null> {
+  const cached = photoCache.get(url);
+  if (cached) return cached;
+
+  const pending = loadDecodedPhoto(url);
+  photoCache.set(url, pending);
+  return pending;
+}
+
+async function coverTile(
+  photo: DecodedPhoto,
+  width: number,
+  height: number,
+  left: number,
+  top: number,
+): Promise<OverlayOptions> {
+  const input = await sharp(photo.buffer)
+    .resize(width, height, { fit: "cover", position: "attention" })
+    .png()
+    .toBuffer();
+  return { input, left, top };
+}
+
+async function mattedTile(
+  photo: DecodedPhoto,
+  boxLeft: number,
+  boxTop: number,
+  boxWidth: number,
+  boxHeight: number,
+): Promise<OverlayOptions> {
+  const { data, info } = await sharp(photo.buffer)
+    .resize(boxWidth - 2, boxHeight - 2, { fit: "inside" })
+    .extend({
+      top: 1,
+      bottom: 1,
+      left: 1,
+      right: 1,
+      background: COLORS.border,
+    })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+
+  const left = Math.max(
+    PHOTO_PANEL_LEFT,
+    Math.min(OG_IMAGE_WIDTH - info.width, boxLeft + Math.floor((boxWidth - info.width) / 2)),
+  );
+  const top = Math.max(
+    0,
+    Math.min(OG_IMAGE_HEIGHT - info.height, boxTop + Math.floor((boxHeight - info.height) / 2)),
+  );
+  return { input: data, left, top };
+}
+
+async function buildPhotoComposites(photos: DecodedPhoto[]): Promise<OverlayOptions[]> {
+  if (photos.length === 1) {
+    const p0 = photos[0]!;
+    const ratio = p0.width / p0.height;
+    if (ratio >= 0.65 && ratio <= 2.2) {
+      return [await coverTile(p0, PHOTO_PANEL_WIDTH, OG_IMAGE_HEIGHT, PHOTO_PANEL_LEFT, 0)];
+    }
+    return [await mattedTile(p0, 668, 28, 504, 574)];
+  }
+
+  if (photos.length === 2) {
+    const p0 = photos[0]!;
+    const p1 = photos[1]!;
+    if (p0.width > p0.height && p1.width > p1.height) {
+      const halfHeight = Math.floor((OG_IMAGE_HEIGHT - PHOTO_GUTTER) / 2);
+      const bottomTop = halfHeight + PHOTO_GUTTER;
+      return Promise.all([
+        coverTile(p0, PHOTO_PANEL_WIDTH, halfHeight, PHOTO_PANEL_LEFT, 0),
+        coverTile(p1, PHOTO_PANEL_WIDTH, halfHeight, PHOTO_PANEL_LEFT, bottomTop),
+      ]);
+    }
+    const halfWidth = Math.floor((PHOTO_PANEL_WIDTH - PHOTO_GUTTER) / 2);
+    const rightLeft = PHOTO_PANEL_LEFT + halfWidth + PHOTO_GUTTER;
+    return Promise.all([
+      coverTile(p0, halfWidth, OG_IMAGE_HEIGHT, PHOTO_PANEL_LEFT, 0),
+      coverTile(p1, halfWidth, OG_IMAGE_HEIGHT, rightLeft, 0),
+    ]);
+  }
+
+  const firstThree = photos.slice(0, 3);
+  const allTallPortrait = firstThree.every((photo) => photo.height > photo.width * 1.3);
+  if (allTallPortrait) {
+    return Promise.all([
+      mattedTile(firstThree[0]!, 660, 28, 165, 574),
+      mattedTile(firstThree[1]!, 837, 28, 165, 574),
+      mattedTile(firstThree[2]!, 1014, 28, 165, 574),
+    ]);
+  }
+
+  const primaryWidth = 320;
+  const secondaryLeft = PHOTO_PANEL_LEFT + primaryWidth + PHOTO_GUTTER;
+  const secondaryWidth = OG_IMAGE_WIDTH - secondaryLeft;
+  const halfHeight = Math.floor((OG_IMAGE_HEIGHT - PHOTO_GUTTER) / 2);
+  const bottomTop = halfHeight + PHOTO_GUTTER;
+
+  return Promise.all([
+    coverTile(firstThree[0]!, primaryWidth, OG_IMAGE_HEIGHT, PHOTO_PANEL_LEFT, 0),
+    coverTile(firstThree[1]!, secondaryWidth, halfHeight, secondaryLeft, 0),
+    coverTile(firstThree[2]!, secondaryWidth, halfHeight, secondaryLeft, bottomTop),
+  ]);
+}
+
+export interface PhotoOgImageOptions {
+  title: string;
+  description?: string | undefined;
+  category: string;
+  photos: string[];
+  footerRight?: string | undefined;
+}
+
+/** Split Modernist photo card — left editorial card, right full-color sharp collage. */
+export async function generatePhotoOgImage(
+  options: PhotoOgImageOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const { title, description, category, photos, footerRight = DEFAULT_ATTRIBUTION } = options;
+
+  const fetched = await Promise.all(photos.slice(0, 3).map(fetchDecodedPhoto));
+  const decoded = fetched.filter((photo): photo is DecodedPhoto => photo !== null);
+
+  if (decoded.length === 0) {
+    console.error("OG photo card fell back to text card: no photos could be decoded.");
+    return generateOgImage({
+      title,
+      ...(description !== undefined ? { description } : {}),
+      category,
+      titleSize: 56,
+      footerRight,
+    });
+  }
+
+  const fonts = await loadFonts();
+  const titleMetrics =
+    title.length <= 36
+      ? { fontSize: 48, lineHeight: 1.08, maxHeight: 220 }
+      : title.length <= 75
+        ? { fontSize: 38, lineHeight: 1.12, maxHeight: 215 }
+        : { fontSize: 32, lineHeight: 1.16, maxHeight: 225 };
+
+  const visibleDescription =
+    description && description.trim() !== title.trim() ? description.trim() : undefined;
+
+  const svg = await satori(
+    {
+      type: "div",
+      props: {
+        style: {
+          display: "flex",
+          flexDirection: "row",
+          width: "100%",
+          height: "100%",
+          fontFamily: "Archivo",
+        },
+        children: [
+          {
+            type: "div",
+            props: {
+              style: {
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                boxSizing: "border-box",
+                width: `${PHOTO_PANEL_LEFT}px`,
+                height: "100%",
+                padding: "56px",
+                backgroundColor: COLORS.bg,
+                borderRight: `1px solid ${COLORS.border}`,
+              },
+              children: [
+                column([
+                  accentBar(),
+                  kicker(category),
+                  {
+                    type: "div",
+                    props: {
+                      style: {
+                        fontSize: `${titleMetrics.fontSize}px`,
+                        fontWeight: 800,
+                        letterSpacing: "-0.03em",
+                        lineHeight: titleMetrics.lineHeight,
+                        color: COLORS.ink,
+                        maxHeight: `${titleMetrics.maxHeight}px`,
+                        overflow: "hidden",
+                      },
+                      children: title,
+                    },
+                  },
+                  ...(visibleDescription
+                    ? [
+                        {
+                          type: "div",
+                          props: {
+                            style: {
+                              fontSize: "20px",
+                              fontWeight: 400,
+                              lineHeight: 1.45,
+                              color: COLORS.muted,
+                              marginTop: "18px",
+                              maxHeight: "90px",
+                              overflow: "hidden",
+                            },
+                            children: visibleDescription,
+                          },
+                        },
+                      ]
+                    : []),
+                ]),
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      borderTop: `2px solid ${COLORS.divider}`,
+                      paddingTop: "18px",
+                      fontSize: "17px",
+                      fontWeight: 600,
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                      color: COLORS.ink,
+                    },
+                    children: [
+                      { type: "div", props: { children: "luther.io" } },
+                      {
+                        type: "div",
+                        props: {
+                          style: { color: COLORS.muted, fontWeight: 400 },
+                          children: footerRight,
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            type: "div",
+            props: {
+              style: {
+                width: `${PHOTO_PANEL_WIDTH}px`,
+                height: "100%",
+                backgroundColor: COLORS.surface,
+              },
+            },
+          },
+        ],
+      },
+    },
+    {
+      width: OG_IMAGE_WIDTH,
+      height: OG_IMAGE_HEIGHT,
+      fonts: fontList(fonts),
+    },
+  );
+
+  const composites = await buildPhotoComposites(decoded);
+  return new Uint8Array(await sharp(Buffer.from(svg)).composite(composites).png().toBuffer());
+}
+
 const pngResponse = (png: Uint8Array<ArrayBuffer>): Response =>
   new Response(png, { headers: { "Content-Type": OG_IMAGE_CONTENT_TYPE } });
 
@@ -340,4 +672,9 @@ export async function ogImageResponse(options: OgImageOptions): Promise<Response
 /** The profile card as an HTTP response. See `ogImageResponse`. */
 export async function profileOgImageResponse(options: ProfileOgOptions): Promise<Response> {
   return pngResponse(await generateProfileOgImage(options));
+}
+
+/** A split Modernist photo card as an HTTP response. See `ogImageResponse`. */
+export async function photoOgImageResponse(options: PhotoOgImageOptions): Promise<Response> {
+  return pngResponse(await generatePhotoOgImage(options));
 }
