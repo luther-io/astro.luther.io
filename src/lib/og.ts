@@ -658,6 +658,130 @@ export async function generatePhotoOgImage(
   return new Uint8Array(await sharp(Buffer.from(svg)).composite(composites).png().toBuffer());
 }
 
+export interface LinkOgImageOptions {
+  title: string;
+  description?: string | undefined;
+  category: string;
+  sourceDomain: string;
+  sourceAuthor?: string | undefined;
+  sourceQuote?: string | undefined;
+  footerRight?: string | undefined;
+}
+
+/** Editorial link/quote card with a compact Swiss reference callout box. */
+export async function generateLinkOgImage(
+  options: LinkOgImageOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const {
+    title,
+    description,
+    category,
+    sourceDomain,
+    sourceAuthor,
+    sourceQuote,
+    footerRight = DEFAULT_ATTRIBUTION,
+  } = options;
+
+  const sourceLabel = sourceAuthor ? `${sourceAuthor} · ${sourceDomain}` : sourceDomain;
+  const visibleDescription =
+    description && description.trim() !== title.trim() ? description.trim() : undefined;
+
+  return renderCard(
+    [
+      column([
+        accentBar(),
+        kicker(category),
+        {
+          type: "div",
+          props: {
+            style: {
+              fontSize: "52px",
+              fontWeight: 800,
+              letterSpacing: "-0.03em",
+              lineHeight: 1.08,
+              color: COLORS.ink,
+              maxWidth: "980px",
+              maxHeight: "116px",
+              overflow: "hidden",
+            },
+            children: title,
+          },
+        },
+        ...(visibleDescription
+          ? [
+              {
+                type: "div",
+                props: {
+                  style: {
+                    fontSize: "22px",
+                    fontWeight: 400,
+                    lineHeight: 1.45,
+                    color: COLORS.muted,
+                    marginTop: "14px",
+                    maxWidth: "920px",
+                    maxHeight: "64px",
+                    overflow: "hidden",
+                  },
+                  children: visibleDescription,
+                },
+              },
+            ]
+          : []),
+        ...(sourceQuote
+          ? [
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                    marginTop: "22px",
+                    padding: "16px 22px",
+                    backgroundColor: COLORS.surface,
+                    border: `1px solid ${COLORS.border}`,
+                    borderLeft: `4px solid ${COLORS.accent}`,
+                    maxWidth: "980px",
+                  },
+                  children: [
+                    {
+                      type: "div",
+                      props: {
+                        style: {
+                          fontSize: "13px",
+                          fontWeight: 800,
+                          letterSpacing: "0.14em",
+                          textTransform: "uppercase",
+                          color: COLORS.accent700,
+                        },
+                        children: sourceLabel,
+                      },
+                    },
+                    {
+                      type: "div",
+                      props: {
+                        style: {
+                          fontSize: "21px",
+                          fontWeight: 600,
+                          lineHeight: 1.35,
+                          color: COLORS.ink,
+                          maxHeight: "58px",
+                          overflow: "hidden",
+                        },
+                        children: sourceQuote,
+                      },
+                    },
+                  ],
+                },
+              },
+            ]
+          : []),
+      ]),
+    ],
+    footerRight,
+  );
+}
+
 const pngResponse = (png: Uint8Array<ArrayBuffer>): Response =>
   new Response(png, { headers: { "Content-Type": OG_IMAGE_CONTENT_TYPE } });
 
@@ -677,4 +801,9 @@ export async function profileOgImageResponse(options: ProfileOgOptions): Promise
 /** A split Modernist photo card as an HTTP response. See `ogImageResponse`. */
 export async function photoOgImageResponse(options: PhotoOgImageOptions): Promise<Response> {
   return pngResponse(await generatePhotoOgImage(options));
+}
+
+/** An editorial link/quote card as an HTTP response. See `ogImageResponse`. */
+export async function linkOgImageResponse(options: LinkOgImageOptions): Promise<Response> {
+  return pngResponse(await generateLinkOgImage(options));
 }
