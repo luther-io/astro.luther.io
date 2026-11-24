@@ -16,7 +16,7 @@ const DEFAULT_SITE_HOST = "mb.luther.io";
 const PAGE_LIMIT = 50;
 const MAX_PAGES = 100;
 
-export const postKindSchema = z.enum(["article", "note", "photo"]);
+export const postKindSchema = z.enum(["article", "note", "photo", "link"]);
 
 export type PostKind = z.infer<typeof postKindSchema>;
 
@@ -29,18 +29,32 @@ export const microblogPhotoSchema = z.object({
 
 export type MicroblogPhoto = z.infer<typeof microblogPhotoSchema>;
 
+export const microblogReferenceSchema = z.object({
+  url: webUrlSchema,
+  domain: z.string().trim().min(1),
+  author: z.string().trim().min(1).optional(),
+  title: z.string().trim().min(1).optional(),
+  quoteHtml: z.string().trim().min(1).optional(),
+  quoteText: z.string().trim().min(1).optional(),
+});
+
+export type MicroblogReference = z.infer<typeof microblogReferenceSchema>;
+
 export const microblogPostSchema = z.object({
   uid: z.string(),
   kind: postKindSchema,
   title: z.string().trim().min(1),
   hasTitle: z.boolean(),
+  summary: z.string().trim().min(1).optional(),
   description: z.string().trim().min(1),
   listExcerpt: z.string().trim().min(1).optional(),
   captionHtml: z.string().optional(),
+  bodyHtml: z.string().optional(),
   publishDate: z.coerce.date(),
   tags: z.array(z.string()),
   sourceUrl: webUrlSchema,
   inReplyTo: webUrlSchema.optional(),
+  reference: microblogReferenceSchema.optional(),
   plainText: z.string(),
   readMinutes: z.number().int().min(1),
   imageCount: z.number().int().nonnegative(),
@@ -88,6 +102,7 @@ const micropubItemSchema = z.object({
     url: z.array(webUrlSchema).min(1),
     category: z.array(z.string()).nullish(),
     "in-reply-to": z.array(z.string()).nullish(),
+    "bookmark-of": z.array(z.string()).nullish(),
   }),
 });
 
@@ -368,21 +383,39 @@ function parsePositiveIntAttr(value: string | undefined): number | undefined {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
+function parseHtmlAttributes(raw: string): Map<string, string> {
+  const attrs = new Map<string, string>();
+  const attrRegex = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  for (const attrMatch of raw.matchAll(attrRegex)) {
+    const name = attrMatch[1]?.toLowerCase();
+    const rawValue = attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? "";
+    if (name) {
+      attrs.set(name, rawValue);
+    }
+  }
+  return attrs;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Format a bare lowercase display domain (stripping any leading `www.`). */
+export function formatDomain(url: string): string {
+  return new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+}
+
 /** Extract validated image metadata from already-sanitized HTML. */
 export function extractPhotosFromHtml(sanitizedHtml: string): MicroblogPhoto[] {
   const photos: MicroblogPhoto[] = [];
   const imgTagRegex = /<img\b[^>]*>/gi;
-  const attrRegex = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 
   for (const tagMatch of sanitizedHtml.matchAll(imgTagRegex)) {
-    const attrs = new Map<string, string>();
-    for (const attrMatch of tagMatch[0].matchAll(attrRegex)) {
-      const name = attrMatch[1]?.toLowerCase();
-      const rawValue = attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? "";
-      if (name) {
-        attrs.set(name, rawValue);
-      }
-    }
+    const attrs = parseHtmlAttributes(tagMatch[0]);
 
     const rawSrc = attrs.get("src");
     if (!rawSrc) continue;
@@ -432,13 +465,155 @@ export function stripImagesForCaptionHtml(sanitizedHtml: string): string | undef
   return textOnly ? cleaned : undefined;
 }
 
-/** Classify a Micro.blog post into an article, note, or photo post. */
+/** Parse a Micro.blog `<blockquote class="quoteback">` embed into structured reference metadata. */
+export function parseQuotebackBlock(rawBlockHtml: string): MicroblogReference | undefined {
+  const blockMatch = rawBlockHtml.match(/<blockquote\b([^>]*)>([\s\S]*?)<\/blockquote>/i);
+  if (!blockMatch) return undefined;
+
+  const blockAttrs = parseHtmlAttributes(blockMatch[1] ?? "");
+  const innerHtml = blockMatch[2] ?? "";
+
+  const footerMatch = innerHtml.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i);
+  const footerHtml = footerMatch?.[1] ?? "";
+  const bodyRaw =
+    footerMatch && footerMatch.index !== undefined
+      ? innerHtml.slice(0, footerMatch.index) +
+        innerHtml.slice(footerMatch.index + footerMatch[0].length)
+      : innerHtml;
+
+  const footerLinkMatch = footerHtml.match(/<a\b([^>]*)>/i);
+  const footerHref = footerLinkMatch
+    ? parseHtmlAttributes(footerLinkMatch[1] ?? "").get("href")
+    : undefined;
+
+  let resolvedUrl: string | undefined;
+  for (const candidate of [blockAttrs.get("cite"), footerHref]) {
+    if (!candidate) continue;
+    const parsed = webUrlSchema.safeParse(decodeHtmlEntities(candidate).trim());
+    if (parsed.success) {
+      resolvedUrl = parsed.data;
+      break;
+    }
+  }
+  if (!resolvedUrl) return undefined;
+
+  const domain = formatDomain(resolvedUrl);
+  const rawAuthor = nonBlank(decodeHtmlEntities(blockAttrs.get("data-author") ?? ""));
+  const beforeCite = footerHtml.replace(/<cite\b[\s\S]*$/i, "");
+  const footerAuthor = nonBlank(decodeHtmlEntities(beforeCite.replace(/<[^>]*>/g, "")));
+  const authorCandidate = rawAuthor ?? footerAuthor;
+  const author =
+    authorCandidate &&
+    authorCandidate.toLowerCase() !== domain &&
+    authorCandidate.toLowerCase() !== `www.${domain}`
+      ? authorCandidate
+      : undefined;
+
+  const title = nonBlank(decodeHtmlEntities(blockAttrs.get("data-title") ?? ""));
+
+  const normalizedUrl = resolvedUrl.replace(/\/+$/, "");
+  const cleanedBody = bodyRaw
+    .trim()
+    .replace(
+      /(\s*<a\b([^>]*)>([\s\S]*?)<\/a>)(\s*<\/p>\s*)$/i,
+      (full, _anchor, rawAttrs, rawText, closing) => {
+        const anchorAttrs = parseHtmlAttributes(rawAttrs);
+        const href = decodeHtmlEntities(anchorAttrs.get("href") ?? "").trim();
+        const text = nonBlank(decodeHtmlEntities(rawText.replace(/<[^>]*>/g, "")))?.toLowerCase();
+        const hrefMatches = href === resolvedUrl || href.replace(/\/+$/, "") === normalizedUrl;
+        const textMatchesDomain = text === domain || text === `www.${domain}`;
+        if (hrefMatches || textMatchesDomain) {
+          return closing;
+        }
+        return full;
+      },
+    );
+
+  const sanitizedQuoteHtml = sanitizeMicroblogHtml(cleanedBody)
+    .replace(/<p\b[^>]*>\s*<\/p>/gi, "")
+    .trim();
+  const quoteText = nonBlank(extractParagraphs(sanitizedQuoteHtml).join(" "));
+
+  return {
+    url: resolvedUrl,
+    domain,
+    ...(author ? { author } : {}),
+    ...(title ? { title } : {}),
+    ...(sanitizedQuoteHtml && quoteText ? { quoteHtml: sanitizedQuoteHtml, quoteText } : {}),
+  };
+}
+
+/** Render clean, sanitizer-safe Swiss reference blockquote HTML for inline article embeds. */
+export function renderInlineQuotebackHtml(ref: MicroblogReference): string {
+  const label = ref.author ? `${ref.author} · ${ref.domain}` : ref.domain;
+  const titleHtml =
+    ref.title && ref.title !== ref.quoteText
+      ? `<p><strong>${escapeHtml(ref.title)}</strong></p>`
+      : "";
+  const bodyHtml = ref.quoteHtml ?? "";
+  return `<blockquote class="quoteback" cite="${escapeHtml(ref.url)}">${titleHtml}${bodyHtml}<footer><cite><a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a></cite></footer></blockquote>`;
+}
+
+/**
+ * Extract `<blockquote class="quoteback">` embeds from Markdown-rendered HTML, returning
+ * normalized inline HTML plus HTML with the primary (first) quoteback removed for LinkLayout.
+ */
+export function extractQuotebacksFromRenderedHtml(renderedHtml: string): {
+  quotebacks: MicroblogReference[];
+  transformedHtml: string;
+  htmlWithoutPrimaryQuoteback: string;
+} {
+  const quotebackRegex =
+    /<blockquote\b[^>]*\bclass\s*=\s*(?:"[^"]*\bquoteback\b[^"]*"|'[^']*\bquoteback\b[^']*')[^>]*>[\s\S]*?<\/blockquote>(?:\s*<script\b[^>]*>[\s\S]*?<\/script>)?/gi;
+
+  const quotebacks: MicroblogReference[] = [];
+  let transformedHtml = "";
+  let htmlWithoutPrimaryQuoteback = "";
+  let lastIndex = 0;
+
+  for (const match of renderedHtml.matchAll(quotebackRegex)) {
+    const start = match.index ?? 0;
+    const rawMatch = match[0];
+    const parsed = parseQuotebackBlock(rawMatch);
+
+    const before = renderedHtml.slice(lastIndex, start);
+    transformedHtml += before;
+    htmlWithoutPrimaryQuoteback += before;
+
+    if (parsed) {
+      const replacement = renderInlineQuotebackHtml(parsed);
+      transformedHtml += replacement;
+      if (quotebacks.length > 0) {
+        htmlWithoutPrimaryQuoteback += replacement;
+      }
+      quotebacks.push(parsed);
+    } else {
+      transformedHtml += rawMatch;
+      htmlWithoutPrimaryQuoteback += rawMatch;
+    }
+
+    lastIndex = start + rawMatch.length;
+  }
+
+  const tail = renderedHtml.slice(lastIndex);
+  transformedHtml += tail;
+  htmlWithoutPrimaryQuoteback += tail;
+
+  return {
+    quotebacks,
+    transformedHtml,
+    htmlWithoutPrimaryQuoteback,
+  };
+}
+
+/** Classify a Micro.blog post into an article, note, photo, or link post. */
 export function classifyMicroblogPost(input: {
   hasTitle: boolean;
   tags: readonly string[];
   photoCount: number;
   plainText: string;
   headingCount: number;
+  hasReference?: boolean;
 }): PostKind {
   const normalizedTags = new Set(input.tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean));
 
@@ -448,6 +623,9 @@ export function classifyMicroblogPost(input: {
   if ((normalizedTags.has("photo") || normalizedTags.has("photos")) && input.photoCount > 0) {
     return "photo";
   }
+  if ((normalizedTags.has("link") || normalizedTags.has("quote")) && input.hasReference) {
+    return "link";
+  }
   if (input.photoCount > 0) {
     if (!input.hasTitle) {
       return "photo";
@@ -455,6 +633,9 @@ export function classifyMicroblogPost(input: {
     if (input.headingCount === 0 && countWords(input.plainText) <= 60) {
       return "photo";
     }
+  }
+  if (input.hasReference && input.headingCount === 0 && countWords(input.plainText) <= 250) {
+    return "link";
   }
 
   return input.hasTitle ? "article" : "note";
@@ -586,14 +767,31 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
         const rawMarkdown = extractRawContent(props.content);
         const prepared = prepareMarkdownForRender(rawMarkdown);
         const rendered = await renderMarkdown(prepared);
-        const sanitizedHtml = sanitizeMicroblogHtml(rendered.html);
+        const { quotebacks, transformedHtml, htmlWithoutPrimaryQuoteback } =
+          extractQuotebacksFromRenderedHtml(rendered.html);
+        const sanitizedHtml = sanitizeMicroblogHtml(transformedHtml);
         const paragraphs = extractParagraphs(sanitizedHtml);
-        const plainText = paragraphs.join("\n\n");
+        const rawPlainText = paragraphs.join("\n\n");
+
+        const inReplyTo = firstValidUrl(props["in-reply-to"]);
+        const bookmarkOf = firstValidUrl(props["bookmark-of"]);
+        const fallbackRefUrl = inReplyTo ?? bookmarkOf;
+        const primaryReference: MicroblogReference | undefined =
+          quotebacks[0] ??
+          (fallbackRefUrl
+            ? { url: fallbackRefUrl, domain: formatDomain(fallbackRefUrl) }
+            : undefined);
+
+        const commentaryHtml = sanitizeMicroblogHtml(htmlWithoutPrimaryQuoteback)
+          .replace(/<p\b[^>]*>\s*<\/p>/gi, "")
+          .trim();
+        const commentaryParagraphs = extractParagraphs(commentaryHtml);
+        const commentaryPlainText = commentaryParagraphs.join("\n\n");
+
         const photos = extractPhotosFromHtml(sanitizedHtml);
         const imageCount = photos.length;
         const headingCount = (sanitizedHtml.match(/<h[1-6]\b/gi) ?? []).length;
         const tags = uniqueTags(props.category);
-        const readMinutes = getReadingTime(plainText || "a");
         const publishDate = new Date(props.published[0]!);
 
         const rawTitle = nonBlank(props.name?.[0]);
@@ -603,12 +801,32 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
           hasTitle,
           tags,
           photoCount: photos.length,
-          plainText,
+          plainText: primaryReference ? commentaryPlainText : rawPlainText,
           headingCount,
+          hasReference: primaryReference !== undefined,
         });
         const captionHtml = kind === "photo" ? stripImagesForCaptionHtml(sanitizedHtml) : undefined;
+        const reference = kind === "link" ? primaryReference : undefined;
+        const bodyHtml =
+          kind === "link" && reference
+            ? commentaryPlainText
+              ? commentaryHtml
+              : undefined
+            : undefined;
+        const referenceCitation = reference
+          ? reference.title || reference.quoteText
+            ? `Quoted from ${reference.domain}: ${reference.title ?? reference.quoteText} (${reference.url})`
+            : `Linked: ${reference.url}`
+          : undefined;
+        const plainText =
+          kind === "link" && referenceCitation
+            ? [commentaryPlainText, referenceCitation].filter(Boolean).join("\n\n")
+            : rawPlainText;
+        const readMinutes = getReadingTime(
+          (reference ? commentaryPlainText : rawPlainText) || referenceCitation || "a",
+        );
 
-        const normalizedPlainText = plainText.replace(/\s+/g, " ").trim();
+        const normalizedPlainText = rawPlainText.replace(/\s+/g, " ").trim();
         const seenAlts = new Set<string>();
         const distinctAlts: string[] = [];
         for (const photo of photos) {
@@ -628,12 +846,12 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
           title = rawTitle;
           description =
             rawSummary ??
-            (plainText
-              ? truncateWords(plainText, 180)
+            (rawPlainText
+              ? truncateWords(rawPlainText, 180)
               : altSummary
                 ? truncateWords(altSummary, 180)
                 : `${photoLabelCap} by Vidyut Luther · ${formatDate(publishDate)}`);
-          listExcerpt = rawSummary ?? (plainText ? truncateWords(plainText, 180) : undefined);
+          listExcerpt = rawSummary ?? (rawPlainText ? truncateWords(rawPlainText, 180) : undefined);
         } else if (kind === "photo") {
           const firstParagraph = paragraphs[0] ?? "";
           title = firstParagraph
@@ -641,19 +859,56 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
             : `${photoLabelCap} · ${formatDate(publishDate)}`;
           description =
             rawSummary ??
-            (plainText
-              ? truncateWords(plainText, 200)
+            (rawPlainText
+              ? truncateWords(rawPlainText, 200)
               : altSummary
                 ? truncateWords(altSummary, 200)
                 : `${photoLabelCap} by Vidyut Luther · ${formatDate(publishDate)}`);
           listExcerpt =
             rawSummary ??
             (paragraphs.length > 1 ? truncateWords(paragraphs.slice(1).join(" "), 180) : undefined);
+        } else if (kind === "link" && reference && hasTitle) {
+          title = rawTitle;
+          description =
+            rawSummary ??
+            (commentaryPlainText
+              ? truncateWords(commentaryPlainText, 180)
+              : reference.quoteText
+                ? truncateWords(reference.quoteText, 180)
+                : `Link to ${reference.domain} · ${formatDate(publishDate)}`);
+          listExcerpt =
+            rawSummary ??
+            (commentaryPlainText
+              ? truncateWords(commentaryPlainText, 180)
+              : reference.quoteText
+                ? truncateWords(reference.quoteText, 180)
+                : undefined);
+        } else if (kind === "link" && reference) {
+          title = commentaryParagraphs[0]
+            ? truncateWords(commentaryParagraphs[0], 110)
+            : (reference.title ??
+              (reference.quoteText
+                ? truncateWords(reference.quoteText, 110)
+                : `Link to ${reference.domain} · ${formatDate(publishDate)}`));
+          description =
+            rawSummary ??
+            (commentaryPlainText
+              ? truncateWords(commentaryPlainText, 200)
+              : reference.quoteText
+                ? truncateWords(reference.quoteText, 200)
+                : `Link to ${reference.domain} · ${formatDate(publishDate)}`);
+          listExcerpt =
+            rawSummary ??
+            (commentaryParagraphs.length > 1
+              ? truncateWords(commentaryParagraphs.slice(1).join(" "), 180)
+              : undefined);
         } else if (hasTitle) {
           title = rawTitle;
           description =
             rawSummary ??
-            (plainText ? truncateWords(plainText, 180) : `Published on ${formatDate(publishDate)}`);
+            (rawPlainText
+              ? truncateWords(rawPlainText, 180)
+              : `Published on ${formatDate(publishDate)}`);
           listExcerpt = description;
         } else {
           const firstParagraph = paragraphs[0] ?? "";
@@ -664,7 +919,9 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
               : `Note · ${formatDate(publishDate)}`;
           description =
             rawSummary ??
-            (plainText ? truncateWords(plainText, 200) : `Published on ${formatDate(publishDate)}`);
+            (rawPlainText
+              ? truncateWords(rawPlainText, 200)
+              : `Published on ${formatDate(publishDate)}`);
           listExcerpt =
             rawSummary ??
             (paragraphs.length > 1 ? truncateWords(paragraphs.slice(1).join(" "), 180) : undefined);
@@ -675,13 +932,16 @@ export function microblogPostsLoader(options: MicroblogPostsLoaderOptions = {}):
           kind,
           title,
           hasTitle,
+          ...(rawSummary !== undefined ? { summary: rawSummary } : {}),
           description,
           listExcerpt,
           ...(captionHtml !== undefined ? { captionHtml } : {}),
+          ...(bodyHtml !== undefined ? { bodyHtml } : {}),
           publishDate,
           tags,
           sourceUrl: props.url[0]!,
-          inReplyTo: firstValidUrl(props["in-reply-to"]),
+          inReplyTo,
+          ...(reference !== undefined ? { reference } : {}),
           plainText,
           readMinutes,
           imageCount,

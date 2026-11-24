@@ -6,6 +6,7 @@ import type { MicroblogPhoto } from "../lib/microblog-posts-loader";
 interface Props {
     title: string;
     hasTitle: boolean;
+    summary?: string | undefined;
     description: string;
     plainText: string;
     captionHtml?: string | undefined;
@@ -21,6 +22,7 @@ interface Props {
 const {
     title,
     hasTitle,
+    summary,
     description,
     plainText,
     captionHtml,
@@ -105,6 +107,15 @@ const jsonLd = {
             >
                 {heading}
             </h1>
+            {
+                summary ? (
+                    <p
+                        class="m-0 mt-4 max-w-[62ch] text-base xs:text-[17px] leading-[1.55] text-muted text-pretty"
+                    >
+                        {summary}
+                    </p>
+                ) : null
+            }
         </div>
     </section>
 
@@ -168,56 +179,26 @@ const jsonLd = {
                 </div>
             </article>
 
-            <div
-                class="photo-meta mt-12 pt-6 border-t-2 border-divider flex flex-wrap items-start justify-between gap-8"
-            >
-                {
-                    tags && tags.length > 0 ? (
-                        <div>
-                            <p
-                                class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
-                            >
-                                Tags
-                            </p>
-                            <div class="flex flex-wrap gap-1.5">
-                                {tags.map((tag) => (
-                                    <span
-                                        class="tag tag-neutral border border-neutral-300"
-                                    >
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
+            {
+                tags && tags.length > 0 ? (
+                    <div class="photo-meta mt-12 pt-6 border-t-2 border-divider">
+                        <p
+                            class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                        >
+                            Tags
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            {tags.map((tag) => (
+                                <span
+                                    class="tag tag-neutral border border-neutral-300"
+                                >
+                                    {tag}
+                                </span>
+                            ))}
                         </div>
-                    ) : null
-                }
-
-                <div>
-                    <p
-                        class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
-                    >
-                        Share
-                    </p>
-                    <div class="flex flex-wrap gap-x-6">
-                        <a
-                            href={`https://bsky.app/intent/compose?text=${encodeURIComponent(title + " " + pageUrl)}`}
-                            target="_blank"
-                            rel="noopener"
-                            class="text-sm no-underline text-ink hover:text-accent"
-                        >
-                            Bluesky
-                        </a>
-                        <a
-                            href={`https://mastodon.social/share?text=${encodeURIComponent(title)}&url=${encodeURIComponent(pageUrl)}`}
-                            target="_blank"
-                            rel="noopener"
-                            class="text-sm no-underline text-ink hover:text-accent"
-                        >
-                            Mastodon
-                        </a>
                     </div>
-                </div>
-            </div>
+                ) : null
+            }
 
             <slot name="after-content" />
 
@@ -281,7 +262,7 @@ const jsonLd = {
             line-height: 1.12;
         }
 
-        .photo-header p {
+        .photo-header > div > p:first-of-type {
             font-size: 11px;
             line-height: 1.8;
             letter-spacing: 0.08em;
@@ -299,7 +280,6 @@ const jsonLd = {
             padding-bottom: 56px;
         }
 
-        .photo-meta a,
         .photo-page .btn {
             min-height: 44px;
             display: inline-flex;

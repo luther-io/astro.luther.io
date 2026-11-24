@@ -13,6 +13,7 @@ export interface FeedItem {
   readMinutes: number;
   imageCount?: number;
   photos?: MicroblogPhoto[];
+  referenceDomain?: string;
 }
 
 /** Fail the build if a Micro.blog slug collides with a local article slug. */
@@ -60,6 +61,9 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     readMinutes: entry.data.readMinutes,
     imageCount: entry.data.imageCount,
     ...(entry.data.kind === "photo" ? { photos: entry.data.photos } : {}),
+    ...(entry.data.kind === "link" && entry.data.reference
+      ? { referenceDomain: entry.data.reference.domain }
+      : {}),
   }));
 
   return [...articleItems, ...microblogItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());

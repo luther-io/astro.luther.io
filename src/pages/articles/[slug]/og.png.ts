@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { ogImageResponse, photoOgImageResponse } from "../../../lib/og";
+import { linkOgImageResponse, ogImageResponse, photoOgImageResponse } from "../../../lib/og";
 import { formatDate, getReadingTime } from "../../../lib/content-utils";
 import { assertUniqueArticleSlugs } from "../../../lib/feed";
 
@@ -32,6 +32,18 @@ export function GET({ props }: Props): Promise<Response> {
             ? post.data.listExcerpt
             : undefined,
         photos: post.data.photos.map((photo) => photo.src),
+      });
+    }
+
+    if (post.data.kind === "link" && post.data.reference) {
+      const ref = post.data.reference;
+      return linkOgImageResponse({
+        title: post.data.title,
+        description: post.data.summary ?? (post.data.hasTitle ? post.data.listExcerpt : undefined),
+        category: `Link · ${formatDate(post.data.publishDate)} · ${ref.domain}`,
+        sourceDomain: ref.domain,
+        sourceAuthor: ref.author,
+        sourceQuote: ref.title ?? ref.quoteText,
       });
     }
 

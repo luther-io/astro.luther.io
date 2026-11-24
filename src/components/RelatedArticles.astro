@@ -48,8 +48,13 @@ if (entry.collection === "articles" && entry.data.relatedArticles) {
       {related.map((article, idx) => {
         const isMicroblogPhoto =
           article.collection === "microblogPosts" && article.data.kind === "photo";
+        const isMicroblogLink =
+          article.collection === "microblogPosts" &&
+          article.data.kind === "link" &&
+          article.data.reference !== undefined;
         const isMicroblogNote =
           article.collection === "microblogPosts" && article.data.kind === "note";
+        const referenceDomain = isMicroblogLink ? article.data.reference?.domain : undefined;
         const photoCount =
           article.collection === "microblogPosts"
             ? article.data.photos.length || article.data.imageCount
@@ -71,6 +76,10 @@ if (entry.collection === "articles" && entry.data.relatedArticles) {
                 {isMicroblogPhoto ? (
                   <span class="text-xs text-muted">
                     {photoCount === 1 ? "Photo" : `${photoCount} photos`}
+                  </span>
+                ) : referenceDomain ? (
+                  <span class="font-heading font-extrabold text-[11px] tracking-[0.12em] uppercase text-accent-700">
+                    {referenceDomain} ↗
                   </span>
                 ) : !isMicroblogNote ? (
                   <span class="text-xs text-muted">

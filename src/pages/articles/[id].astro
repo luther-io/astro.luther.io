@@ -3,6 +3,7 @@ export const prerender = true;
 
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
+import LinkLayout from "../../layouts/LinkLayout.astro";
 import PhotoLayout from "../../layouts/PhotoLayout.astro";
 import RelatedArticles from "@components/RelatedArticles.astro";
 import { getReadingTime, formatDate } from "../../lib/content-utils";
@@ -48,12 +49,17 @@ const isPhotoPost =
     props.source === "microblog" &&
     props.entry.data.kind === "photo" &&
     props.entry.data.photos.length > 0;
+const isLinkPost =
+    props.source === "microblog" &&
+    props.entry.data.kind === "link" &&
+    props.entry.data.reference !== undefined;
 
-const rendered = isPhotoPost
-    ? undefined
-    : props.source === "microblog"
-      ? await render(props.entry)
-      : await render(props.entry);
+const rendered =
+    isPhotoPost || isLinkPost
+        ? undefined
+        : props.source === "microblog"
+          ? await render(props.entry)
+          : await render(props.entry);
 
 const Content = rendered?.Content;
 const headings = rendered?.headings ?? [];
@@ -64,13 +70,15 @@ const readingTime =
         : getReadingTime(props.entry.body ?? "");
 const isUntitledNote =
     props.source === "microblog" && props.entry.data.kind === "note";
+const explicitSummary =
+    props.source === "microblog" ? props.entry.data.summary : undefined;
 const heading = isUntitledNote
     ? formatDate(entry.data.publishDate)
     : entry.data.title;
 const kicker = isUntitledNote
     ? "Note"
     : `Article · ${formatDate(entry.data.publishDate)} · ${readingTime} min read`;
-const shareUrl = Astro.url.toString();
+const pageUrl = Astro.url.toString();
 const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
 ---
 
@@ -79,6 +87,7 @@ const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
         <PhotoLayout
             title={entry.data.title}
             hasTitle={props.entry.data.hasTitle}
+            summary={explicitSummary}
             description={entry.data.description}
             plainText={props.entry.data.plainText}
             captionHtml={props.entry.data.captionHtml}
@@ -88,10 +97,27 @@ const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
             backHref="/articles/"
             backLabel="All articles"
             image={ogImageUrl}
-            url={shareUrl}
+            url={pageUrl}
         >
             <RelatedArticles entry={entry} slot="after-content" />
         </PhotoLayout>
+    ) : isLinkPost && props.source === "microblog" && props.entry.data.reference ? (
+        <LinkLayout
+            title={entry.data.title}
+            hasTitle={props.entry.data.hasTitle}
+            summary={explicitSummary}
+            description={entry.data.description}
+            bodyHtml={props.entry.data.bodyHtml}
+            reference={props.entry.data.reference}
+            tags={entry.data.tags}
+            publishDate={entry.data.publishDate}
+            backHref="/articles/"
+            backLabel="All articles"
+            image={ogImageUrl}
+            url={pageUrl}
+        >
+            <RelatedArticles entry={entry} slot="after-content" />
+        </LinkLayout>
     ) : (
         <ContentLayout
             articlePage
@@ -105,37 +131,19 @@ const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
             backHref="/articles/"
             backLabel="All articles"
             image={ogImageUrl}
-            url={shareUrl}
+            url={pageUrl}
             schemaType="BlogPosting"
         >
-            {Content && <Content />}
-            <Fragment slot="rail-group">
-                <div class="border-t-2 border-divider pt-3.5">
+            {explicitSummary && (
+                <Fragment slot="header-body">
                     <p
-                        class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                        class="m-0 text-base xs:text-[17px] leading-[1.55] text-muted text-pretty"
                     >
-                        Share
+                        {explicitSummary}
                     </p>
-                    <div class="flex flex-wrap gap-x-6 md:flex-col md:gap-2">
-                        <a
-                            href={`https://bsky.app/intent/compose?text=${encodeURIComponent(entry.data.title + " " + shareUrl)}`}
-                            target="_blank"
-                            rel="noopener"
-                            class="text-sm no-underline text-ink hover:text-accent"
-                        >
-                            Bluesky
-                        </a>
-                        <a
-                            href={`https://mastodon.social/share?text=${encodeURIComponent(entry.data.title)}&url=${encodeURIComponent(shareUrl)}`}
-                            target="_blank"
-                            rel="noopener"
-                            class="text-sm no-underline text-ink hover:text-accent"
-                        >
-                            Mastodon
-                        </a>
-                    </div>
-                </div>
-            </Fragment>
+                </Fragment>
+            )}
+            {Content && <Content />}
             <Fragment slot="after-content">
                 <RelatedArticles entry={entry} />
             </Fragment>

@@ -402,6 +402,50 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
         font-style: normal;
     }
 
+    :global(.prose blockquote.quoteback) {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-neutral-300);
+        border-left: 3px solid var(--color-accent);
+        padding: 20px 22px;
+        margin: 2rem 0;
+        font-family: var(--font-body);
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--color-ink);
+    }
+
+    :global(.prose blockquote.quoteback p) {
+        font-family: var(--font-body);
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--color-ink);
+        margin: 0;
+    }
+
+    :global(.prose blockquote.quoteback p + p) {
+        margin-top: 0.75rem;
+    }
+
+    :global(.prose blockquote.quoteback footer) {
+        margin-top: 0.9rem;
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    :global(.prose blockquote.quoteback footer a) {
+        color: var(--color-accent-700);
+        text-decoration: none;
+    }
+
+    :global(.prose blockquote.quoteback footer a:hover) {
+        color: var(--color-accent);
+    }
+
     /* Code blocks — design gap, filled: mono on wash, hairline border, radius 0 */
     :global(.prose pre) {
         padding: 20px;
@@ -576,7 +620,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
             line-height: 1.12;
         }
 
-        .article-header p {
+        .article-header > div > p {
             font-size: 11px;
             line-height: 1.8;
             letter-spacing: 0.08em;
@@ -661,6 +705,16 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
         :global(.prose-article blockquote) {
             padding: 20px 0;
+        }
+
+        :global(.prose-article blockquote.quoteback),
+        :global(.prose-article blockquote.quoteback p) {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        :global(.prose-article blockquote.quoteback) {
+            padding: 16px 18px;
         }
 
         :global(.prose-article pre) {

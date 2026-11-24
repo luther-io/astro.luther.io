@@ -1,0 +1,396 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { formatDate } from "../lib/content-utils";
+import type { MicroblogReference } from "../lib/microblog-posts-loader";
+
+interface Props {
+    title: string;
+    hasTitle: boolean;
+    summary?: string | undefined;
+    description: string;
+    bodyHtml?: string | undefined;
+    reference: MicroblogReference;
+    tags?: string[] | undefined;
+    publishDate: Date;
+    image: string;
+    url: string | URL;
+    backHref?: string | undefined;
+    backLabel?: string | undefined;
+}
+
+const {
+    title,
+    hasTitle,
+    summary,
+    description,
+    bodyHtml,
+    reference,
+    tags,
+    publishDate,
+    image,
+    url,
+    backHref = "/articles/",
+    backLabel = "All articles",
+} = Astro.props;
+
+const pageUrl = typeof url === "string" ? url : url.toString();
+const formattedDate = formatDate(publishDate);
+const heading = hasTitle ? title : formattedDate;
+const kicker = hasTitle ? `Link · ${formattedDate}` : "Link";
+const sourceLabel = reference.author
+    ? `${reference.author} · ${reference.domain}`
+    : reference.domain;
+
+const isHeadlineOnlyQuote =
+    !reference.title &&
+    Boolean(reference.quoteText) &&
+    reference.quoteText!.length <= 180 &&
+    !(reference.quoteHtml ?? "").includes("<a ") &&
+    !(reference.quoteHtml ?? "").includes("</p><p");
+
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    url: pageUrl,
+    image,
+    isBasedOn: reference.url,
+    datePublished: new Date(publishDate).toISOString().split("T")[0],
+    ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
+    author: {
+        "@type": "Person",
+        name: "Vidyut Luther",
+        alternateName: ["Vid Luther", "Vid"],
+        url: "https://luther.io/about/",
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+};
+---
+
+<BaseLayout
+    title={title}
+    image={image}
+    description={description}
+    url={pageUrl}
+    type="article"
+    jsonLd={jsonLd}
+>
+    <section class="bg-surface border-b-2 border-divider link-header">
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-9 pb-9 xs:pb-14">
+            {
+                backHref && backLabel ? (
+                    <a
+                        href={backHref}
+                        class="inline-block mb-7 no-underline text-xs uppercase tracking-[0.12em] text-accent-700 hover:text-accent"
+                    >
+                        ← {backLabel}
+                    </a>
+                ) : null
+            }
+            <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
+                {kicker}
+            </p>
+            <h1
+                class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
+            >
+                {heading}
+            </h1>
+            {
+                summary ? (
+                    <p
+                        class="m-0 mt-4 max-w-[62ch] text-base xs:text-[17px] leading-[1.55] text-muted text-pretty"
+                    >
+                        {summary}
+                    </p>
+                ) : null
+            }
+        </div>
+    </section>
+
+    <section class="link-page">
+        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
+            <article class="max-w-[68ch]">
+                <aside
+                    aria-label="Referenced post"
+                    class="link-reference mb-9 bg-surface border border-neutral-300 border-l-[3px] border-l-accent p-5 xs:p-6"
+                >
+                    <div
+                        class="flex items-baseline justify-between gap-4 flex-wrap mb-3"
+                    >
+                        <a
+                            href={reference.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="font-heading font-extrabold text-[11px] uppercase tracking-[0.14em] no-underline text-accent-700 hover:text-accent"
+                        >
+                            {sourceLabel} ↗
+                        </a>
+                        <span
+                            class="text-[11px] uppercase tracking-[0.12em] text-muted"
+                        >
+                            Referenced link
+                        </span>
+                    </div>
+
+                    {
+                        isHeadlineOnlyQuote ? (
+                            <p class="m-0 font-heading font-extrabold text-[19px] xs:text-[21px] leading-[1.25] tracking-[-0.015em]">
+                                <a
+                                    href={reference.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="no-underline text-ink hover:text-accent-700"
+                                >
+                                    {reference.quoteText}
+                                </a>
+                            </p>
+                        ) : reference.title || reference.quoteHtml ? (
+                            <div>
+                                {reference.title ? (
+                                    <p class="m-0 mb-2 font-heading font-extrabold text-[18px] leading-[1.3]">
+                                        <a
+                                            href={reference.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="no-underline text-ink hover:text-accent-700"
+                                        >
+                                            {reference.title}
+                                        </a>
+                                    </p>
+                                ) : null}
+                                {reference.quoteHtml ? (
+                                    <blockquote
+                                        cite={reference.url}
+                                        class="link-quote m-0 text-[15px] xs:text-base leading-[1.6] text-ink"
+                                        set:html={reference.quoteHtml}
+                                    />
+                                ) : null}
+                            </div>
+                        ) : (
+                            <p class="m-0 font-heading font-extrabold text-[16px] leading-[1.35] break-all">
+                                <a
+                                    href={reference.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="no-underline text-ink hover:text-accent-700"
+                                >
+                                    {reference.url}
+                                </a>
+                            </p>
+                        )
+                    }
+
+                    <div class="mt-4 pt-3 border-t border-neutral-300">
+                        <a
+                            href={reference.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center font-heading font-extrabold text-xs uppercase tracking-[0.12em] no-underline text-accent-700 hover:text-accent"
+                        >
+                            Read on {reference.domain} ↗
+                        </a>
+                    </div>
+                </aside>
+
+                {
+                    bodyHtml ? (
+                        <div class="link-body" set:html={bodyHtml} />
+                    ) : null
+                }
+            </article>
+
+            {
+                tags && tags.length > 0 ? (
+                    <div class="link-meta mt-12 pt-6 border-t-2 border-divider max-w-[68ch]">
+                        <p
+                            class="m-0 mb-2.5 font-heading font-extrabold text-[11px] uppercase tracking-[0.14em]"
+                        >
+                            Tags
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            {tags.map((tag) => (
+                                <span
+                                    class="tag tag-neutral border border-neutral-300"
+                                >
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                ) : null
+            }
+
+            <slot name="after-content" />
+
+            <footer class="mt-14 pt-6 border-t-2 border-divider flex gap-3 flex-wrap">
+                {
+                    backHref && backLabel ? (
+                        <a href={backHref} class="btn btn-primary">
+                            {`Back to ${backLabel.toLowerCase()}`}
+                        </a>
+                    ) : null
+                }
+            </footer>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .link-header h1 {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    :global(.link-quote > :first-child) {
+        margin-top: 0;
+    }
+
+    :global(.link-quote > :last-child) {
+        margin-bottom: 0;
+    }
+
+    :global(.link-quote p) {
+        margin: 0.75rem 0;
+        color: var(--color-ink);
+    }
+
+    :global(.link-quote a) {
+        color: var(--color-accent-700);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    :global(.link-body) {
+        font-size: 17px;
+        line-height: 1.65;
+        color: var(--color-ink);
+        overflow-wrap: anywhere;
+    }
+
+    :global(.link-body > :first-child) {
+        margin-top: 0;
+    }
+
+    :global(.link-body > :last-child) {
+        margin-bottom: 0;
+    }
+
+    :global(.link-body p) {
+        margin: 1.25rem 0;
+        color: var(--color-ink);
+    }
+
+    :global(.link-body strong) {
+        font-weight: 800;
+    }
+
+    :global(.link-body ul),
+    :global(.link-body ol) {
+        margin: 1.25rem 0;
+        padding-left: 1.5rem;
+    }
+
+    :global(.link-body ul) {
+        list-style-type: disc;
+    }
+
+    :global(.link-body ol) {
+        list-style-type: decimal;
+    }
+
+    :global(.link-body li) {
+        margin: 0.4rem 0;
+    }
+
+    :global(.link-body a) {
+        color: var(--color-accent-700);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    :global(.link-body a:hover) {
+        color: var(--color-accent);
+    }
+
+    :global(.link-body code) {
+        font-family:
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: var(--color-ink);
+        background-color: var(--color-neutral-100);
+        border: 1px solid var(--color-neutral-300);
+        padding: 1px 6px;
+        font-size: 0.875em;
+    }
+
+    :global(.link-body blockquote) {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-neutral-300);
+        border-left: 3px solid var(--color-accent);
+        padding: 16px 20px;
+        margin: 1.5rem 0;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    :global(.link-body blockquote p) {
+        margin: 0;
+    }
+
+    :global(.link-body blockquote p + p) {
+        margin-top: 0.75rem;
+    }
+
+    :global(.link-body blockquote footer) {
+        margin-top: 0.75rem;
+        font-family: var(--font-heading);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    :global(.link-body blockquote footer a) {
+        text-decoration: none;
+    }
+
+    @media (max-width: 759px) {
+        .link-header > div {
+            padding-top: 24px;
+            padding-bottom: 28px;
+        }
+
+        .link-header h1 {
+            font-size: clamp(1.875rem, 7.5vw, 2.375rem);
+            line-height: 1.12;
+        }
+
+        .link-header > div > p:first-of-type {
+            font-size: 11px;
+            line-height: 1.8;
+            letter-spacing: 0.08em;
+        }
+
+        .link-header a {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .link-page > div {
+            padding-top: 24px;
+            padding-bottom: 56px;
+        }
+
+        .link-page .btn {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .link-page footer {
+            margin-top: 32px;
+        }
+    }
+</style>
