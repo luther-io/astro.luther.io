@@ -37,5 +37,5 @@
     "oxfmt": "^0.75.0",
     "oxlint": "latest"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.23.0"
 }
