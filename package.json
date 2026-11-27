@@ -34,7 +34,7 @@
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
     "@types/sanitize-html": "^2.16.2",
-    "oxfmt": "^0.75.0",
+    "oxfmt": "^0.80.0",
     "oxlint": "latest"
   },
   "packageManager": "pnpm@12.16.1"
