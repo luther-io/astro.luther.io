@@ -1,8 +1,11 @@
 import { getFeedItems } from "../../lib/feed";
 import { ogImageResponse } from "../../lib/og";
-import { archives, type Section } from "../../shared/sections";
+import type { Section } from "../../shared/sections";
+import { archives } from "../../shared/sections";
 
-export async function getStaticPaths() {
+export async function getStaticPaths(): Promise<
+  { params: { archive: string }; props: { section: Section; count: number } }[]
+> {
   const items = await getFeedItems();
   return Object.entries(archives).map(([kind, section]) => ({
     params: { archive: section.path.slice(1, -1) },

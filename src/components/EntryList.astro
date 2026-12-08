@@ -2,7 +2,8 @@
 import type { Page } from "astro";
 import type { FeedItem } from "../lib/feed";
 import { formatDate } from "../lib/content-utils";
-import { home, archives, type ArchiveKind } from "../shared/sections";
+import type { ArchiveKind } from "../shared/sections";
+import { home, archives } from "../shared/sections";
 
 interface Props {
   feed: "all" | ArchiveKind;

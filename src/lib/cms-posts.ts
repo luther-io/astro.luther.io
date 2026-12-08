@@ -18,7 +18,22 @@ const labels = {
   reply: "Reply",
 } as const;
 
-export function presentCmsPost(entry: CmsEntry) {
+export interface CmsPostView {
+  href: string;
+  date: Date;
+  displayDate: string;
+  label: (typeof labels)[keyof typeof labels];
+  target: string | undefined;
+  photos: { src: string; alt: string }[];
+  authoredTitle: string | undefined;
+  title: string;
+  bodyHtml: string;
+  plainText: string;
+  summary: string | undefined;
+  description: string;
+}
+
+export function presentCmsPost(entry: CmsEntry): CmsPostView {
   const { data } = entry;
   const href = new URL(data.url[0]).pathname;
   const date = new Date(data.published[0]);
@@ -68,7 +83,9 @@ export function presentCmsPost(entry: CmsEntry) {
   };
 }
 
-export async function cmsDetailPaths() {
+export async function cmsDetailPaths(): Promise<
+  { params: { section: string; slug: string }; props: { entry: CmsEntry } }[]
+> {
   const entries = await getCollection("cmsPosts");
   return entries.map((entry) => {
     const path = decodeURI(new URL(entry.data.url[0]).pathname).split("/").filter(Boolean);

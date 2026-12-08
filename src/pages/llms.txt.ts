@@ -1,5 +1,6 @@
 import type { APIContext } from "astro";
-import { getWritingIndex, type IndexEntry } from "../lib/writing-index";
+import type { IndexEntry } from "../lib/writing-index";
+import { getWritingIndex } from "../lib/writing-index";
 
 const SUMMARY =
   "Personal site of Vid Luther (Vidyut Luther) — software engineer with 30+ years of experience, now focused on AI-assisted development and agentic coding. Long-form technical articles and side projects.";

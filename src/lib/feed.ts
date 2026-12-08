@@ -1,7 +1,8 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
 import { presentCmsPost } from "./cms-posts";
-import { archives, type ArchiveKind } from "../shared/sections";
+import type { ArchiveKind } from "../shared/sections";
+import { archives } from "../shared/sections";
 
 export const FEED_PAGE_SIZE = 10;
 
