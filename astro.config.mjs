@@ -8,6 +8,7 @@ dotenv.config();
 
 // https://astro.build/config
 export default defineConfig({
+  prerenderConflictBehavior: "error",
   site: process.env.SITE_URL || "https://luther.io",
   compressHTML: true, // keep v6 whitespace behavior (v7 default is 'jsx')
   vite: {

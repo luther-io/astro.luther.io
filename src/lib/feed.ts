@@ -1,7 +1,9 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
 import { presentCmsPost } from "./cms-posts";
-import type { ArchiveKind } from "../shared/sections";
+import { archives, type ArchiveKind } from "../shared/sections";
+
+export const FEED_PAGE_SIZE = 10;
 
 /** A local article or CMS post as displayed on an archive page. */
 export interface FeedItem {
@@ -37,12 +39,20 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     getCollection("cmsPosts"),
   ]);
 
+  const owners = new Map<string, string>();
+  function claim(href: string, owner: string): string {
+    const path = decodeURI(href).normalize("NFC");
+    const existing = owners.get(path);
+    if (existing) throw new Error(`Public path ${path} is claimed by ${existing} and ${owner}.`);
+    owners.set(path, owner);
+    return href;
+  }
   const articleItems: FeedItem[] = articles.map((entry) => ({
     kind: "article",
     hasTitle: true,
     title: entry.data.title,
     date: entry.data.publishDate,
-    href: `/articles/${entry.id}/`,
+    href: claim(`/articles/${entry.id}/`, `local Article "${entry.id}"`),
     description: entry.data.description,
     readMinutes: getReadingTime(entry.body ?? ""),
   }));
@@ -53,7 +63,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
       kind: entry.data.kind,
       hasTitle: !!post.authoredTitle,
       title: post.title,
-      href: post.href,
+      href: claim(post.href, `CMS ${entry.data.kind} "${entry.id}"`),
       date: post.date,
       readMinutes: getReadingTime(post.plainText),
       description: post.description === post.title ? undefined : post.description,
@@ -62,7 +72,16 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     };
   });
 
-  return [...articleItems, ...cmsItems].sort(
-    (a, b) => b.date.valueOf() - a.date.valueOf() || a.href.localeCompare(b.href),
-  );
+  const items = [...articleItems, ...cmsItems];
+  for (const [kind, section] of Object.entries(archives)) {
+    const count = items.filter((item) => item.kind === kind).length;
+    const pages = Math.max(1, Math.ceil(count / FEED_PAGE_SIZE));
+    for (let page = 1; page <= pages; page++) {
+      claim(
+        page === 1 ? section.path : `${section.path}${page}/`,
+        `${section.heading} archive page ${page}`,
+      );
+    }
+  }
+  return items.sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.href.localeCompare(b.href));
 }

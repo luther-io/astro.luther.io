@@ -30,6 +30,9 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     .png()
     .toBuffer();
   let endpoint: string;
+  let articleSlug = "cms-detail-check-0";
+  const slugFor = (index: number): string =>
+    index === 0 ? articleSlug : `cms-detail-check-${index === 2 ? 0 : index}`;
   const server = createServer((req, res) => {
     const url = new URL(req.url!, endpoint);
     if (url.pathname === "/image.png") {
@@ -46,12 +49,12 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       return;
     }
     const items = cases.map(({ section, props }, index) => {
-      const slug = `cms-detail-check-${index}`;
+      const slug = slugFor(index);
       const media = { value: `${endpoint}/image.png`, alt: "Test photo" };
       return {
         type: ["h-entry"],
         properties: {
-          uid: [slug],
+          uid: [`uid-${index}`],
           "mp-slug": [slug],
           "post-status": ["published"],
           published: [`2026-12-08T12:${String(index).padStart(2, "0")}:00Z`],
@@ -77,17 +80,19 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   endpoint = `http://127.0.0.1:${address.port}`;
   const output = await mkdtemp(join(tmpdir(), "cms-site-"));
   t.after(() => rm(output, { recursive: true, force: true }));
-  await promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
-    env: {
-      ...process.env,
-      MPCMS_SITE: site,
-      MPCMS_URL: endpoint,
-      MPCMS_TOKEN: token,
-      SITE_URL: site,
-    },
-  });
+  const build = () =>
+    promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
+      env: {
+        ...process.env,
+        MPCMS_SITE: site,
+        MPCMS_URL: endpoint,
+        MPCMS_TOKEN: token,
+        SITE_URL: site,
+      },
+    });
+  await build();
   for (const [index, { section, title }] of cases.entries()) {
-    const path = `/${section}/cms-detail-check-${index}/`;
+    const path = `/${section}/${slugFor(index)}/`;
     const html = await readFile(join(output, path, "index.html"), "utf8");
     assert.ok(html.includes(`<title>${title}</title>`), path);
     assert.ok(html.includes(`property="og:title" content="${title}"`), path);
@@ -108,7 +113,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       assert.ok(nav.includes(`href="${href}"`), `Missing ${href} on /${archive}`);
     }
     const expected = cases
-      .map(({ section }, index) => ({ section, href: `/${section}/cms-detail-check-${index}/` }))
+      .map(({ section }, index) => ({ section, href: `/${section}/${slugFor(index)}/` }))
       .filter(({ section }) => !archive || section === archive)
       .reverse();
     const pages = [html];
@@ -124,5 +129,17 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       assert.ok(
         rows.includes("/articles/") && /href="\/articles\/(?!cms-detail-check-)/.test(rows),
       );
+  }
+  for (const [slug, owner] of [
+    ["linkblog", 'local Article "linkblog"'],
+    ["2", "Articles archive page 2"],
+  ]) {
+    articleSlug = slug;
+    await assert.rejects(build, (error: Error) => {
+      for (const expected of [`/articles/${slug}/`, 'CMS article "uid-0"', owner]) {
+        assert.ok(error.message.includes(expected), `Missing collision diagnostic: ${expected}`);
+      }
+      return true;
+    });
   }
 });

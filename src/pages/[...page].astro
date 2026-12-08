@@ -2,13 +2,13 @@
 import type { GetStaticPaths, Page } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import EntryList from "@components/EntryList.astro";
-import { getFeedItems, type FeedItem } from "../lib/feed";
+import { FEED_PAGE_SIZE, getFeedItems, type FeedItem } from "../lib/feed";
 import { absoluteUrl } from "../lib/urls";
 import { home, ogImagePath } from "../shared/sections";
 
 export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   const items = await getFeedItems();
-  return paginate(items, { pageSize: 10 });
+  return paginate(items, { pageSize: FEED_PAGE_SIZE });
 };
 
 interface Props {
