@@ -107,13 +107,24 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
       env: {
         ...process.env,
+        NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${new URL("./fixtures/books-only.ts", import.meta.url).href}`,
+        MB_APP_TOKEN: token,
         MPCMS_SITE: site,
         MPCMS_URL: endpoint,
         MPCMS_TOKEN: token,
         SITE_URL: site,
       },
     });
-  await build();
+  const { stdout, stderr } = await build();
+  assert.doesNotMatch(stdout + stderr, /Unexpected Micro\.blog request/);
+  assert.match(await readFile(join(output, "books/index.html"), "utf8"), /Fixture bookshelf book/);
+  assert.match(
+    await readFile(join(output, "articles/linkblog/index.html"), "utf8"),
+    /Starting a Linkblog/,
+  );
+  const retired = "/articles/2026-11-14-short-workout-today-too-much/";
+  await assert.rejects(readFile(join(output, retired, "index.html")), { code: "ENOENT" });
+  assert.ok(!(await readFile(join(output, "_redirects"), "utf8")).includes(retired));
   const [rss, articleRss, indexText, fullText] = await Promise.all(
     ["rss.xml", "articles/rss.xml", "llms.txt", "llms-full.txt"].map((file) =>
       readFile(join(output, file), "utf8"),

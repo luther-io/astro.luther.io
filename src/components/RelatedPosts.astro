@@ -5,7 +5,7 @@ import { getFeedItems } from "../lib/feed";
 import { selectRelatedPosts } from "../lib/related-posts";
 
 interface Props {
-  entry: CollectionEntry<"articles" | "microblogPosts" | "cmsPosts">;
+  entry: CollectionEntry<"articles" | "cmsPosts">;
 }
 
 const { entry } = Astro.props;

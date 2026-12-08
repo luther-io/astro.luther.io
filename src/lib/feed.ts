@@ -15,22 +15,8 @@ export interface FeedItem {
   tags: string[];
   description?: string;
   readMinutes: number;
-  imageCount?: number;
   photos?: { src: string; alt: string }[];
   referenceDomain?: string;
-}
-
-/** Fail the build if a Micro.blog slug collides with a local article slug. */
-export function assertUniqueArticleSlugs(
-  localIds: Iterable<string>,
-  microblogIds: Iterable<string>,
-): void {
-  const localSet = new Set(localIds);
-  for (const id of microblogIds) {
-    if (localSet.has(id)) {
-      throw new Error(`Micro.blog post slug "${id}" collides with a local article slug.`);
-    }
-  }
 }
 
 let buildItems: Promise<FeedItem[]> | undefined;

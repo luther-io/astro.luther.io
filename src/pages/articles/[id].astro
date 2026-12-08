@@ -1,152 +1,39 @@
 ---
-export const prerender = true;
-
 import { type CollectionEntry, getCollection, render } from "astro:content";
-import ContentLayout from "../../layouts/ContentLayout.astro";
-import LinkLayout from "../../layouts/LinkLayout.astro";
-import PhotoLayout from "../../layouts/PhotoLayout.astro";
+import ContentLayout from "@layouts/ContentLayout.astro";
 import RelatedPosts from "@components/RelatedPosts.astro";
 import { getReadingTime, formatDate } from "../../lib/content-utils";
-import { assertUniqueArticleSlugs } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
 
-type Props =
-    | {
-          source: "local";
-          entry: CollectionEntry<"articles">;
-      }
-    | {
-          source: "microblog";
-          entry: CollectionEntry<"microblogPosts">;
-      };
+interface Props {
+    entry: CollectionEntry<"articles">;
+}
 
 export async function getStaticPaths() {
-    const [articles, microblogPosts] = await Promise.all([
-        getCollection("articles"),
-        getCollection("microblogPosts"),
-    ]);
-
-    assertUniqueArticleSlugs(
-        articles.map((entry) => entry.id),
-        microblogPosts.map((entry) => entry.id),
-    );
-
-    return [
-        ...articles.map((entry) => ({
-            params: { id: entry.id },
-            props: { source: "local" as const, entry },
-        })),
-        ...microblogPosts.map((entry) => ({
-            params: { id: entry.id },
-            props: { source: "microblog" as const, entry },
-        })),
-    ];
+    return (await getCollection("articles")).map((entry) => ({
+        params: { id: entry.id }, props: { entry },
+    }));
 }
 
-const props = Astro.props;
-const { entry } = props;
-const isPhotoPost =
-    props.source === "microblog" &&
-    props.entry.data.kind === "photo" &&
-    props.entry.data.photos.length > 0;
-const isLinkPost =
-    props.source === "microblog" &&
-    props.entry.data.kind === "link" &&
-    props.entry.data.reference !== undefined;
-
-const rendered =
-    isPhotoPost || isLinkPost
-        ? undefined
-        : props.source === "microblog"
-          ? await render(props.entry)
-          : await render(props.entry);
-
-const Content = rendered?.Content;
-const headings = rendered?.headings ?? [];
-
-const readingTime =
-    props.source === "microblog"
-        ? props.entry.data.readMinutes
-        : getReadingTime(props.entry.body ?? "");
-const isUntitledNote =
-    props.source === "microblog" && props.entry.data.kind === "note";
-const explicitSummary =
-    props.source === "microblog" ? props.entry.data.summary : undefined;
-const heading = isUntitledNote
-    ? formatDate(entry.data.publishDate)
-    : entry.data.title;
-const kicker = isUntitledNote
-    ? "Note"
-    : `Article · ${formatDate(entry.data.publishDate)} · ${readingTime} min read`;
-const pageUrl = Astro.url.toString();
-const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, publishDate, tags } = entry.data;
 ---
 
-{
-    isPhotoPost && props.source === "microblog" ? (
-        <PhotoLayout
-            title={entry.data.title}
-            hasTitle={props.entry.data.hasTitle}
-            summary={explicitSummary}
-            description={entry.data.description}
-            plainText={props.entry.data.plainText}
-            captionHtml={props.entry.data.captionHtml}
-            photos={props.entry.data.photos}
-            tags={entry.data.tags}
-            publishDate={entry.data.publishDate}
-            backHref="/articles/"
-            backLabel="All articles"
-            image={ogImageUrl}
-            url={pageUrl}
-        >
-            <RelatedPosts entry={entry} slot="after-content" />
-        </PhotoLayout>
-    ) : isLinkPost && props.source === "microblog" && props.entry.data.reference ? (
-        <LinkLayout
-            title={entry.data.title}
-            hasTitle={props.entry.data.hasTitle}
-            summary={explicitSummary}
-            description={entry.data.description}
-            bodyHtml={props.entry.data.bodyHtml}
-            reference={props.entry.data.reference}
-            tags={entry.data.tags}
-            publishDate={entry.data.publishDate}
-            backHref="/articles/"
-            backLabel="All articles"
-            image={ogImageUrl}
-            url={pageUrl}
-        >
-            <RelatedPosts entry={entry} slot="after-content" />
-        </LinkLayout>
-    ) : (
-        <ContentLayout
-            articlePage
-            title={entry.data.title}
-            heading={heading}
-            description={entry.data.description}
-            headings={headings}
-            kicker={kicker}
-            tags={entry.data.tags}
-            publishDate={entry.data.publishDate}
-            backHref="/articles/"
-            backLabel="All articles"
-            image={ogImageUrl}
-            url={pageUrl}
-            schemaType="BlogPosting"
-        >
-            {explicitSummary && (
-                <Fragment slot="header-body">
-                    <p
-                        class="m-0 text-base xs:text-[17px] leading-[1.55] text-muted text-pretty"
-                    >
-                        {explicitSummary}
-                    </p>
-                </Fragment>
-            )}
-            {Content && <Content />}
-            <Fragment slot="after-content">
-                <RelatedPosts entry={entry} />
-            </Fragment>
-        </ContentLayout>
-    )
-}
+<ContentLayout
+    articlePage
+    title={title}
+    description={description}
+    headings={headings}
+    kicker={`Article · ${formatDate(publishDate)} · ${getReadingTime(entry.body ?? "")} min read`}
+    tags={tags}
+    publishDate={publishDate}
+    backHref="/articles/"
+    backLabel="All articles"
+    image={absoluteUrl(`/articles/${entry.id}/og.png`)}
+    url={Astro.url.toString()}
+    schemaType="BlogPosting"
+>
+    <Content />
+    <RelatedPosts slot="after-content" entry={entry} />
+</ContentLayout>

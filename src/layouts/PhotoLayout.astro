@@ -1,17 +1,15 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
-import type { MicroblogPhoto } from "../lib/microblog-posts-loader";
 
 interface Props {
     title: string;
     hasTitle: boolean;
-    previewTitle?: string;
     summary?: string | undefined;
     description: string;
     plainText: string;
     captionHtml?: string | undefined;
-    photos: MicroblogPhoto[];
+    photos: { src: string; alt: string }[];
     tags?: string[] | undefined;
     publishDate: Date;
     image: string;
@@ -23,7 +21,6 @@ interface Props {
 const {
     title,
     hasTitle,
-    previewTitle,
     summary,
     description,
     plainText,
@@ -41,15 +38,11 @@ const pageUrl = typeof url === "string" ? url : url.toString();
 const photoCount = photos.length;
 const photoPrefix = photoCount === 1 ? "Photo" : `${photoCount} Photos`;
 const formattedDate = formatDate(publishDate);
-const heading = hasTitle ? title : formattedDate;
 const kicker = hasTitle
     ? photoCount === 1
         ? `Photo · ${formattedDate}`
         : `Photos · ${formattedDate} · ${photoCount} photos`
     : photoPrefix;
-const ogTitle = /^(?:Photo|\d+ Photos) · /.test(title)
-    ? title
-    : `${photoPrefix}: ${title}`;
 
 const normalizedPlainText = plainText.replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -81,8 +74,6 @@ const jsonLd = {
 
 <BaseLayout
     title={title}
-    ogTitle={previewTitle ?? ogTitle}
-    imageAlt={previewTitle ?? ogTitle}
     image={image}
     description={description}
     url={pageUrl}
@@ -104,10 +95,10 @@ const jsonLd = {
             <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
                 {kicker}
             </p>
-            {(hasTitle || !previewTitle) && <h1
+            {hasTitle && <h1
                 class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
             >
-                {heading}
+                {title}
             </h1>}
             {
                 summary ? (
@@ -151,8 +142,6 @@ const jsonLd = {
                                         <img
                                             src={photo.src}
                                             alt={photo.alt}
-                                            width={photo.width}
-                                            height={photo.height}
                                             fetchpriority={
                                                 idx === 0 ? "high" : undefined
                                             }
