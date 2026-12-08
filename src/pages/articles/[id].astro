@@ -5,7 +5,7 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import LinkLayout from "../../layouts/LinkLayout.astro";
 import PhotoLayout from "../../layouts/PhotoLayout.astro";
-import RelatedArticles from "@components/RelatedArticles.astro";
+import RelatedPosts from "@components/RelatedPosts.astro";
 import { getReadingTime, formatDate } from "../../lib/content-utils";
 import { assertUniqueArticleSlugs } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
@@ -99,7 +99,7 @@ const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
             image={ogImageUrl}
             url={pageUrl}
         >
-            <RelatedArticles entry={entry} slot="after-content" />
+            <RelatedPosts entry={entry} slot="after-content" />
         </PhotoLayout>
     ) : isLinkPost && props.source === "microblog" && props.entry.data.reference ? (
         <LinkLayout
@@ -116,7 +116,7 @@ const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
             image={ogImageUrl}
             url={pageUrl}
         >
-            <RelatedArticles entry={entry} slot="after-content" />
+            <RelatedPosts entry={entry} slot="after-content" />
         </LinkLayout>
     ) : (
         <ContentLayout
@@ -145,7 +145,7 @@ const ogImageUrl = absoluteUrl(`/articles/${entry.id}/og.png`);
             )}
             {Content && <Content />}
             <Fragment slot="after-content">
-                <RelatedArticles entry={entry} />
+                <RelatedPosts entry={entry} />
             </Fragment>
         </ContentLayout>
     )

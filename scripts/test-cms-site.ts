@@ -8,6 +8,28 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import sharp from "sharp";
+import { selectRelatedPosts } from "../src/lib/related-posts.ts";
+import type { FeedItem } from "../src/lib/feed.ts";
+
+test("explicit article choices take precedence and keep the author's order", () => {
+  const local = (slug: string, tags: string[]): FeedItem => ({
+    kind: "article",
+    href: `/articles/${slug}/`,
+    title: slug,
+    tags,
+    date: new Date(0),
+    hasTitle: true,
+    readMinutes: 1,
+  });
+  const current = local("current", ["shared"]);
+  const first = local("first", []);
+  const second = local("second", []);
+  const items = [current, first, local("tag-match", ["shared"]), second];
+  assert.deepEqual(
+    selectRelatedPosts(items, current.href, current.tags, [second.href, current.href, first.href]),
+    [second, first],
+  );
+});
 
 test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const site = "https://luther.io";
@@ -61,6 +83,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
           updated: ["2026-12-08T12:00:00Z"],
           url: [`${site}/${section}/${slug}/`],
           content: ["A **rendered** body."],
+          category: [index === 0 || index === 2 ? "fixture-pair" : "fixture-writing"],
           ...props,
           ...(section === "photos" ? { photo: index === 2 ? [media] : [media, media] } : {}),
         },
@@ -114,6 +137,13 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     assert.ok(html.includes(`property="og:image" content="${site}${path}og.png"`), path);
     assert.equal((await sharp(join(output, path, "og.png")).metadata()).width, 1200);
     assert.ok(html.includes("<strong>rendered</strong>"), path);
+    const related = html.match(/Related posts\s*<\/h2>([\s\S]*?)<\/ol>/)?.[1];
+    assert.ok(related, path);
+    assert.ok(!related.includes(`href="${path}"`), path);
+    if (index === 0 || index === 2) {
+      const otherSection = index === 0 ? "photos" : "articles";
+      assert.ok(related.includes(`href="/${otherSection}/${slugFor(index)}/"`), path);
+    }
     if (index) assert.ok(!/<h1\b/.test(html), path);
     if (section === "replies" || section === "bookmarks")
       assert.ok(html.includes(`href="${target}"`));

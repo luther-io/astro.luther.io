@@ -12,6 +12,7 @@ export interface FeedItem {
   title: string;
   date: Date;
   href: string;
+  tags: string[];
   description?: string;
   readMinutes: number;
   imageCount?: number;
@@ -32,8 +33,15 @@ export function assertUniqueArticleSlugs(
   }
 }
 
-/** Local articles and CMS posts, newest first. */
-export async function getFeedItems(): Promise<FeedItem[]> {
+let buildItems: Promise<FeedItem[]> | undefined;
+
+/** Share the sorted collection snapshot across prerendered pages; dev reads live edits. */
+export function getFeedItems(): Promise<FeedItem[]> {
+  if (import.meta.env.DEV) return loadFeedItems();
+  return (buildItems ??= loadFeedItems());
+}
+
+async function loadFeedItems(): Promise<FeedItem[]> {
   const [articles, posts] = await Promise.all([
     getCollection("articles"),
     getCollection("cmsPosts"),
@@ -53,6 +61,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     title: entry.data.title,
     date: entry.data.publishDate,
     href: claim(`/articles/${entry.id}/`, `local Article "${entry.id}"`),
+    tags: entry.data.tags,
     description: entry.data.description,
     readMinutes: getReadingTime(entry.body ?? ""),
   }));
@@ -64,6 +73,7 @@ export async function getFeedItems(): Promise<FeedItem[]> {
       hasTitle: !!post.authoredTitle,
       title: post.title,
       href: claim(post.href, `CMS ${entry.data.kind} "${entry.id}"`),
+      tags: entry.data.category ?? [],
       date: post.date,
       readMinutes: getReadingTime(post.plainText),
       description: post.description === post.title ? undefined : post.description,

@@ -6,6 +6,7 @@ import { absoluteUrl } from "../../lib/urls";
 import ContentLayout from "@layouts/ContentLayout.astro";
 import LinkLayout from "@layouts/LinkLayout.astro";
 import PhotoLayout from "@layouts/PhotoLayout.astro";
+import RelatedPosts from "@components/RelatedPosts.astro";
 
 export const getStaticPaths = cmsDetailPaths;
 interface Props { entry: CmsEntry; }
@@ -20,14 +21,19 @@ const { Content, headings } = await render(entry);
 ---
 {entry.data.kind === "photo" ? (
   <PhotoLayout {...shared} hasTitle={!!post.authoredTitle} previewTitle={post.title}
-    photos={post.photos} plainText={post.plainText} summary={post.summary} captionHtml={post.bodyHtml} />
+    photos={post.photos} plainText={post.plainText} summary={post.summary} captionHtml={post.bodyHtml}>
+    <RelatedPosts slot="after-content" entry={entry} />
+  </PhotoLayout>
 ) : post.target ? (
   <LinkLayout {...shared} hasTitle={!!post.authoredTitle} summary={post.summary}
-    postLabel={post.label} reference={{url: post.target, domain: new URL(post.target).hostname}} bodyHtml={post.bodyHtml} />
+    postLabel={post.label} reference={{url: post.target, domain: new URL(post.target).hostname}} bodyHtml={post.bodyHtml}>
+    <RelatedPosts slot="after-content" entry={entry} />
+  </LinkLayout>
 ) : (
   <ContentLayout {...shared} articlePage headings={headings} heading={post.authoredTitle ?? ""}
     kicker={`${post.label} · ${post.displayDate}`}>
     {post.summary && <p slot="header-body">{post.summary}</p>}
     <Content />
+    <RelatedPosts slot="after-content" entry={entry} />
   </ContentLayout>
 )}
