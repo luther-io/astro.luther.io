@@ -91,8 +91,22 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       },
     });
   await build();
+  const [rss, articleRss, indexText, fullText] = await Promise.all(
+    ["rss.xml", "articles/rss.xml", "llms.txt", "llms-full.txt"].map((file) =>
+      readFile(join(output, file), "utf8"),
+    ),
+  );
+  assert.match(rss, /<link>https:\/\/luther\.io\/projects\/[^<]+<\/link>/);
+  assert.match(articleRss, /<link>https:\/\/luther\.io\/articles\/linkblog\/<\/link>/);
+  assert.doesNotMatch(articleRss, /<link>https:\/\/luther\.io\/projects\//);
   for (const [index, { section, title }] of cases.entries()) {
     const path = `/${section}/${slugFor(index)}/`;
+    const url = `${site}${path}`;
+    const rssItem = rss.split("<item>").find((item) => item.includes(`<link>${url}</link>`));
+    assert.ok(rssItem?.includes(`<title>${title}</title>`), path);
+    assert.equal(articleRss.includes(`<link>${url}</link>`), section === "articles", path);
+    assert.ok(indexText.includes(`[${title}](${url})`), path);
+    assert.ok(fullText.includes(`## ${title}\n${url}\n\nA rendered body.\n`), path);
     const html = await readFile(join(output, path, "index.html"), "utf8");
     assert.ok(html.includes(`<title>${title}</title>`), path);
     assert.ok(html.includes(`property="og:title" content="${title}"`), path);
