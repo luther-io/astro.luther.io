@@ -81,6 +81,13 @@ function configuredUrl(name: string, value: string): URL {
   ) {
     throw new Error(`${name} must be an HTTP(S) URL without credentials, query, or fragment.`);
   }
+  if (
+    name === "MPCMS_URL" &&
+    url.protocol === "http:" &&
+    !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+  ) {
+    throw new Error("MPCMS_URL must use HTTPS unless it points to localhost, 127.0.0.1, or [::1].");
+  }
   return url;
 }
 

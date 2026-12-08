@@ -151,6 +151,8 @@ test("build a second Astro site using only the selected CMS destination", async 
       assert.equal(requests.length, 0);
     }
   }
+  await build({ ...env, MPCMS_URL: "http://remote.invalid/" }, "MPCMS_URL must use HTTPS");
+  assert.equal(requests.length, 0);
   destinations = [first, second];
   await build({ ...env, MPCMS_SITE: "https://unknown.example" }, "MPCMS_SITE");
   assert.deepEqual(
