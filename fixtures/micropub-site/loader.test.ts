@@ -13,7 +13,7 @@ const fixture = fileURLToPath(new URL(".", import.meta.url));
 const cli = fileURLToPath(new URL("./bin/astro.mjs", import.meta.resolve("astro/package.json")));
 
 const htmlBody =
-  '<p>A reply with <code>code</code></p><iframe src="https://www.youtube.com/embed/demo"></iframe><iframe src="https://other.example/embed/demo"></iframe><script>unwanted()</script>';
+  '<p>A reply with <code>code</code> and a <a href="#details">section link</a></p><h2 id="details">Details</h2><iframe src="https://www.youtube.com/embed/demo"></iframe><iframe src="https://other.example/embed/demo"></iframe><script>unwanted()</script>';
 const target = "https://reference.example/article";
 function fixtureProperties(path: string, site: string): Record<string, unknown[]> {
   const [section, slug] = path.split("/");
@@ -230,6 +230,8 @@ test("build a second Astro site using only the selected CMS destination", async 
     assert.ok(bookmark.includes(`href="${target}"`));
     const reply = await readFile(join(output, "replies/story/index.html"), "utf8");
     assert.ok(reply.includes(`href="${target}"`) && reply.includes("<code>code</code>"));
+    assert.ok(reply.includes('href="#details"'), "Section link lost its href");
+    assert.ok(reply.includes('<h2 id="details">'), "Heading lost its anchor id");
     assert.ok(reply.includes("https://www.youtube.com/embed/demo"));
     assert.ok(!reply.includes("other.example") && !reply.includes("unwanted()"));
     // Run the Astro dev server in its own process with the same build settings.
