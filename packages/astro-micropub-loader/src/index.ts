@@ -16,6 +16,7 @@ const postProperties = z.looseObject({
 const pageSchema = z.object({
   items: z.array(z.object({ type: z.tuple([z.literal("h-entry")]), properties: postProperties })),
   paging: z.object({
+    limit: z.int().positive(),
     offset: z.int().nonnegative(),
     total: z.int().nonnegative(),
     hasMore: z.boolean(),
@@ -101,11 +102,13 @@ export function micropubLoader(): Loader & { schema: typeof postProperties } {
         const { items, paging } = page.data;
         total ??= paging.total;
         const end = offset + items.length;
+        const expectMore = end < total;
         if (
           paging.offset !== offset ||
           paging.total !== total ||
+          items.length > paging.limit ||
           end > total ||
-          paging.hasMore !== end < total ||
+          paging.hasMore !== expectMore ||
           (paging.hasMore && !items.length)
         ) {
           throw new Error("Micropub CMS returned inconsistent pagination.");

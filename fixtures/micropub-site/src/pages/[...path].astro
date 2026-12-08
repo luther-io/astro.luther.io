@@ -1,0 +1,15 @@
+---
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("journal");
+  return posts.map(({ data }) => ({
+    params: { path: new URL(data.url[0]).pathname.split("/").filter(Boolean).join("/") },
+    props: { data },
+  }));
+}
+
+const { data } = Astro.props;
+---
+
+<article>{data.name?.[0] ?? data.url[0]}</article>
