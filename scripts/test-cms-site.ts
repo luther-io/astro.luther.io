@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { promisify } from "node:util";
+import sharp from "sharp";
+
+test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
+  const site = "https://luther.io";
+  const token = randomUUID();
+  const target = "https://example.org/posts/42";
+  const cases = [
+    { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
+    { section: "notes", title: "Note · 8 Dec 2026", props: {} },
+    { section: "photos", title: "Photo · 8 Dec 2026", props: {} },
+    { section: "photos", title: "2 photos · 8 Dec 2026", props: {} },
+    { section: "bookmarks", title: `Bookmarked ${target}`, props: { "bookmark-of": [target] } },
+    { section: "replies", title: `Regarding ${target}`, props: { "in-reply-to": [target] } },
+  ];
+  const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } })
+    .png()
+    .toBuffer();
+  let endpoint: string;
+  const server = createServer((req, res) => {
+    const url = new URL(req.url!, endpoint);
+    if (url.pathname === "/image.png") {
+      res.writeHead(200, { "Content-Type": "image/png" }).end(image);
+      return;
+    }
+    res.setHeader("Content-Type", "application/json");
+    if (req.headers.authorization !== `Bearer ${token}`) {
+      res.writeHead(403).end();
+      return;
+    }
+    if (url.searchParams.get("q") === "config") {
+      res.end(JSON.stringify({ destination: [{ uid: site }] }));
+      return;
+    }
+    const items = cases.map(({ section, props }, index) => {
+      const slug = `cms-detail-check-${index}`;
+      const media = { value: `${endpoint}/image.png`, alt: "Test photo" };
+      return {
+        type: ["h-entry"],
+        properties: {
+          uid: [slug],
+          "mp-slug": [slug],
+          "post-status": ["published"],
+          published: ["2026-12-08T12:00:00Z"],
+          updated: ["2026-12-08T12:00:00Z"],
+          url: [`${site}/${section}/${slug}/`],
+          content: ["A **rendered** body."],
+          ...props,
+          ...(section === "photos" ? { photo: index === 2 ? [media] : [media, media] } : {}),
+        },
+      };
+    });
+    res.end(
+      JSON.stringify({
+        items,
+        paging: { limit: 100, offset: 0, total: items.length, hasMore: false },
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  endpoint = `http://127.0.0.1:${address.port}`;
+  const output = await mkdtemp(join(tmpdir(), "cms-site-"));
+  t.after(() => rm(output, { recursive: true, force: true }));
+  await promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
+    env: {
+      ...process.env,
+      MPCMS_SITE: site,
+      MPCMS_URL: endpoint,
+      MPCMS_TOKEN: token,
+      SITE_URL: site,
+    },
+  });
+  for (const [index, { section, title }] of cases.entries()) {
+    const path = `/${section}/cms-detail-check-${index}/`;
+    const html = await readFile(join(output, path, "index.html"), "utf8");
+    assert.ok(html.includes(`<title>${title}</title>`), path);
+    assert.ok(html.includes(`property="og:title" content="${title}"`), path);
+    assert.ok(html.includes(`rel="canonical" href="${site}${path}"`), path);
+    assert.ok(html.includes(`property="og:image" content="${site}${path}og.png"`), path);
+    assert.equal((await sharp(join(output, path, "og.png")).metadata()).width, 1200);
+    assert.ok(html.includes("<strong>rendered</strong>"), path);
+    if (index) assert.ok(!/<h1\b/.test(html), path);
+    if (section === "replies" || section === "bookmarks")
+      assert.ok(html.includes(`href="${target}"`));
+    if (section === "photos")
+      assert.equal(html.split('alt="Test photo"').length - 1, index === 2 ? 1 : 2);
+  }
+});

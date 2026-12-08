@@ -211,6 +211,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.6
+      '@luther-io/astro-micropub-loader':
+        specifier: workspace:*
+        version: link:packages/astro-micropub-loader
       '@tailwindcss/container-queries':
         specifier: ^0.1.1
         version: 0.1.1(tailwindcss@4.3.5)

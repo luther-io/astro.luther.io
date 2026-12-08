@@ -6,6 +6,7 @@ import type { MicroblogPhoto } from "../lib/microblog-posts-loader";
 interface Props {
     title: string;
     hasTitle: boolean;
+    previewTitle?: string;
     summary?: string | undefined;
     description: string;
     plainText: string;
@@ -22,6 +23,7 @@ interface Props {
 const {
     title,
     hasTitle,
+    previewTitle,
     summary,
     description,
     plainText,
@@ -79,8 +81,8 @@ const jsonLd = {
 
 <BaseLayout
     title={title}
-    ogTitle={ogTitle}
-    imageAlt={ogTitle}
+    ogTitle={previewTitle ?? ogTitle}
+    imageAlt={previewTitle ?? ogTitle}
     image={image}
     description={description}
     url={pageUrl}
@@ -102,11 +104,11 @@ const jsonLd = {
             <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
                 {kicker}
             </p>
-            <h1
+            {(hasTitle || !previewTitle) && <h1
                 class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
             >
                 {heading}
-            </h1>
+            </h1>}
             {
                 summary ? (
                     <p

@@ -1,4 +1,5 @@
 import { defineCollection, reference } from "astro:content";
+import { micropubLoader } from "@luther-io/astro-micropub-loader";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import { bookshelfSchema, microblogBookshelvesLoader } from "./lib/microblog-loader";
@@ -6,6 +7,7 @@ import { bookmarkSchema, microblogBookmarksLoader } from "./lib/microblog-bookma
 import { microblogPostSchema, microblogPostsLoader } from "./lib/microblog-posts-loader";
 
 export const collections = {
+  cmsPosts: defineCollection({ loader: micropubLoader() }),
   bookshelves: defineCollection({
     loader: microblogBookshelvesLoader(),
     schema: bookshelfSchema,

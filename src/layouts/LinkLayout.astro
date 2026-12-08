@@ -6,6 +6,7 @@ import type { MicroblogReference } from "../lib/microblog-posts-loader";
 interface Props {
     title: string;
     hasTitle: boolean;
+    postLabel?: string;
     summary?: string | undefined;
     description: string;
     bodyHtml?: string | undefined;
@@ -21,6 +22,7 @@ interface Props {
 const {
     title,
     hasTitle,
+    postLabel = "Link",
     summary,
     description,
     bodyHtml,
@@ -36,7 +38,7 @@ const {
 const pageUrl = typeof url === "string" ? url : url.toString();
 const formattedDate = formatDate(publishDate);
 const heading = hasTitle ? title : formattedDate;
-const kicker = hasTitle ? `Link · ${formattedDate}` : "Link";
+const kicker = hasTitle || postLabel !== "Link" ? `${postLabel} · ${formattedDate}` : "Link";
 const sourceLabel = reference.author
     ? `${reference.author} · ${reference.domain}`
     : reference.domain;
@@ -91,11 +93,11 @@ const jsonLd = {
             <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
                 {kicker}
             </p>
-            <h1
+            {(hasTitle || postLabel === "Link") && <h1
                 class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
             >
                 {heading}
-            </h1>
+            </h1>}
             {
                 summary ? (
                     <p

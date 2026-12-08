@@ -118,11 +118,11 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                 {kicker ?? autoKicker}
                 <slot name="kicker-extra" />
             </p>
-            <h1
+            {heading && <h1
                 class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
             >
                 {heading}
-            </h1>
+            </h1>}
             <div class="mt-3.5 max-w-[60ch]">
                 <slot name="header-body" />
             </div>

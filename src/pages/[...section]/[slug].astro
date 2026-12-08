@@ -1,0 +1,33 @@
+---
+import { render } from "astro:content";
+import { cmsDetailPaths, presentCmsPost } from "../../lib/cms-posts";
+import type { CmsEntry } from "../../lib/cms-posts";
+import { absoluteUrl } from "../../lib/urls";
+import ContentLayout from "@layouts/ContentLayout.astro";
+import LinkLayout from "@layouts/LinkLayout.astro";
+import PhotoLayout from "@layouts/PhotoLayout.astro";
+
+export const getStaticPaths = cmsDetailPaths;
+interface Props { entry: CmsEntry; }
+const { entry } = Astro.props;
+const post = presentCmsPost(entry);
+const shared = {
+  title: post.title, description: post.description, publishDate: post.date,
+  image: absoluteUrl(`${post.href}og.png`), url: absoluteUrl(post.href),
+  backHref: "/", backLabel: "All writing", tags: entry.data.category ?? [],
+};
+const { Content, headings } = await render(entry);
+---
+{entry.data.kind === "photo" ? (
+  <PhotoLayout {...shared} hasTitle={!!post.authoredTitle} previewTitle={post.title}
+    photos={post.photos} plainText={post.plainText} summary={post.summary} captionHtml={post.bodyHtml} />
+) : post.target ? (
+  <LinkLayout {...shared} hasTitle={!!post.authoredTitle} summary={post.summary}
+    postLabel={post.label} reference={{url: post.target, domain: new URL(post.target).hostname}} bodyHtml={post.bodyHtml} />
+) : (
+  <ContentLayout {...shared} articlePage headings={headings} heading={post.authoredTitle ?? ""}
+    kicker={`${post.label} · ${post.displayDate}`}>
+    {post.summary && <p slot="header-body">{post.summary}</p>}
+    <Content />
+  </ContentLayout>
+)}
