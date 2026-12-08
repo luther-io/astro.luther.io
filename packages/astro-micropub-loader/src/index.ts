@@ -132,21 +132,28 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
       if (!destination)
         throw new Error("MPCMS_SITE is not a destination available to MPCMS_TOKEN.");
 
-      const posts = new Map<string, Parameters<typeof store.set>[0]>();
-      let total: number | undefined;
-      do {
-        const offset = posts.size;
+      const destinationUid = destination.uid;
+      async function readPage(offset: number): Promise<z.infer<typeof pageSchema>> {
         const page = pageSchema.safeParse(
           await query({
             q: "source",
-            "mp-destination": destination.uid,
+            "mp-destination": destinationUid,
             "post-status": "published",
             limit: "100",
             offset: String(offset),
           }),
         );
         if (!page.success) throw new Error("Micropub CMS returned an invalid published-post page.");
-        const { items, paging } = page.data;
+        return page.data;
+      }
+
+      const posts = new Map<string, Parameters<typeof store.set>[0]>();
+      const priorPages: { offset: number; digest: string }[] = [];
+      let total: number | undefined;
+      do {
+        const offset = posts.size;
+        const page = await readPage(offset);
+        const { items, paging } = page;
         total ??= paging.total;
         const end = offset + items.length;
         const expectMore = end < total;
@@ -160,6 +167,7 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
         ) {
           throw new Error("Micropub CMS returned inconsistent pagination.");
         }
+        if (expectMore) priorPages.push({ offset, digest: generateDigest(page) });
         for (const { properties } of items) {
           const id = properties.uid[0];
           if (posts.has(id)) throw new Error("Micropub CMS returned a duplicate post UID.");
@@ -179,6 +187,13 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
         }
       } while (posts.size < total);
 
+      // Offset paging has no snapshot token. Recheck earlier pages after reading the last one
+      // so an edit or same-count replacement across page boundaries fails before publication.
+      for (const { offset, digest } of priorPages.reverse()) {
+        if (generateDigest(await readPage(offset)) !== digest) {
+          throw new Error("Micropub CMS listing changed during pagination; rebuild to retry.");
+        }
+      }
       store.clear();
       for (const post of posts.values()) store.set(post);
     },

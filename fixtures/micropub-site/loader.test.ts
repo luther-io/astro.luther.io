@@ -71,7 +71,7 @@ test("build a second Astro site using only the selected CMS destination", async 
   let destinations = [second];
   let published = ["articles/sample"];
   let pageSize = 100;
-  let failure: "http" | "stalled" | undefined;
+  let failure: "http" | "stalled" | "replaced" | undefined;
   const cms = createServer((req, res) => {
     const url = new URL(req.url!, "http://localhost");
     requests.push(url);
@@ -82,12 +82,16 @@ test("build a second Astro site using only the selected CMS destination", async 
       res.end(JSON.stringify({ destination: destinations.map((uid) => ({ uid })) }));
     } else if (url.searchParams.get("q") === "source") {
       const site = url.searchParams.get("mp-destination") ?? first;
+      const offset = Number(url.searchParams.get("offset"));
+      if (offset > 0 && failure === "replaced") {
+        published = [...published.slice(1), "notes/backdated"];
+        failure = undefined;
+      }
       // This token can read drafts if the loader does not explicitly request published posts.
       const paths =
         url.searchParams.get("post-status") === "published"
           ? published
           : [...published, "articles/private-draft"];
-      const offset = Number(url.searchParams.get("offset"));
       if (offset > 0 && failure === "http") {
         res.writeHead(503).end();
         return;
@@ -189,7 +193,7 @@ test("build a second Astro site using only the selected CMS destination", async 
     await build(env);
     assert.deepEqual(
       requests.slice(1).map((u) => u.searchParams.get("offset")),
-      ["0", "2", "4"],
+      ["0", "2", "4", "2", "0"],
     );
     const html = await readFile(join(output, "index.html"), "utf8");
     function checkPosts(html: string): void {
@@ -265,6 +269,8 @@ test("build a second Astro site using only the selected CMS destination", async 
       await build(env, "HTTP 503");
       failure = "stalled";
       await build(env, "inconsistent pagination");
+      failure = "replaced";
+      await build(env, "listing changed during pagination");
       failure = undefined;
       published = [];
       await build(env);
