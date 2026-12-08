@@ -1,0 +1,14 @@
+{
+  "name": "micropub-site-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "test": "node --test loader.test.ts"
+  },
+  "dependencies": {
+    "@luther-io/astro-micropub-loader": "workspace:*",
+    "astro": "^7.4.7"
+  }
+}
