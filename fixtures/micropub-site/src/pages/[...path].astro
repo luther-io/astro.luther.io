@@ -1,15 +1,25 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
   const posts = await getCollection("journal");
-  return posts.map(({ data }) => ({
-    params: { path: new URL(data.url[0]).pathname.split("/").filter(Boolean).join("/") },
-    props: { data },
+  return posts.map((entry) => ({
+    params: { path: decodeURI(new URL(entry.data.url[0]).pathname).split("/").filter(Boolean).join("/") },
+    props: { entry },
   }));
 }
 
-const { data } = Astro.props;
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const target = data["bookmark-of"]?.[0] ?? data["in-reply-to"]?.[0];
 ---
 
-<article>{data.name?.[0] ?? data.url[0]}</article>
+<article data-kind={data.kind}>
+  {data.name?.[0] && <h1>{data.name[0]}</h1>}
+  {target && <a href={target}>{target}</a>}
+  {data.photo?.map((photo) => (
+    <img src={typeof photo === "string" ? photo : photo.value} alt={typeof photo === "string" ? "" : photo.alt ?? ""} />
+  ))}
+  <Content />
+</article>

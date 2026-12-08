@@ -1,17 +1,57 @@
 import type { Loader } from "astro/loaders";
 import { z } from "astro/zod";
+import { renderPostBody } from "./render";
 
 const configSchema = z.object({
   destination: z.array(z.object({ uid: z.url() })),
 });
 
+const publicUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
+  const url = new URL(value);
+  return !url.username && !url.password;
+});
+const photo = z.union([publicUrl, z.object({ value: publicUrl, alt: z.string().optional() })]);
 const postProperties = z.looseObject({
   uid: z.tuple([z.string().min(1)]),
-  url: z.tuple([z.url()]),
+  url: z.tuple([publicUrl]),
+  "mp-slug": z.tuple([z.string().min(1)]),
+  published: z.tuple([z.iso.datetime({ offset: true })]),
+  updated: z.tuple([z.iso.datetime({ offset: true })]),
   "post-status": z.tuple([z.literal("published")]),
   name: z.array(z.string()).optional(),
+  summary: z.array(z.string()).optional(),
+  category: z.array(z.string()).optional(),
+  photo: z.array(photo).optional(),
+  "bookmark-of": z.tuple([publicUrl]).optional(),
+  "in-reply-to": z.tuple([publicUrl]).optional(),
   content: z.array(z.union([z.string(), z.object({ html: z.string() })])).optional(),
 });
+
+const sections = {
+  articles: "article",
+  notes: "note",
+  photos: "photo",
+  bookmarks: "bookmark",
+  replies: "reply",
+} as const;
+const postSchema = postProperties.extend({ kind: z.enum(sections) });
+export type MicropubPost = z.infer<typeof postSchema>;
+
+function postKind(properties: z.infer<typeof postProperties>): MicropubPost["kind"] {
+  const canonical = new URL(properties.url[0]);
+  const segments = canonical.pathname.split("/");
+  const encodedSlug = segments.at(-2);
+  for (const [section, kind] of Object.entries(sections)) {
+    if (
+      segments.at(-1) === "" &&
+      segments.at(-3) === section &&
+      encodedSlug &&
+      decodeURIComponent(encodedSlug) === properties["mp-slug"][0]
+    )
+      return kind;
+  }
+  throw new Error("Micropub CMS returned a canonical URL inconsistent with the post type or slug.");
+}
 
 const pageSchema = z.object({
   items: z.array(z.object({ type: z.tuple([z.literal("h-entry")]), properties: postProperties })),
@@ -44,11 +84,11 @@ function configuredUrl(name: string, value: string): URL {
   return url;
 }
 
-export function micropubLoader(): Loader & { schema: typeof postProperties } {
+export function micropubLoader(): Loader & { schema: typeof postSchema } {
   return {
     name: "@luther-io/astro-micropub-loader",
-    schema: postProperties,
-    async load({ store, parseData, generateDigest }) {
+    schema: postSchema,
+    async load({ store, parseData, generateDigest, renderMarkdown }) {
       const endpoint = configuredUrl(
         "MPCMS_URL",
         required("MPCMS_URL", import.meta.env.MPCMS_URL ?? process.env.MPCMS_URL),
@@ -85,7 +125,7 @@ export function micropubLoader(): Loader & { schema: typeof postProperties } {
       if (!destination)
         throw new Error("MPCMS_SITE is not a destination available to MPCMS_TOKEN.");
 
-      const posts = new Map<string, z.infer<typeof postProperties>>();
+      const posts = new Map<string, Parameters<typeof store.set>[0]>();
       let total: number | undefined;
       do {
         const offset = posts.size;
@@ -116,12 +156,24 @@ export function micropubLoader(): Loader & { schema: typeof postProperties } {
         for (const { properties } of items) {
           const id = properties.uid[0];
           if (posts.has(id)) throw new Error("Micropub CMS returned a duplicate post UID.");
-          posts.set(id, await parseData({ id, data: properties }));
+          const kind = postKind(properties);
+          if (
+            (kind === "photo" && !properties.photo?.length) ||
+            (kind === "bookmark" && !properties["bookmark-of"]) ||
+            (kind === "reply" && !properties["in-reply-to"])
+          ) {
+            throw new Error(
+              `Micropub CMS returned a ${kind} post without its required media or target.`,
+            );
+          }
+          const rendered = await renderPostBody(properties.content ?? [], renderMarkdown);
+          const data = await parseData({ id, data: { ...properties, kind } });
+          posts.set(id, { id, data, rendered, digest: generateDigest({ data, rendered }) });
         }
       } while (posts.size < total);
 
       store.clear();
-      for (const [id, data] of posts) store.set({ id, data, digest: generateDigest(data) });
+      for (const post of posts.values()) store.set(post);
     },
   };
 }

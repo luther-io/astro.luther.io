@@ -12,6 +12,57 @@ const run = promisify(execFile);
 const fixture = fileURLToPath(new URL(".", import.meta.url));
 const cli = fileURLToPath(new URL("./bin/astro.mjs", import.meta.resolve("astro/package.json")));
 
+const htmlBody =
+  '<p>A reply with <code>code</code></p><iframe src="https://www.youtube.com/embed/demo"></iframe><iframe src="https://other.example/embed/demo"></iframe><script>unwanted()</script>';
+const target = "https://reference.example/article";
+function fixtureProperties(path: string, site: string): Record<string, unknown[]> {
+  const [section, slug] = path.split("/");
+  const properties: Record<string, unknown[]> = {
+    uid: [path],
+    url: [`${site}/${path}/`],
+    "mp-slug": [decodeURIComponent(slug)],
+    published: ["2026-12-08T12:00:00Z"],
+    updated: ["2026-12-08T18:00:00Z"],
+    category: ["fixture"],
+    "post-status": [path.endsWith("private-draft") ? "draft" : "published"],
+  };
+  switch (section) {
+    case "articles":
+      return {
+        ...properties,
+        name: [`An article from ${site}`],
+        summary: ["Article summary"],
+        content: ["Read this article."],
+      };
+    case "notes":
+      return {
+        ...properties,
+        content: [
+          "**Note** with [a link](https://example.org), ![alt](https://images.example/note.jpg), and ![second](https://other-images.example/note.jpg)",
+        ],
+      };
+    case "photos":
+      return {
+        ...properties,
+        photo: [
+          { value: "http://localhost:8787/media-files/one.jpg", alt: "First image" },
+          "https://images.example/two.jpg",
+        ],
+      };
+    case "bookmarks":
+      return { ...properties, "bookmark-of": [target] };
+    case "replies":
+      return {
+        ...properties,
+        url: [`https://former.example/${path}/`],
+        "in-reply-to": [target],
+        content: [{ html: htmlBody }],
+      };
+    default:
+      throw new Error("Unknown fixture type");
+  }
+}
+
 test("build a second Astro site using only the selected CMS destination", async (t) => {
   const token = randomUUID();
   const first = "https://first.example";
@@ -45,13 +96,7 @@ test("build a second Astro site using only the selected CMS destination", async 
         offset > 0 && failure === "stalled" ? [] : paths.slice(offset, offset + pageSize)
       ).map((path) => ({
         type: ["h-entry"],
-        properties: {
-          uid: [path],
-          name: [`An article from ${site}`],
-          url: [`${site}/${path}/`],
-          content: ["Read this article."],
-          "post-status": [path.endsWith("private-draft") ? "draft" : "published"],
-        },
+        properties: fixtureProperties(path, site),
       }));
       res.end(
         JSON.stringify({
@@ -146,15 +191,41 @@ test("build a second Astro site using only the selected CMS destination", async 
     );
     const html = await readFile(join(output, "index.html"), "utf8");
     function checkPosts(html: string): void {
-      for (const path of published)
-        assert.equal(html.split(`href="${second}/${path}/"`).length - 1, 1);
+      for (const path of published) {
+        const url = fixtureProperties(path, second).url[0];
+        assert.equal(html.split(`href="${url}"`).length - 1, 1);
+      }
       assert.ok(!html.includes("private-draft"));
     }
     checkPosts(html);
-    assert.match(
-      await readFile(join(output, "photos/portrait/index.html"), "utf8"),
-      /An article from/,
-    );
+    const expectedKinds = ["article", "note", "photo", "bookmark", "reply"];
+    const entries = JSON.parse(await readFile(join(output, "journal.json"), "utf8")) as {
+      id: string;
+      data: Record<string, unknown>;
+    }[];
+    for (const [index, path] of published.entries()) {
+      const markup = await readFile(join(output, path, "index.html"), "utf8");
+      const kind = expectedKinds[index];
+      assert.ok(markup.includes(`data-kind="${kind}"`));
+      assert.deepEqual(entries.find(({ id }) => id === path)?.data, {
+        ...fixtureProperties(path, second),
+        kind,
+      });
+      if (!path.startsWith("articles/")) assert.ok(!markup.includes("<h1>"));
+    }
+    const gallery = await readFile(join(output, "photos/portrait/index.html"), "utf8");
+    assert.match(gallery, /one\.jpg" alt="First image"[^>]*>[\s\S]*two\.jpg" alt(?:="")?>/);
+    const note = await readFile(join(output, "notes/update/index.html"), "utf8");
+    assert.match(note, /<strong>Note<\/strong>/);
+    assert.match(note, /<a href="https:\/\/example.org">a link<\/a>/);
+    assert.match(note, /src="https:\/\/images\.example\/note\.jpg"/);
+    assert.match(note, /src="https:\/\/other-images\.example\/note\.jpg"/);
+    const bookmark = await readFile(join(output, "bookmarks/site/index.html"), "utf8");
+    assert.ok(bookmark.includes(`href="${target}"`));
+    const reply = await readFile(join(output, "replies/story/index.html"), "utf8");
+    assert.ok(reply.includes(`href="${target}"`) && reply.includes("<code>code</code>"));
+    assert.ok(reply.includes("https://www.youtube.com/embed/demo"));
+    assert.ok(!reply.includes("other.example") && !reply.includes("unwanted()"));
     // Run the Astro dev server in its own process with the same build settings.
     const { stdout } = await run(
       process.execPath,
@@ -176,9 +247,18 @@ test("build a second Astro site using only the selected CMS destination", async 
     checkPosts(stdout);
   });
 
+  await t.test("classify a post with an encoded non-ASCII slug and a space", async () => {
+    published = ["notes/caf%C3%A9%20update"];
+    await build(env);
+    const [entry] = JSON.parse(await readFile(join(output, "journal.json"), "utf8"));
+    assert.equal(entry.data.kind, "note");
+    assert.deepEqual(entry.data["mp-slug"], ["café update"]);
+  });
+
   await t.test(
     "reject incomplete pages and clear the collection after a successful empty read",
     async () => {
+      published = ["articles/story", "notes/update", "photos/portrait"];
       failure = "http";
       await build(env, "HTTP 503");
       failure = "stalled";
@@ -187,7 +267,7 @@ test("build a second Astro site using only the selected CMS destination", async 
       published = [];
       await build(env);
       assert.ok(!(await readFile(join(output, "index.html"), "utf8")).includes("<article>"));
-      assert.deepEqual(await readdir(output), ["index.html"]);
+      assert.deepEqual((await readdir(output)).sort(), ["index.html", "journal.json"]);
     },
   );
 });
