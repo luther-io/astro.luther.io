@@ -20,6 +20,11 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     { section: "photos", title: "2 photos · 8 Dec 2026", props: {} },
     { section: "bookmarks", title: `Bookmarked ${target}`, props: { "bookmark-of": [target] } },
     { section: "replies", title: `Regarding ${target}`, props: { "in-reply-to": [target] } },
+    ...Array.from({ length: 10 }, () => ({
+      section: "notes",
+      title: "Note · 8 Dec 2026",
+      props: {},
+    })),
   ];
   const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } })
     .png()
@@ -49,7 +54,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
           uid: [slug],
           "mp-slug": [slug],
           "post-status": ["published"],
-          published: ["2026-12-08T12:00:00Z"],
+          published: [`2026-12-08T12:${String(index).padStart(2, "0")}:00Z`],
           updated: ["2026-12-08T12:00:00Z"],
           url: [`${site}/${section}/${slug}/`],
           content: ["A **rendered** body."],
@@ -95,5 +100,29 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       assert.ok(html.includes(`href="${target}"`));
     if (section === "photos")
       assert.equal(html.split('alt="Test photo"').length - 1, index === 2 ? 1 : 2);
+  }
+  for (const archive of ["", "articles", "notes", "photos", "bookmarks", "replies"]) {
+    const html = await readFile(join(output, archive, "index.html"), "utf8");
+    const nav = html.match(/<nav aria-label="Writing archives"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    for (const href of ["/", "/articles/", "/notes/", "/photos/", "/bookmarks/", "/replies/"]) {
+      assert.ok(nav.includes(`href="${href}"`), `Missing ${href} on /${archive}`);
+    }
+    const expected = cases
+      .map(({ section }, index) => ({ section, href: `/${section}/cms-detail-check-${index}/` }))
+      .filter(({ section }) => !archive || section === archive)
+      .reverse();
+    const pages = [html];
+    if (expected.length > 10)
+      pages.push(await readFile(join(output, archive, "2/index.html"), "utf8"));
+    const rows = pages.map((page) => page.match(/<ol\b[\s\S]*?<\/ol>/)?.[0] ?? "").join("");
+    const urls = [...rows.matchAll(/href="(\/[^"]+\/cms-detail-check-\d+\/)"/g)].map((m) => m[1]);
+    assert.deepEqual(
+      [...new Set(urls)],
+      expected.map(({ href }) => href),
+    );
+    if (archive === "articles")
+      assert.ok(
+        rows.includes("/articles/") && /href="\/articles\/(?!cms-detail-check-)/.test(rows),
+      );
   }
 });

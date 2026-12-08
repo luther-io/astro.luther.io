@@ -62,6 +62,27 @@ export const bookmarks: Section = {
   countLabel: "Bookmarks",
 };
 
+function archiveSection(heading: string, blurb: string): Section {
+  const path = `/${heading.toLowerCase()}/`;
+  return {
+    heading,
+    path,
+    pageTitle: `${heading} — Vid Luther`,
+    description: blurb,
+    blurb,
+    cardKicker: `luther.io${path.slice(0, -1)}`,
+  };
+}
+
+export const archives = {
+  article: articles,
+  note: archiveSection("Notes", "Short updates and observations."),
+  photo: archiveSection("Photos", "Photographs and galleries."),
+  bookmark: bookmarks,
+  reply: archiveSection("Replies", "Responses to posts from around the web."),
+};
+export type ArchiveKind = keyof typeof archives;
+
 export const projects: Section = {
   path: "/projects/",
   pageTitle: "Projects that I'm working on | Vid Luther",

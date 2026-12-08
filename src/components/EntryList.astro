@@ -2,19 +2,12 @@
 import type { Page } from "astro";
 import type { FeedItem } from "../lib/feed";
 import { formatDate } from "../lib/content-utils";
-import { home, articles, type Section } from "../shared/sections";
-
-type FeedKey = "all" | "articles";
+import { home, archives, type ArchiveKind } from "../shared/sections";
 
 interface Props {
-  feed: FeedKey;
+  feed: "all" | ArchiveKind;
   page: Page<FeedItem>;
 }
-
-const FEEDS = [
-  { key: "all", section: home },
-  { key: "articles", section: articles },
-] as const satisfies readonly { key: FeedKey; section: Section }[];
 
 // Section paths end in "/". Every URL ends in "/" — the site's canonical form
 // (docs/plans/final-page-feed.md, decision D1). If astro.config ever sets `base`, it must be
@@ -23,21 +16,18 @@ const hrefFor = (path: string, n: number): string => (n === 1 ? path : `${path}$
 
 const { feed, page } = Astro.props;
 
-const current = FEEDS.find((f) => f.key === feed);
-if (!current) {
-  throw new Error(`Unknown feed key: ${feed}`);
-}
+const section = feed === "all" ? home : archives[feed];
 
 const pages = Array.from({ length: page.lastPage }, (_, i) => ({
   n: i + 1,
-  href: hrefFor(current.section.path, i + 1),
+  href: hrefFor(section.path, i + 1),
   current: page.currentPage === i + 1,
 }));
 
 const prevHref =
-  page.currentPage > 1 ? hrefFor(current.section.path, page.currentPage - 1) : undefined;
+  page.currentPage > 1 ? hrefFor(section.path, page.currentPage - 1) : undefined;
 const nextHref =
-  page.currentPage < page.lastPage ? hrefFor(current.section.path, page.currentPage + 1) : undefined;
+  page.currentPage < page.lastPage ? hrefFor(section.path, page.currentPage + 1) : undefined;
 
 // The empty branch is decided before the range label: on an empty page Astro gives
 // start = 0, end = -1, which would otherwise render "1–0".
@@ -51,6 +41,14 @@ const MAX_FEED_THUMBS = 4;
 
 <section>
     <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
+        <nav aria-label="Writing archives" class="mb-6 flex flex-wrap gap-x-5 gap-y-2">
+            {[{path: home.path, heading: "All"}, ...Object.values(archives)].map((archive) => (
+                <a href={archive.path} aria-current={archive.path === section.path ? "location" : undefined}
+                   class:list={["text-sm hover:text-accent-700", archive.path === section.path && "font-bold underline"]}>
+                    {archive.heading}
+                </a>
+            ))}
+        </nav>
         <p class="m-0 mb-6 text-xs tracking-[0.1em] uppercase text-muted">
             {rangeLabel}
         </p>
@@ -92,8 +90,7 @@ const MAX_FEED_THUMBS = 4;
                                                         ? "Photo"
                                                         : `${photoCount} photos`}
                                                 </span>
-                                            ) : item.kind === "link" &&
-                                              item.referenceDomain ? (
+                                             ) : item.referenceDomain ? (
                                                 <span
                                                     class="font-heading font-extrabold text-[11px] tracking-[0.12em] uppercase text-accent-700"
                                                 >

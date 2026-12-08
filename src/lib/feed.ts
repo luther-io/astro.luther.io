@@ -1,10 +1,11 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
-import type { MicroblogPhoto, PostKind } from "./microblog-posts-loader";
+import { presentCmsPost } from "./cms-posts";
+import type { ArchiveKind } from "../shared/sections";
 
-/** A feed entry — either a local Markdown/MDX article or a Micro.blog post. */
+/** A local article or CMS post as displayed on an archive page. */
 export interface FeedItem {
-  kind: PostKind;
+  kind: ArchiveKind;
   hasTitle: boolean;
   title: string;
   date: Date;
@@ -12,7 +13,7 @@ export interface FeedItem {
   description?: string;
   readMinutes: number;
   imageCount?: number;
-  photos?: MicroblogPhoto[];
+  photos?: { src: string; alt: string }[];
   referenceDomain?: string;
 }
 
@@ -29,17 +30,12 @@ export function assertUniqueArticleSlugs(
   }
 }
 
-/** Local articles + Micro.blog posts, strictly newest-first by publish date. */
+/** Local articles and CMS posts, newest first. */
 export async function getFeedItems(): Promise<FeedItem[]> {
-  const [articles, microblogPosts] = await Promise.all([
+  const [articles, posts] = await Promise.all([
     getCollection("articles"),
-    getCollection("microblogPosts"),
+    getCollection("cmsPosts"),
   ]);
-
-  assertUniqueArticleSlugs(
-    articles.map((entry) => entry.id),
-    microblogPosts.map((entry) => entry.id),
-  );
 
   const articleItems: FeedItem[] = articles.map((entry) => ({
     kind: "article",
@@ -51,20 +47,22 @@ export async function getFeedItems(): Promise<FeedItem[]> {
     readMinutes: getReadingTime(entry.body ?? ""),
   }));
 
-  const microblogItems: FeedItem[] = microblogPosts.map((entry) => ({
-    kind: entry.data.kind,
-    hasTitle: entry.data.hasTitle,
-    title: entry.data.title,
-    date: entry.data.publishDate,
-    href: `/articles/${entry.id}/`,
-    description: entry.data.listExcerpt,
-    readMinutes: entry.data.readMinutes,
-    imageCount: entry.data.imageCount,
-    ...(entry.data.kind === "photo" ? { photos: entry.data.photos } : {}),
-    ...(entry.data.kind === "link" && entry.data.reference
-      ? { referenceDomain: entry.data.reference.domain }
-      : {}),
-  }));
+  const cmsItems: FeedItem[] = posts.map((entry) => {
+    const post = presentCmsPost(entry);
+    return {
+      kind: entry.data.kind,
+      hasTitle: !!post.authoredTitle,
+      title: post.title,
+      href: post.href,
+      date: post.date,
+      readMinutes: getReadingTime(post.plainText),
+      description: post.description === post.title ? undefined : post.description,
+      photos: post.photos,
+      referenceDomain: post.target ? new URL(post.target).hostname : undefined,
+    };
+  });
 
-  return [...articleItems, ...microblogItems].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  return [...articleItems, ...cmsItems].sort(
+    (a, b) => b.date.valueOf() - a.date.valueOf() || a.href.localeCompare(b.href),
+  );
 }
