@@ -1,0 +1,200 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { promisify } from "node:util";
+import sharp from "sharp";
+import { selectRelatedPosts } from "../src/lib/related-posts.ts";
+import type { FeedItem } from "../src/lib/feed.ts";
+
+test("explicit article choices take precedence and keep the author's order", () => {
+  const local = (slug: string, tags: string[]): FeedItem => ({
+    kind: "article",
+    href: `/articles/${slug}/`,
+    title: slug,
+    tags,
+    date: new Date(0),
+    hasTitle: true,
+    readMinutes: 1,
+  });
+  const current = local("current", ["shared"]);
+  const first = local("first", []);
+  const second = local("second", []);
+  const items = [current, first, local("tag-match", ["shared"]), second];
+  assert.deepEqual(
+    selectRelatedPosts(items, current.href, current.tags, [second.href, current.href, first.href]),
+    [second, first],
+  );
+});
+
+test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
+  const site = "https://luther.io";
+  const token = randomUUID();
+  const target = "https://example.org/posts/42";
+  const cases = [
+    { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
+    { section: "notes", title: "Note · 8 Dec 2026", props: {} },
+    { section: "photos", title: "Photo · 8 Dec 2026", props: {} },
+    { section: "photos", title: "2 photos · 8 Dec 2026", props: {} },
+    { section: "bookmarks", title: `Bookmarked ${target}`, props: { "bookmark-of": [target] } },
+    { section: "replies", title: `Regarding ${target}`, props: { "in-reply-to": [target] } },
+    ...Array.from({ length: 10 }, () => ({
+      section: "notes",
+      title: "Note · 8 Dec 2026",
+      props: {},
+    })),
+  ];
+  const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } })
+    .png()
+    .toBuffer();
+  let endpoint: string;
+  let articleSlug = "cms-detail-check-0";
+  const slugFor = (index: number): string =>
+    index === 0 ? articleSlug : `cms-detail-check-${index === 2 ? 0 : index}`;
+  const server = createServer((req, res) => {
+    const url = new URL(req.url!, endpoint);
+    if (url.pathname === "/image.png") {
+      res.writeHead(200, { "Content-Type": "image/png" }).end(image);
+      return;
+    }
+    res.setHeader("Content-Type", "application/json");
+    if (req.headers.authorization !== `Bearer ${token}`) {
+      res.writeHead(403).end();
+      return;
+    }
+    if (url.searchParams.get("q") === "config") {
+      res.end(JSON.stringify({ destination: [{ uid: site }] }));
+      return;
+    }
+    const items = cases.map(({ section, props }, index) => {
+      const slug = slugFor(index);
+      const media = { value: `${endpoint}/image.png`, alt: "Test photo" };
+      return {
+        type: ["h-entry"],
+        properties: {
+          uid: [`uid-${index}`],
+          "mp-slug": [slug],
+          "post-status": ["published"],
+          published: [`2026-12-08T12:${String(index).padStart(2, "0")}:00Z`],
+          updated: ["2026-12-08T12:00:00Z"],
+          url: [`${site}/${section}/${slug}/`],
+          content: ["A **rendered** body."],
+          category: [index === 0 || index === 2 ? "fixture-pair" : "fixture-writing"],
+          ...props,
+          ...(section === "photos" ? { photo: index === 2 ? [media] : [media, media] } : {}),
+        },
+      };
+    });
+    res.end(
+      JSON.stringify({
+        items,
+        paging: { limit: 100, offset: 0, total: items.length, hasMore: false },
+      }),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  endpoint = `http://127.0.0.1:${address.port}`;
+  const output = await mkdtemp(join(tmpdir(), "cms-site-"));
+  t.after(() => rm(output, { recursive: true, force: true }));
+  const build = () =>
+    promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
+      env: {
+        ...process.env,
+        NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${new URL("./fixtures/books-only.ts", import.meta.url).href}`,
+        MB_APP_TOKEN: token,
+        MPCMS_SITE: site,
+        MPCMS_URL: endpoint,
+        MPCMS_TOKEN: token,
+        SITE_URL: site,
+      },
+    });
+  const { stdout, stderr } = await build();
+  assert.doesNotMatch(stdout + stderr, /Unexpected Micro\.blog request/);
+  assert.match(await readFile(join(output, "books/index.html"), "utf8"), /Fixture bookshelf book/);
+  assert.match(
+    await readFile(join(output, "articles/linkblog/index.html"), "utf8"),
+    /Starting a Linkblog/,
+  );
+  const retired = "/articles/2026-11-14-short-workout-today-too-much/";
+  await assert.rejects(readFile(join(output, retired, "index.html")), { code: "ENOENT" });
+  assert.ok(!(await readFile(join(output, "_redirects"), "utf8")).includes(retired));
+  const [rss, articleRss, indexText, fullText] = await Promise.all(
+    ["rss.xml", "articles/rss.xml", "llms.txt", "llms-full.txt"].map((file) =>
+      readFile(join(output, file), "utf8"),
+    ),
+  );
+  assert.match(rss, /<link>https:\/\/luther\.io\/projects\/[^<]+<\/link>/);
+  assert.match(articleRss, /<link>https:\/\/luther\.io\/articles\/linkblog\/<\/link>/);
+  assert.doesNotMatch(articleRss, /<link>https:\/\/luther\.io\/projects\//);
+  for (const [index, { section, title }] of cases.entries()) {
+    const path = `/${section}/${slugFor(index)}/`;
+    const url = `${site}${path}`;
+    const rssItem = rss.split("<item>").find((item) => item.includes(`<link>${url}</link>`));
+    assert.ok(rssItem?.includes(`<title>${title}</title>`), path);
+    assert.equal(articleRss.includes(`<link>${url}</link>`), section === "articles", path);
+    assert.ok(indexText.includes(`[${title}](${url})`), path);
+    assert.ok(fullText.includes(`## ${title}\n${url}\n\nA rendered body.\n`), path);
+    const html = await readFile(join(output, path, "index.html"), "utf8");
+    assert.ok(html.includes(`<title>${title}</title>`), path);
+    assert.ok(html.includes(`property="og:title" content="${title}"`), path);
+    assert.ok(html.includes(`rel="canonical" href="${site}${path}"`), path);
+    assert.ok(html.includes(`property="og:image" content="${site}${path}og.png"`), path);
+    assert.equal((await sharp(join(output, path, "og.png")).metadata()).width, 1200);
+    assert.ok(html.includes("<strong>rendered</strong>"), path);
+    const related = html.match(/Related posts\s*<\/h2>([\s\S]*?)<\/ol>/)?.[1];
+    assert.ok(related, path);
+    assert.ok(!related.includes(`href="${path}"`), path);
+    if (index === 0 || index === 2) {
+      const otherSection = index === 0 ? "photos" : "articles";
+      assert.ok(related.includes(`href="/${otherSection}/${slugFor(index)}/"`), path);
+    }
+    if (index) assert.ok(!/<h1\b/.test(html), path);
+    if (section === "replies" || section === "bookmarks")
+      assert.ok(html.includes(`href="${target}"`));
+    if (section === "photos")
+      assert.equal(html.split('alt="Test photo"').length - 1, index === 2 ? 1 : 2);
+  }
+  for (const archive of ["", "articles", "notes", "photos", "bookmarks", "replies"]) {
+    const html = await readFile(join(output, archive, "index.html"), "utf8");
+    const nav = html.match(/<nav aria-label="Writing archives"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    for (const href of ["/", "/articles/", "/notes/", "/photos/", "/bookmarks/", "/replies/"]) {
+      assert.ok(nav.includes(`href="${href}"`), `Missing ${href} on /${archive}`);
+    }
+    const expected = cases
+      .map(({ section }, index) => ({ section, href: `/${section}/${slugFor(index)}/` }))
+      .filter(({ section }) => !archive || section === archive)
+      .reverse();
+    const pages = [html];
+    if (expected.length > 10)
+      pages.push(await readFile(join(output, archive, "2/index.html"), "utf8"));
+    const rows = pages.map((page) => page.match(/<ol\b[\s\S]*?<\/ol>/)?.[0] ?? "").join("");
+    const urls = [...rows.matchAll(/href="(\/[^"]+\/cms-detail-check-\d+\/)"/g)].map((m) => m[1]);
+    assert.deepEqual(
+      [...new Set(urls)],
+      expected.map(({ href }) => href),
+    );
+    if (archive === "articles")
+      assert.ok(
+        rows.includes("/articles/") && /href="\/articles\/(?!cms-detail-check-)/.test(rows),
+      );
+  }
+  for (const [slug, owner] of [
+    ["linkblog", 'local Article "linkblog"'],
+    ["2", "Articles archive page 2"],
+  ]) {
+    articleSlug = slug;
+    await assert.rejects(build, (error: Error) => {
+      for (const expected of [`/articles/${slug}/`, 'CMS article "uid-0"', owner]) {
+        assert.ok(error.message.includes(expected), `Missing collision diagnostic: ${expected}`);
+      }
+      return true;
+    });
+  }
+});

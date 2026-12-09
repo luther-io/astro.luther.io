@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("journal");
+---
+
+<main>
+  {posts.map(({ data }) => (
+    <article>
+      <h2><a href={data.url[0]}>{data.name?.[0] ?? data.url[0]}</a></h2>
+      {data.content?.map((part) => typeof part === "string" && <p>{part}</p>)}
+    </article>
+  ))}
+</main>

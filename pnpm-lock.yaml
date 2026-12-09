@@ -211,6 +211,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.6
+      '@luther-io/astro-micropub-loader':
+        specifier: workspace:*
+        version: link:packages/astro-micropub-loader
       '@tailwindcss/container-queries':
         specifier: ^0.1.1
         version: 0.1.1(tailwindcss@4.3.5)
@@ -257,6 +260,28 @@ importers:
       oxlint:
         specifier: latest
         version: 1.95.0
+
+  fixtures/micropub-site:
+    dependencies:
+      '@luther-io/astro-micropub-loader':
+        specifier: workspace:*
+        version: link:../../packages/astro-micropub-loader
+      astro:
+        specifier: ^7.4.7
+        version: 7.4.13(@netlify/blobs@10.7.4)(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/astro-micropub-loader:
+    dependencies:
+      astro:
+        specifier: ^7.4.7
+        version: 7.4.13(@netlify/blobs@10.7.4)(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      sanitize-html:
+        specifier: ^2.18.2
+        version: 2.18.2
+    devDependencies:
+      '@types/sanitize-html':
+        specifier: ^2.16.2
+        version: 2.16.2
 
 packages:
 

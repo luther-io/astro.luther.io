@@ -1,15 +1,15 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
-import type { MicroblogReference } from "../lib/microblog-posts-loader";
 
 interface Props {
     title: string;
     hasTitle: boolean;
+    postLabel: string;
     summary?: string | undefined;
     description: string;
     bodyHtml?: string | undefined;
-    reference: MicroblogReference;
+    reference: { url: string; domain: string };
     tags?: string[] | undefined;
     publishDate: Date;
     image: string;
@@ -21,6 +21,7 @@ interface Props {
 const {
     title,
     hasTitle,
+    postLabel,
     summary,
     description,
     bodyHtml,
@@ -35,18 +36,6 @@ const {
 
 const pageUrl = typeof url === "string" ? url : url.toString();
 const formattedDate = formatDate(publishDate);
-const heading = hasTitle ? title : formattedDate;
-const kicker = hasTitle ? `Link · ${formattedDate}` : "Link";
-const sourceLabel = reference.author
-    ? `${reference.author} · ${reference.domain}`
-    : reference.domain;
-
-const isHeadlineOnlyQuote =
-    !reference.title &&
-    Boolean(reference.quoteText) &&
-    reference.quoteText!.length <= 180 &&
-    !(reference.quoteHtml ?? "").includes("<a ") &&
-    !(reference.quoteHtml ?? "").includes("</p><p");
 
 const jsonLd = {
     "@context": "https://schema.org",
@@ -89,13 +78,13 @@ const jsonLd = {
                 ) : null
             }
             <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
-                {kicker}
+                {postLabel} · {formattedDate}
             </p>
-            <h1
+            {hasTitle && <h1
                 class="m-0 max-w-[26ch] font-heading font-extrabold leading-[1.05] tracking-[-0.03em] text-[30px] xs:text-[38px] md:text-[46px]"
             >
-                {heading}
-            </h1>
+                {title}
+            </h1>}
             {
                 summary ? (
                     <p
@@ -124,7 +113,7 @@ const jsonLd = {
                             rel="noopener noreferrer"
                             class="font-heading font-extrabold text-[11px] uppercase tracking-[0.14em] no-underline text-accent-700 hover:text-accent"
                         >
-                            {sourceLabel} ↗
+                            {reference.domain} ↗
                         </a>
                         <span
                             class="text-[11px] uppercase tracking-[0.12em] text-muted"
@@ -133,53 +122,12 @@ const jsonLd = {
                         </span>
                     </div>
 
-                    {
-                        isHeadlineOnlyQuote ? (
-                            <p class="m-0 font-heading font-extrabold text-[19px] xs:text-[21px] leading-[1.25] tracking-[-0.015em]">
-                                <a
-                                    href={reference.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="no-underline text-ink hover:text-accent-700"
-                                >
-                                    {reference.quoteText}
-                                </a>
-                            </p>
-                        ) : reference.title || reference.quoteHtml ? (
-                            <div>
-                                {reference.title ? (
-                                    <p class="m-0 mb-2 font-heading font-extrabold text-[18px] leading-[1.3]">
-                                        <a
-                                            href={reference.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="no-underline text-ink hover:text-accent-700"
-                                        >
-                                            {reference.title}
-                                        </a>
-                                    </p>
-                                ) : null}
-                                {reference.quoteHtml ? (
-                                    <blockquote
-                                        cite={reference.url}
-                                        class="link-quote m-0 text-[15px] xs:text-base leading-[1.6] text-ink"
-                                        set:html={reference.quoteHtml}
-                                    />
-                                ) : null}
-                            </div>
-                        ) : (
-                            <p class="m-0 font-heading font-extrabold text-[16px] leading-[1.35] break-all">
-                                <a
-                                    href={reference.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="no-underline text-ink hover:text-accent-700"
-                                >
-                                    {reference.url}
-                                </a>
-                            </p>
-                        )
-                    }
+                    <p class="m-0 font-heading font-extrabold text-[16px] leading-[1.35] break-all">
+                        <a href={reference.url} target="_blank" rel="noopener noreferrer"
+                           class="no-underline text-ink hover:text-accent-700">
+                            {reference.url}
+                        </a>
+                    </p>
 
                     <div class="mt-4 pt-3 border-t border-neutral-300">
                         <a
@@ -240,25 +188,6 @@ const jsonLd = {
     .link-header h1 {
         text-wrap: balance;
         overflow-wrap: anywhere;
-    }
-
-    :global(.link-quote > :first-child) {
-        margin-top: 0;
-    }
-
-    :global(.link-quote > :last-child) {
-        margin-bottom: 0;
-    }
-
-    :global(.link-quote p) {
-        margin: 0.75rem 0;
-        color: var(--color-ink);
-    }
-
-    :global(.link-quote a) {
-        color: var(--color-accent-700);
-        text-decoration: underline;
-        text-underline-offset: 3px;
     }
 
     :global(.link-body) {

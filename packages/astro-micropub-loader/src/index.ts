@@ -1,0 +1,201 @@
+import type { Loader } from "astro/loaders";
+import { z } from "astro/zod";
+import { renderPostBody } from "./render";
+
+const configSchema = z.object({
+  destination: z.array(z.object({ uid: z.url() })),
+});
+
+const publicUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
+  const url = new URL(value);
+  return !url.username && !url.password;
+});
+const photo = z.union([publicUrl, z.object({ value: publicUrl, alt: z.string().optional() })]);
+const postProperties = z.looseObject({
+  uid: z.tuple([z.string().min(1)]),
+  url: z.tuple([publicUrl]),
+  "mp-slug": z.tuple([z.string().min(1)]),
+  published: z.tuple([z.iso.datetime({ offset: true })]),
+  updated: z.tuple([z.iso.datetime({ offset: true })]),
+  "post-status": z.tuple([z.literal("published")]),
+  name: z.array(z.string()).optional(),
+  summary: z.array(z.string()).optional(),
+  category: z.array(z.string()).optional(),
+  photo: z.array(photo).optional(),
+  "bookmark-of": z.tuple([publicUrl]).optional(),
+  "in-reply-to": z.tuple([publicUrl]).optional(),
+  content: z.array(z.union([z.string(), z.object({ html: z.string() })])).optional(),
+});
+
+const sections = {
+  articles: "article",
+  notes: "note",
+  photos: "photo",
+  bookmarks: "bookmark",
+  replies: "reply",
+} as const;
+const postSchema = postProperties.extend({ kind: z.enum(sections) });
+export type MicropubPost = z.infer<typeof postSchema>;
+
+function postKind(properties: z.infer<typeof postProperties>): MicropubPost["kind"] {
+  const canonical = new URL(properties.url[0]);
+  const segments = canonical.pathname.split("/");
+  const encodedSlug = segments.at(-2);
+  for (const [section, kind] of Object.entries(sections)) {
+    if (
+      segments.at(-1) === "" &&
+      segments.at(-3) === section &&
+      encodedSlug &&
+      decodeURIComponent(encodedSlug) === properties["mp-slug"][0]
+    )
+      return kind;
+  }
+  throw new Error("Micropub CMS returned a canonical URL inconsistent with the post type or slug.");
+}
+
+const pageSchema = z.object({
+  items: z.array(z.object({ type: z.tuple([z.literal("h-entry")]), properties: postProperties })),
+  paging: z.object({
+    limit: z.int().positive(),
+    offset: z.int().nonnegative(),
+    total: z.int().nonnegative(),
+    hasMore: z.boolean(),
+  }),
+});
+
+function required(name: string, value: string | undefined): string {
+  const setting = value?.trim();
+  if (!setting) throw new Error(`${name} is required to load Micropub CMS posts.`);
+  return setting;
+}
+
+function configuredUrl(name: string, value: string): URL {
+  const url = URL.parse(value);
+  if (
+    !url ||
+    !["https:", "http:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error(`${name} must be an HTTP(S) URL without credentials, query, or fragment.`);
+  }
+  if (
+    name === "MPCMS_URL" &&
+    url.protocol === "http:" &&
+    !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+  ) {
+    throw new Error("MPCMS_URL must use HTTPS unless it points to localhost, 127.0.0.1, or [::1].");
+  }
+  return url;
+}
+
+export function micropubLoader(): Loader & { schema: typeof postSchema } {
+  return {
+    name: "@luther-io/astro-micropub-loader",
+    schema: postSchema,
+    async load({ store, parseData, generateDigest, renderMarkdown }) {
+      const endpoint = configuredUrl(
+        "MPCMS_URL",
+        required("MPCMS_URL", import.meta.env.MPCMS_URL ?? process.env.MPCMS_URL),
+      );
+      const site = configuredUrl(
+        "MPCMS_SITE",
+        required("MPCMS_SITE", import.meta.env.MPCMS_SITE ?? process.env.MPCMS_SITE),
+      );
+      const token = required("MPCMS_TOKEN", import.meta.env.MPCMS_TOKEN ?? process.env.MPCMS_TOKEN);
+      endpoint.pathname = `${endpoint.pathname.replace(/\/$/, "")}/micropub`;
+
+      async function query(params: Record<string, string>): Promise<unknown> {
+        const url = new URL(endpoint);
+        url.search = new URLSearchParams(params).toString();
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+          redirect: "error",
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!response.ok)
+          throw new Error(`Micropub CMS ${params.q} query failed (HTTP ${response.status}).`);
+        try {
+          return await response.json();
+        } catch {
+          throw new Error(`Micropub CMS ${params.q} query returned invalid JSON.`);
+        }
+      }
+
+      const config = configSchema.safeParse(await query({ q: "config" }));
+      if (!config.success) throw new Error("Micropub CMS returned invalid destination data.");
+      const destination = config.data.destination.find(
+        ({ uid }) => new URL(uid).href.replace(/\/$/, "") === site.href.replace(/\/$/, ""),
+      );
+      if (!destination)
+        throw new Error("MPCMS_SITE is not a destination available to MPCMS_TOKEN.");
+
+      const destinationUid = destination.uid;
+      async function readPage(offset: number): Promise<z.infer<typeof pageSchema>> {
+        const page = pageSchema.safeParse(
+          await query({
+            q: "source",
+            "mp-destination": destinationUid,
+            "post-status": "published",
+            limit: "100",
+            offset: String(offset),
+          }),
+        );
+        if (!page.success) throw new Error("Micropub CMS returned an invalid published-post page.");
+        return page.data;
+      }
+
+      const posts = new Map<string, Parameters<typeof store.set>[0]>();
+      const priorPages: { offset: number; digest: string }[] = [];
+      let total: number | undefined;
+      do {
+        const offset = posts.size;
+        const page = await readPage(offset);
+        const { items, paging } = page;
+        total ??= paging.total;
+        const end = offset + items.length;
+        const expectMore = end < total;
+        if (
+          paging.offset !== offset ||
+          paging.total !== total ||
+          items.length > paging.limit ||
+          end > total ||
+          paging.hasMore !== expectMore ||
+          (paging.hasMore && !items.length)
+        ) {
+          throw new Error("Micropub CMS returned inconsistent pagination.");
+        }
+        if (expectMore) priorPages.push({ offset, digest: generateDigest(page) });
+        for (const { properties } of items) {
+          const id = properties.uid[0];
+          if (posts.has(id)) throw new Error("Micropub CMS returned a duplicate post UID.");
+          const kind = postKind(properties);
+          if (
+            (kind === "photo" && !properties.photo?.length) ||
+            (kind === "bookmark" && !properties["bookmark-of"]) ||
+            (kind === "reply" && !properties["in-reply-to"])
+          ) {
+            throw new Error(
+              `Micropub CMS returned a ${kind} post without its required media or target.`,
+            );
+          }
+          const rendered = await renderPostBody(properties.content ?? [], renderMarkdown);
+          const data = await parseData({ id, data: { ...properties, kind } });
+          posts.set(id, { id, data, rendered, digest: generateDigest({ data, rendered }) });
+        }
+      } while (posts.size < total);
+
+      // Offset paging has no snapshot token. Recheck earlier pages after reading the last one
+      // so an edit or same-count replacement across page boundaries fails before publication.
+      for (const { offset, digest } of priorPages.reverse()) {
+        if (generateDigest(await readPage(offset)) !== digest) {
+          throw new Error("Micropub CMS listing changed during pagination; rebuild to retry.");
+        }
+      }
+      store.clear();
+      for (const post of posts.values()) store.set(post);
+    },
+  };
+}

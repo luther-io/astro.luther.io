@@ -19,6 +19,7 @@
     "@astrojs/mdx": "^8.1.2",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
+    "@luther-io/astro-micropub-loader": "workspace:*",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/og": "^1.0.3",
