@@ -27,5 +27,6 @@ pnpm-debug.log*
 .claude/
 docs/plans/*
 docs/design-handoff/
+mpath/
 # Cloudflare Wrangler local state
 .wrangler
