@@ -9,13 +9,13 @@ const items = (await getFeedItems()).filter((item) => item.kind === "article");
 
 const years = new Map<number, FeedItem[]>();
 for (const item of items) {
-  const year = item.date.getFullYear();
+  const year = item.date.getUTCFullYear();
   years.set(year, [...(years.get(year) ?? []), item]);
 }
 const groups = [...years.entries()].sort(([a], [b]) => b - a);
 
 const dayLabel = (date: Date): string =>
-  date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 ---
 
 <BaseLayout
