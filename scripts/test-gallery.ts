@@ -44,6 +44,7 @@ test("gallery controls step through and enlarge the Red Fort frames", async () =
   const text = async () => (await counter.textContent())?.trim();
 
   assert.equal(await text(), await label(1));
+  assert.ok((await hero.getAttribute("alt"))?.trim(), "the main photo has alt text");
   const first = await hero.getAttribute("src");
 
   await thumbs.nth(1).click();
@@ -62,6 +63,10 @@ test("gallery controls step through and enlarge the Red Fort frames", async () =
   assert.equal(await text(), await label(count), "arrow keys wrap around");
   await page.keyboard.press("ArrowRight");
   assert.equal(await text(), await label(1));
+
+  await page.locator("footer a").first().focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await text(), await label(1), "arrow keys outside the gallery leave it alone");
 
   await page.locator("[data-gallery-open]").click();
   assert.equal(await dialog.evaluate((d: HTMLDialogElement) => d.open), true);

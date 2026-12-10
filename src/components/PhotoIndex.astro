@@ -28,6 +28,7 @@ const stacked = rest.slice(0, 2);
 const grid = rest.slice(2);
 
 const caption = (item: FeedItem): string => item.description ?? item.title;
+// Tiles keep only the CMS alt text: the caption heading inside the same link already names it.
 const cover = (item: FeedItem) => item.photos?.[0];
 const countLabel = (item: FeedItem): string =>
     (item.photos?.length ?? 0) > 1 ? ` · ${item.photos!.length} photos` : "";
@@ -53,7 +54,7 @@ const countLabel = (item: FeedItem): string =>
                         {cover(lead) ? (
                             <img
                                 src={cover(lead)!.src}
-                                alt={cover(lead)!.alt || caption(lead)}
+                                alt={cover(lead)!.alt}
                                 loading="eager"
                                 class="block h-[clamp(320px,40vw,465px)] w-full bg-neutral-200 object-cover object-center max-[660px]:h-[300px]"
                             />
@@ -77,7 +78,7 @@ const countLabel = (item: FeedItem): string =>
                             {cover(item) ? (
                                 <img
                                     src={cover(item)!.src}
-                                    alt={cover(item)!.alt || caption(item)}
+                                    alt={cover(item)!.alt}
                                     loading="lazy"
                                     class="block h-[135px] w-full bg-neutral-200 object-cover object-[center_30%]"
                                 />
@@ -105,7 +106,7 @@ const countLabel = (item: FeedItem): string =>
                             {cover(item) ? (
                                 <img
                                     src={cover(item)!.src}
-                                    alt={cover(item)!.alt || caption(item)}
+                                    alt={cover(item)!.alt}
                                     loading="lazy"
                                     class="block h-[200px] w-full bg-neutral-200 object-cover object-[center_30%]"
                                 />
