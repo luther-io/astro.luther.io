@@ -91,8 +91,11 @@ function checkRedirect(
 
     const rule = rules.find(({ pattern }) => pattern.test(path));
     if (!rule) {
-      if (builtUrls.has(path) || builtUrls.has(`${path}/`) || builtUrls.has(`${path}.html`)) {
-        return { target: path };
+      if (builtUrls.has(path) || builtUrls.has(`${path}.html`)) return { target: path };
+      // Cloudflare sends /dir to /dir/, and redirect rules apply again there.
+      if (!path.endsWith("/") && builtUrls.has(`${path}/`)) {
+        path = `${path}/`;
+        continue;
       }
       const error =
         path === url ? "no valid redirect rule" : `redirect destination ${path} is missing`;
