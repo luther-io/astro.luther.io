@@ -268,7 +268,7 @@ Tailwind v4 loaded via the `@tailwindcss/vite` plugin (not PostCSS). Design toke
 loaded** — v4 requires an `@plugin` directive in CSS and `global.css` has none. Prose styling is
 hand-rolled in a `:global(.prose …)` block at the bottom of `src/layouts/ContentLayout.astro`, so
 `prose-*` variant classes elsewhere in the codebase do nothing. Tracked in
-[#133](https://github.com/vidluther/astro.luther.io/issues/133).
+[#133](https://github.com/luther-io/astro.luther.io/issues/133).
 
 ### Astro Component Structure
 
@@ -344,7 +344,7 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 These exist but do nothing. They are documented here so they stop reading as live configuration:
 
 - `tailwind.config.mjs` — Tailwind v4 does not read it, and it uses `require()` in an ESM package so
-  it would throw if anything did. See [#133](https://github.com/vidluther/astro.luther.io/issues/133).
+  it would throw if anything did. See [#133](https://github.com/luther-io/astro.luther.io/issues/133).
 - `yarn.lock` — stale; pnpm is the package manager.
 - `@assets/*` in `tsconfig.json` — points at a directory that doesn't exist.
 - `getEntry` is imported but unused in `src/pages/projects/[id].astro`.
@@ -355,7 +355,7 @@ These exist but do nothing. They are documented here so they stop reading as liv
 
 ### Issue tracker
 
-GitHub Issues on `vidluther/astro.luther.io`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `luther-io/astro.luther.io`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
