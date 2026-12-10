@@ -85,7 +85,16 @@ const isFirstPage = page.currentPage === 1;
                                 {photo.photos?.[0] ? (
                                     <img
                                         src={photo.photos[0].src}
+                                        srcset={photo.photos[0].srcset}
+                                        sizes={
+                                            photo.photos[0].srcset
+                                                ? "(max-width: 768px) calc(100vw - 40px), 520px"
+                                                : undefined
+                                        }
+                                        width={photo.photos[0].width}
+                                        height={photo.photos[0].height}
                                         alt={photo.photos[0].alt}
+                                        decoding="async"
                                         class="block h-[180px] w-full object-cover object-[center_40%]"
                                     />
                                 ) : null}

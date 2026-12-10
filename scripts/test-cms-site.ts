@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { generatePhotoOgImage } from "../src/lib/og.ts";
+import { formatCaptureLocalWallClock, presentPhotoExif } from "../src/lib/photo-exif.ts";
 import { selectRelatedPosts } from "../src/lib/related-posts.ts";
 import { selectHomeFeatures, streamContext } from "../src/lib/home.ts";
 import type { FeedItem } from "../src/lib/feed.ts";
@@ -271,4 +272,31 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       return true;
     });
   }
+});
+
+test("presentPhotoExif formats camera details and capture-local time while omitting absent fields", () => {
+  assert.deepEqual(
+    presentPhotoExif({
+      make: "Canon",
+      model: "Canon EOS R5",
+      lens: "RF50mm F1.2 L USM",
+      focalLengthMm: 50,
+      aperture: 1.8,
+      shutterSpeed: "1/500",
+      iso: 160,
+      capturedAt: "2026-11-15T09:05:00",
+      tzOffset: "+05:30",
+    }),
+    {
+      camera: "Canon EOS R5 · RF50mm F1.2 L USM",
+      settings: "50 mm · ƒ/1.8 · 1/500 s · ISO 160",
+      capturedDisplay: "15 Nov 2026, 09:05",
+    },
+  );
+  assert.equal(
+    formatCaptureLocalWallClock("2026-11-15T17:30:00", undefined),
+    "15 Nov 2026, 17:30 (camera time)",
+  );
+  assert.equal(presentPhotoExif({}), undefined);
+  assert.equal(presentPhotoExif(null), undefined);
 });

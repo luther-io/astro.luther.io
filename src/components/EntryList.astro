@@ -181,7 +181,7 @@ const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: 
                                                         class="block w-16 h-16 xs:w-20 xs:h-20 aspect-square overflow-clip border border-neutral-300 bg-surface flex-none transition-colors group-hover:border-ink"
                                                     >
                                                         <img
-                                                            src={photo.src}
+                                                            src={photo.thumbSrc ?? photo.src}
                                                             alt=""
                                                             width="80"
                                                             height="80"
