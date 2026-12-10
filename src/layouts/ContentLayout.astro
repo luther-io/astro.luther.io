@@ -12,7 +12,7 @@ interface Props {
     tags?: string[];
     publishDate?: Date;
     image?: string;
-    schemaType?: "BlogPosting" | "CreativeWork";
+    schemaType?: "BlogPosting" | "CreativeWork" | "ProfilePage";
     backHref?: string;
     backLabel?: string;
     primaryHref?: string;
@@ -66,7 +66,26 @@ const autoKicker = publishDate
           }`
     : undefined;
 
-const jsonLd = {
+const site = Astro.site?.href ?? "https://luther.io/";
+// The About page describes the site's author, so its main entity is the Person
+// that StructuredData.astro declares site-wide (same @id).
+const profileLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    name: title,
+    description,
+    url: pageUrl,
+    ...(image && { image }),
+    mainEntity: {
+        "@type": "Person",
+        "@id": new URL("#person", site).href,
+        name: "Vidyut Luther",
+        alternateName: ["Vid Luther", "Vid"],
+        url: site,
+    },
+};
+
+const articleLd = {
     "@context": "https://schema.org",
     "@type": schemaType,
     headline: title,
@@ -86,6 +105,8 @@ const jsonLd = {
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
 };
 
+const jsonLd = schemaType === "ProfilePage" ? profileLd : articleLd;
+
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const h2Count = headings.filter((h) => h.depth === 2).length;
 const showToc = articlePage ? h2Count >= 3 : tocHeadings.length > 0;
@@ -98,7 +119,7 @@ const showDescription = heading && description && !Astro.slots.has("header-body"
     image={image}
     description={description}
     url={pageUrl}
-    type="article"
+    type={schemaType === "ProfilePage" ? "profile" : "article"}
     jsonLd={jsonLd}
 >
     <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">

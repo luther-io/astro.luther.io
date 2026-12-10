@@ -16,6 +16,7 @@ const website = {
     "Personal site of Vid Luther (Vidyut Luther) — long-form technical articles, notes, and side projects.",
   author: {
     "@type": "Person",
+    "@id": new URL("#person", site).href,
     name: "Vidyut Luther",
     alternateName: ["Vid Luther", "Vid"],
     url: aboutUrl,
@@ -25,6 +26,7 @@ const website = {
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": new URL("#person", site).href,
   name: "Vidyut Luther",
   alternateName: ["Vid Luther", "Vid"],
   url: site,
