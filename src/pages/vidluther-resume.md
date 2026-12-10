@@ -1,5 +1,5 @@
 ---
-layout: ../layouts/BaseLayout.astro
+layout: ../layouts/ResumeLayout.astro
 margin-left: 2cm
 margin-right: 2cm
 margin-top: 1cm

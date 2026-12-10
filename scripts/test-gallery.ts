@@ -2,42 +2,30 @@
 //
 //   node --test scripts/test-gallery.ts
 //
-// It serves ./dist through `astro preview` (unless one is already running) and
-// drives the Red Fort gallery, the ISA's four-photo test case.
+// It serves ./dist on a private preview port and drives the Red Fort gallery,
+// the ISA's four-photo test case.
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
 import { after, before, test } from "node:test";
+import { preview } from "astro";
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
 
-const base = "http://localhost:4321";
+let base: string;
 let browser: Browser;
-let startedServer = false;
-
-async function reachable(): Promise<boolean> {
-  try {
-    return (await fetch(base)).ok;
-  } catch {
-    return false;
-  }
-}
+let server: Awaited<ReturnType<typeof preview>> | undefined;
 
 before(async () => {
-  if (!(await reachable())) {
-    spawn("pnpm", ["exec", "astro", "preview", "--port", "4321"], { stdio: "ignore" });
-    startedServer = true;
-    const deadline = Date.now() + 30_000;
-    while (!(await reachable())) {
-      if (Date.now() > deadline) throw new Error(`astro preview did not start at ${base}`);
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-  }
+  server = await preview({ server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
+  base = `http://127.0.0.1:${server.port}`;
   browser = await chromium.launch();
 });
 
 after(async () => {
-  await browser?.close();
-  if (startedServer) spawnSync("pnpm", ["exec", "astro", "preview", "stop"], { stdio: "ignore" });
+  try {
+    await browser?.close();
+  } finally {
+    await server?.stop();
+  }
 });
 
 test("gallery controls step through and enlarge the Red Fort frames", async () => {

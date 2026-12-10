@@ -13,7 +13,7 @@ export function GET({ props }: { props: { entry: CmsEntry } }): Promise<Response
   };
   if (post.photos.length && props.entry.data.kind === "photo") {
     return photoOgImageResponse({
-      title: post.authoredTitle ?? post.summary ?? post.description,
+      title: post.authoredTitle || post.description,
       description: `${post.photos.length === 1 ? "1 photo" : `${post.photos.length} photos`} · ${post.displayDate}`,
       category: post.label,
       photos: post.photos.map(({ src }) => src),

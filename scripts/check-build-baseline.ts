@@ -17,6 +17,10 @@ const BASELINE = join(import.meta.dirname, "baseline", "site-baseline.json");
 
 type FeedEntry = { sha256: string; items: string[] };
 type Baseline = { urls: string[]; feeds: Record<string, FeedEntry> };
+type RedirectRule = { pattern: RegExp; destination: string; status: string };
+
+const redirectStatuses = new Set(["301", "302", "303", "307", "308"]);
+const site = new URL(process.env.SITE_URL ?? "https://luther.io");
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -44,16 +48,70 @@ export function toUrl(file: string): string | null {
   return `/${file}`;
 }
 
-export function parseRedirectRules(text: string): RegExp[] {
-  return text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line) => {
-      const from = line.split(/\s+/)[0];
-      const pattern = from.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
-      return new RegExp(`^${pattern}$`);
-    });
+function parseRedirectRules(text: string): RedirectRule[] {
+  const rules: RedirectRule[] = [];
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const [source, destination, status = "302", extra] = line.split(/\s+/);
+    if (!source.startsWith("/") || /[?#]/.test(source) || !destination || extra) continue;
+    if (!redirectStatuses.has(status) && status !== "200") continue;
+    if (!/^(?:\/(?!\/)|https?:\/\/)/i.test(destination)) continue;
+
+    const parts = source.split(/(\*|:[A-Za-z]\w*)/);
+    const names = parts
+      .filter((_, index) => index % 2 === 1)
+      .map((part) => (part === "*" ? "splat" : part.slice(1)));
+    if (new Set(names).size !== names.length) continue;
+    if ([...destination.matchAll(/:([A-Za-z]\w*)/g)].some(([, name]) => !names.includes(name))) {
+      continue;
+    }
+    const pattern = parts
+      .map((part, index) => {
+        if (index % 2 === 0) return RegExp.escape(part);
+        if (part === "*") return "(?<splat>.*)";
+        return `(?<${part.slice(1)}>[^/]+)`;
+      })
+      .join("");
+    rules.push({ pattern: new RegExp(`^${pattern}$`), destination, status });
+  }
+  return rules;
+}
+
+function checkRedirect(
+  url: string,
+  rules: RedirectRule[],
+  builtUrls: Set<string>,
+): { target: string } | { error: string } {
+  const visited = new Set<string>();
+  let path = url;
+  for (let hops = 0; hops <= 20; hops++) {
+    if (visited.has(path)) return { error: `redirect loop at ${path}` };
+    visited.add(path);
+
+    const rule = rules.find(({ pattern }) => pattern.test(path));
+    if (!rule) {
+      if (builtUrls.has(path) || builtUrls.has(`${path}/`) || builtUrls.has(`${path}.html`)) {
+        return { target: path };
+      }
+      const error =
+        path === url ? "no valid redirect rule" : `redirect destination ${path} is missing`;
+      return { error };
+    }
+    if (!redirectStatuses.has(rule.status))
+      return { error: `${path} uses proxy status ${rule.status}` };
+
+    const captures = rule.pattern.exec(path)?.groups;
+    const destination = rule.destination.replace(
+      /:([A-Za-z]\w*)/g,
+      (_, name: string) => captures?.[name] ?? "",
+    );
+    const target = URL.parse(destination, site);
+    if (!target) return { error: `invalid redirect destination ${destination}` };
+    if (target.host !== site.host) return { target: target.href };
+    path = target.pathname;
+  }
+  return { error: "redirect chain exceeds 20 hops" };
 }
 
 export function feedItems(url: string, text: string): string[] {
@@ -124,11 +182,11 @@ if (update) {
 
   for (const url of baseline.urls) {
     if (currentSet.has(url)) continue;
-    const rule = redirects.find((regex) => regex.test(url));
-    if (rule) {
-      console.log(`redirected: ${url} (${rule.source})`);
+    const result = checkRedirect(url, redirects, currentSet);
+    if ("target" in result) {
+      console.log(`redirected: ${url} → ${result.target}`);
     } else {
-      failures.push(`missing URL without a redirect: ${url}`);
+      failures.push(`missing URL without a working redirect: ${url} (${result.error})`);
     }
   }
 

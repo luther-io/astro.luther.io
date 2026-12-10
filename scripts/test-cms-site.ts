@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import sharp from "sharp";
+import { generatePhotoOgImage } from "../src/lib/og.ts";
 import { selectRelatedPosts } from "../src/lib/related-posts.ts";
 import { selectHomeFeatures, streamContext } from "../src/lib/home.ts";
 import type { FeedItem } from "../src/lib/feed.ts";
@@ -75,8 +76,12 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const cases = [
     { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
     { section: "notes", title: "Note · 8 Dec 2026", props: {} },
-    { section: "photos", title: "Photo · 8 Dec 2026", props: {} },
-    { section: "photos", title: "2 photos · 8 Dec 2026", props: {} },
+    { section: "photos", title: "Photo · 8 Dec 2026", props: { name: [" "], summary: [" "] } },
+    {
+      section: "photos",
+      title: "Red Fort",
+      props: { name: ["Red Fort"], summary: ["Evening light"] },
+    },
     { section: "bookmarks", title: `Bookmarked ${target}`, props: { "bookmark-of": [target] } },
     { section: "replies", title: `Regarding ${target}`, props: { "in-reply-to": [target] } },
     ...Array.from({ length: 10 }, () => ({
@@ -197,7 +202,20 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     if (section === "replies" || section === "bookmarks")
       assert.ok(html.includes(`href="${target}"`));
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
-    if (section === "photos") assert.equal(html.split('alt="Test photo"').length - 1, 2);
+    if (section === "photos") {
+      assert.equal(html.split('alt="Test photo"').length - 1, 2);
+      if (index === 2) {
+        const expectedCard = await generatePhotoOgImage({
+          title: "A rendered body.",
+          description: "1 photo · 8 Dec 2026",
+          category: "Photo",
+          photos: [`${endpoint}/image.png`],
+        });
+        assert.ok((await readFile(join(output, path, "og.png"))).equals(expectedCard), path);
+      } else {
+        assert.match(html, /<p[^>]*>\s*Evening light\s*<\/p>/);
+      }
+    }
   }
   const homeHtml = await readFile(join(output, "index.html"), "utf8");
   assert.match(homeHtml, /Hi, I’m Vid Luther/);

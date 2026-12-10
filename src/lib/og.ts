@@ -387,14 +387,14 @@ function fetchDecodedPhoto(url: string): Promise<DecodedPhoto | null> {
   return pending;
 }
 
-/** Dark top-to-bottom wash from the handoff, so white type survives any cover. */
+/** Keep the lightest part of the wash dark enough for small text on bright covers. */
 function coverGradient(): Buffer {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}">
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#000" stop-opacity="0.69"/>
-          <stop offset="0.44" stop-color="#000" stop-opacity="0"/>
+          <stop offset="0.44" stop-color="#000" stop-opacity="0.60"/>
           <stop offset="1" stop-color="#000" stop-opacity="0.87"/>
         </linearGradient>
       </defs>
