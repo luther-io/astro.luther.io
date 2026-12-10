@@ -82,8 +82,10 @@ Tooling in force — do not introduce alternatives without asking:
 ### Error Handling
 
 - Provide fallbacks for optional fields; prefer `?.` and `??` over manual null checks.
-- Wrap async data fetches (external RSS, Micro.blog API) in `try/catch` with a `console.error`
-  fallback — these run at build time, and an unhandled throw fails the whole build.
+- Content loaders (Micro.blog bookshelves, the Micropub CMS) must let fetch and validation errors
+  throw, so the build fails instead of publishing empty or partial data.
+- Wrap optional build-time fetches (such as OG card photos) in `try/catch` with a `console.error`
+  fallback — an unhandled throw there fails the whole build for something non-essential.
 
 ---
 
