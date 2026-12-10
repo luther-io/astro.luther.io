@@ -30,3 +30,6 @@ docs/design-handoff/
 mpath/
 # Cloudflare Wrangler local state
 .wrangler
+
+# playwright screenshots
+screenshots/

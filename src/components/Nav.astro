@@ -1,88 +1,30 @@
 ---
 import { textLinks } from "../shared/links.js";
-
-const isRss = (href: string) => href === "/rss.xml";
 ---
 
-<header class="sticky top-0 z-50">
+<header
+    class="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-[clamp(20px,6vw,72px)] py-[22px]"
+>
+    <a
+        href="/"
+        class="whitespace-nowrap no-underline font-body font-[770] text-[24px] leading-none tracking-[-0.075em] text-ink"
+    >
+        luther<span class="text-accent">.</span>io
+    </a>
+
     <nav
-        class="flex items-center border-b-2 border-divider bg-bg py-4 gap-4 px-5 md:gap-8 xs:px-8"
+        class="flex flex-wrap items-center gap-x-[clamp(10px,3vw,30px)] gap-y-1 text-[13px] font-[650] max-md:text-[12px]"
         aria-label="Primary"
     >
-        <a
-            href="/"
-            class="mr-auto whitespace-nowrap no-underline font-heading font-extrabold text-base tracking-[-0.01em] text-ink"
-        >
-            luther.io
-        </a>
-
-        <div class="hidden md:flex items-center gap-4 md:gap-8">
-            {
-                textLinks.map(({ label, href, external }) => (
-                    <a
-                        href={href}
-                        target={external ? "_blank" : undefined}
-                        rel={external ? "noopener" : undefined}
-                        class:list={[
-                            "text-xs uppercase tracking-[0.14em] whitespace-nowrap no-underline hover:text-accent",
-                            isRss(href) ? "text-accent-700" : "text-ink",
-                        ]}
-                    >
-                        {label}
-                    </a>
-                ))
-            }
-        </div>
-
-        <button
-            id="menu-toggle"
-            type="button"
-            class="md:hidden flex items-center gap-2 bg-transparent border-0 cursor-pointer py-2 px-0 font-heading font-extrabold text-xs uppercase tracking-[0.14em] text-ink"
-            aria-controls="mobile-menu"
-            aria-expanded="false"
-        >
-            <span class="flex flex-col gap-1">
-                <span class="block w-[18px] h-[2px] bg-ink"></span>
-                <span class="block w-[18px] h-[2px] bg-ink"></span>
-                <span class="block w-[18px] h-[2px] bg-ink"></span>
-            </span>
-            <span id="menu-label">Menu</span>
-        </button>
-    </nav>
-
-    <div
-        id="mobile-menu"
-        class="hidden md:hidden flex flex-col bg-bg border-b-2 border-divider"
-    >
         {
-            textLinks.map(({ label, href, external }) => (
+            textLinks.map(({ label, href }) => (
                 <a
                     href={href}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noopener" : undefined}
-                    class:list={[
-                        "text-[13px] uppercase tracking-[0.14em] no-underline p-4 border-b border-neutral-300 last:border-b-0",
-                        isRss(href) ? "text-accent-700" : "text-ink",
-                    ]}
+                    class="whitespace-nowrap text-ink no-underline hover:text-accent"
                 >
                     {label}
                 </a>
             ))
         }
-    </div>
+    </nav>
 </header>
-
-<script>
-    const menuToggle = document.getElementById("menu-toggle");
-    const mobileMenu = document.getElementById("mobile-menu");
-    const menuLabel = document.getElementById("menu-label");
-
-    if (menuToggle && mobileMenu) {
-        menuToggle.addEventListener("click", () => {
-            const expanded = menuToggle.getAttribute("aria-expanded") === "true";
-            menuToggle.setAttribute("aria-expanded", (!expanded).toString());
-            mobileMenu.classList.toggle("hidden");
-            if (menuLabel) menuLabel.textContent = expanded ? "Menu" : "Close";
-        });
-    }
-</script>

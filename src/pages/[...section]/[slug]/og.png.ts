@@ -12,9 +12,18 @@ export function GET({ props }: { props: { entry: CmsEntry } }): Promise<Response
     category: `${post.label} · ${post.displayDate}`,
   };
   if (post.photos.length && props.entry.data.kind === "photo") {
-    return photoOgImageResponse({ ...card, photos: post.photos.map(({ src }) => src) });
+    return photoOgImageResponse({
+      title: post.authoredTitle ?? post.summary ?? post.description,
+      description: `${post.photos.length === 1 ? "1 photo" : `${post.photos.length} photos`} · ${post.displayDate}`,
+      category: post.label,
+      photos: post.photos.map(({ src }) => src),
+    });
   }
   if (post.target)
-    return linkOgImageResponse({ ...card, sourceDomain: new URL(post.target).hostname });
-  return ogImageResponse(card);
+    return linkOgImageResponse({
+      ...card,
+      sourceDomain: new URL(post.target).hostname,
+      kind: props.entry.data.kind === "bookmark" ? "bookmark" : "reply",
+    });
+  return ogImageResponse({ ...card, tone: "notes" });
 }

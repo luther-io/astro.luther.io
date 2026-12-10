@@ -35,12 +35,8 @@ const resolvedImageAlt = imageAlt ?? resolvedOgTitle;
 
 <meta charset="UTF-8" />
 {noindex && <meta name="robots" content="noindex, follow" />}
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap"
-  rel="stylesheet"
-/>
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="canonical" href={url} />
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 <!-- OpenGraph Magic  -->

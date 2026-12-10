@@ -14,6 +14,7 @@ export function GET({ props }: Props): Promise<Response> {
     description: post.data.description,
     category: `Project · ${formatDate(post.data.publishDate)}`,
     titleSize: 56,
+    tone: "article",
   });
 }
 

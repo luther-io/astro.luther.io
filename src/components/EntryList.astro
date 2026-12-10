@@ -2,12 +2,15 @@
 import type { Page } from "astro";
 import type { FeedItem } from "../lib/feed";
 import { formatDate } from "../lib/content-utils";
+import { streamContext } from "../lib/home";
 import type { ArchiveKind } from "../shared/sections";
 import { home, archives } from "../shared/sections";
 
 interface Props {
   feed: "all" | ArchiveKind;
   page: Page<FeedItem>;
+  /** "home" renders the Latest stream of the redesign; "archive" keeps the section list. */
+  variant?: "home" | "archive";
 }
 
 // Section paths end in "/". Every URL ends in "/" — the site's canonical form
@@ -15,7 +18,8 @@ interface Props {
 // added here — Astro's page.url.* is not used.
 const hrefFor = (path: string, n: number): string => (n === 1 ? path : `${path}${n}/`);
 
-const { feed, page } = Astro.props;
+const { feed, page, variant = "archive" } = Astro.props;
+const isHome = variant === "home";
 
 const section = feed === "all" ? home : archives[feed];
 
@@ -38,27 +42,74 @@ const rangeLabel = isEmpty
   : `${page.start + 1}–${page.end + 1} of ${page.total} entries`;
 const pageLabel = `Page ${page.currentPage} of ${page.lastPage}`;
 const MAX_FEED_THUMBS = 4;
+const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: "Bookmark", reply: "Reply" } as const;
 ---
 
 <section>
-    <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
-        <nav aria-label="Writing archives" class="mb-6 flex flex-wrap gap-x-5 gap-y-2">
-            {[{path: home.path, heading: "All"}, ...Object.values(archives)].map((archive) => (
-                <a href={archive.path} aria-current={archive.path === section.path ? "location" : undefined}
-                   class:list={["text-sm hover:text-accent-700", archive.path === section.path && "font-bold underline"]}>
-                    {archive.heading}
-                </a>
-            ))}
-        </nav>
-        <p class="m-0 mb-6 text-xs tracking-[0.1em] uppercase text-muted">
-            {rangeLabel}
-        </p>
+    <div
+        class:list={[
+            "pt-10 pb-[88px]",
+            isHome ? "w-full" : "mx-auto max-w-[980px] px-5 xs:px-8",
+        ]}
+    >
+        {
+            !isHome ? (
+                <>
+                    <nav aria-label="Writing archives" class="mb-6 flex flex-wrap gap-x-5 gap-y-2">
+                        {[{path: home.path, heading: "All"}, ...Object.values(archives)].map((archive) => (
+                            <a href={archive.path} aria-current={archive.path === section.path ? "location" : undefined}
+                               class:list={["text-sm hover:text-accent-700", archive.path === section.path && "font-bold underline"]}>
+                                {archive.heading}
+                            </a>
+                        ))}
+                    </nav>
+                    <p class="m-0 mb-6 text-xs tracking-[0.1em] uppercase text-muted">
+                        {rangeLabel}
+                    </p>
+                </>
+            ) : null
+        }
 
         {
             isEmpty ? (
                 <p class="m-0 text-[15px] leading-[1.6] text-muted">
                     Nothing here yet — check back soon.
                 </p>
+            ) : isHome ? (
+                <ol class="m-0 list-none p-0">
+                    {page.data.map((item) => {
+                        const context = streamContext(item);
+                        return (
+                            <li class="border-t border-[#e3e6eb]">
+                                <a
+                                    href={item.href}
+                                    class="grid grid-cols-[115px_1fr_auto] items-baseline gap-3 py-[13px] no-underline hover:text-[#264bc6] max-[650px]:grid-cols-[92px_1fr]"
+                                >
+                                    <time
+                                        datetime={item.date.toISOString()}
+                                        class="text-[13px] text-[#525b69]"
+                                    >
+                                        {formatDate(item.date)}
+                                    </time>
+                                    <span class="min-w-0">
+                                        <span class="block">{item.title}</span>
+                                        {context ? (
+                                            <span
+                                                class="mt-[3px] block text-[13px] text-muted"
+                                                data-context={item.kind}
+                                            >
+                                                {context}
+                                            </span>
+                                        ) : null}
+                                    </span>
+                                    <small class="justify-self-start rounded-md border border-[#e3e7ef] bg-[#f7f8fb] px-[7px] py-1 text-[12px] text-[#4c5669] max-[650px]:col-start-2">
+                                        {kindLabel[item.kind]}
+                                    </small>
+                                </a>
+                            </li>
+                        );
+                    })}
+                </ol>
             ) : (
                 <ol class="list-none m-0 p-0">
                     {page.data.map((item, idx) => {

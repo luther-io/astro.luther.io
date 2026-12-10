@@ -1,6 +1,12 @@
 #astro-luther-io.pages.dev/* luther.io/:splat 301
 #astro-luther-io.pages.dev luther.io/ 301
 
+/astrowp/* /projects/ 301
+/projects/astrowp/* /projects/ 301
+
+/articles/2/ /articles/ 301
+/articles/3/ /articles/ 301
+
 /markdown-resume* /projects/markdown-resume 301
 
 /pi-hole/getting-past-anti-adblockers* /articles/getting-past-adblocker-blockers/ 301

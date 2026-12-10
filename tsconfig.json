@@ -6,6 +6,7 @@
     "lib": ["es2022"],
     "target": "es2019",
     "isolatedModules": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "sourceMap": true,
     "esModuleInterop": true,

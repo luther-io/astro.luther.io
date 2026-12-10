@@ -1,65 +1,95 @@
 @import "tailwindcss";
 
+/* Self-hosted latin subsets. Each family ships one variable-weight file. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/source-serif-4-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/source-serif-4-latin-italic.woff2") format("woff2");
+}
+
 @theme {
   --breakpoint-xs: 520px;
   --breakpoint-md: 760px;
 
-  --font-display: "Archivo", system-ui, sans-serif;
+  /* 2027 redesign: serif editorial headings, sans navigation and metadata. */
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-body: "Archivo", system-ui, sans-serif;
   --font-accent: "Archivo", system-ui, sans-serif;
-  --font-heading: "Archivo", system-ui, sans-serif;
 
-  --color-bg: #f3f2f2;
-  --color-surface: #eae9e9;
-  --color-ink: #201e1d;
-  --color-accent: #ec3013;
-  --color-accent-100: #fff2ef;
-  --color-accent-200: #ffe0d9;
-  --color-accent-300: #ffc4b8;
-  --color-accent-400: #ff9783;
-  --color-accent-500: #ff563c;
-  --color-accent-600: #dd2b0f;
-  --color-accent-700: #ae1800;
-  --color-accent-800: #7c1405;
-  --color-accent-900: #4d170e;
+  --color-bg: #ffffff;
+  --color-surface: #f7f8fb;
+  --color-ink: #20232c;
+  --color-accent: #294bc0;
+  --color-accent-100: #eef1fb;
+  --color-accent-200: #dde3f7;
+  --color-accent-300: #b9c5ee;
+  --color-accent-400: #8fa2e2;
+  --color-accent-500: #647ed6;
+  --color-accent-600: #3f5bc8;
+  --color-accent-700: #294bc0;
+  --color-accent-800: #1f3a99;
+  --color-accent-900: #17348e;
 
-  --color-neutral-100: #f8f4f4;
-  --color-neutral-200: #eae7e7;
-  --color-neutral-300: #d7d3d3;
-  --color-neutral-400: #bab6b6;
-  --color-neutral-500: #9b9797;
-  --color-neutral-600: #7d7979;
-  --color-neutral-700: #605d5d;
-  --color-neutral-800: #444141;
-  --color-neutral-900: #2d2b2b;
+  --color-neutral-100: #f7f8fb;
+  --color-neutral-200: #eef0f5;
+  --color-neutral-300: #e1e5ed;
+  --color-neutral-400: #c9cfdc;
+  --color-neutral-500: #a8b0c0;
+  --color-neutral-600: #7c8598;
+  --color-neutral-700: #505763;
+  --color-neutral-800: #353b47;
+  --color-neutral-900: #20232c;
 
-  --color-divider: color-mix(in srgb, #201e1d 40%, transparent);
-  --color-muted: color-mix(in srgb, #201e1d 55%, transparent);
-
-  /* Legacy aliases — keep the untouched /astrowp demo pages working */
-  --color-text: #201e1d;
-  --color-surface-raised: #eae7e7;
-  --color-border-subtle: #d7d3d3;
-  --color-accent-hover: #dd2b0f;
-  --color-tag-bg: #eae7e7;
+  --color-divider: #e1e5ed;
+  --color-muted: #505763;
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: 5px;
 }
 
 /* Selection */
 ::selection {
-  background-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
   color: var(--color-ink);
 }
 
@@ -71,11 +101,11 @@ body {
   background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #bab6b6;
+  background: var(--color-neutral-400);
   border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9b9797;
+  background: var(--color-neutral-500);
 }
 
 /* Buttons */
@@ -87,25 +117,25 @@ body {
     gap: 6px;
     cursor: pointer;
     text-decoration: none;
-    font-family: var(--font-heading);
-    font-weight: 800;
+    font-family: var(--font-accent);
+    font-weight: 600;
     font-size: 14px;
     line-height: 1.2;
     color: var(--color-ink);
     background: transparent;
     border: 1px solid transparent;
     padding: 8px 14.4px;
-    border-radius: 0;
+    border-radius: 6px;
   }
   .btn-primary {
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: #ffffff;
   }
   .btn-primary:hover {
-    background: var(--color-accent-600);
+    background: var(--color-accent-800);
   }
   .btn-primary:active {
-    background: var(--color-accent-700);
+    background: var(--color-accent-900);
   }
   .btn-secondary {
     border-color: var(--color-divider);
@@ -122,7 +152,7 @@ body {
     font-size: 11px;
     letter-spacing: 0.02em;
     padding: 3px 10px;
-    border-radius: 0;
+    border-radius: 4px;
   }
   .tag-neutral {
     background: var(--color-neutral-100);

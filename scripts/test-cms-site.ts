@@ -9,7 +9,44 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { selectRelatedPosts } from "../src/lib/related-posts.ts";
+import { selectHomeFeatures, streamContext } from "../src/lib/home.ts";
 import type { FeedItem } from "../src/lib/feed.ts";
+
+const feedItem = (kind: FeedItem["kind"], overrides: Partial<FeedItem> = {}): FeedItem => ({
+  kind,
+  hasTitle: true,
+  title: `${kind} title`,
+  date: new Date(0),
+  href: `/${kind}/item/`,
+  tags: [],
+  readMinutes: 1,
+  ...overrides,
+});
+
+test("homepage features pick the newest item of each type and omit empty slots", () => {
+  const newest = new Date("2026-12-09");
+  const older = new Date("2026-12-08");
+  const items = [
+    feedItem("note", { date: newest }),
+    feedItem("photo", { date: newest, photos: [{ src: "/cover.jpg", alt: "Cover" }] }),
+    feedItem("article", { date: older }),
+  ];
+  const features = selectHomeFeatures(items);
+  assert.equal(features.article?.kind, "article");
+  assert.equal(features.photo?.kind, "photo");
+  assert.deepEqual(selectHomeFeatures([feedItem("article")]), {
+    article: feedItem("article"),
+    photo: undefined,
+  });
+});
+
+test("stream rows name what a reply answers and where a bookmark points", () => {
+  const reply = feedItem("reply", { referenceDomain: "example.org" });
+  const bookmark = feedItem("bookmark", { referenceDomain: "dbshare.town" });
+  assert.equal(streamContext(reply), "in reply to example.org");
+  assert.equal(streamContext(bookmark), "dbshare.town ↗");
+  assert.equal(streamContext(feedItem("article")), undefined);
+});
 
 test("explicit article choices take precedence and keep the author's order", () => {
   const local = (slug: string, tags: string[]): FeedItem => ({
@@ -47,6 +84,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       title: "Note · 8 Dec 2026",
       props: {},
     })),
+    { section: "articles", title: "Article · 8 Dec 2026", props: {} },
   ];
   const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } })
     .png()
@@ -155,18 +193,20 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       const otherSection = index === 0 ? "photos" : "articles";
       assert.ok(related.includes(`href="/${otherSection}/${slugFor(index)}/"`), path);
     }
-    if (index) assert.ok(!/<h1\b/.test(html), path);
+    if (index && section !== "photos") assert.ok(!/<h1\b/.test(html), path);
     if (section === "replies" || section === "bookmarks")
       assert.ok(html.includes(`href="${target}"`));
-    if (section === "photos")
-      assert.equal(html.split('alt="Test photo"').length - 1, index === 2 ? 1 : 2);
+    // The hero frame and the enlarged dialog both carry the selected photo's alt.
+    if (section === "photos") assert.equal(html.split('alt="Test photo"').length - 1, 2);
   }
+  const homeHtml = await readFile(join(output, "index.html"), "utf8");
+  assert.match(homeHtml, /Hi, I’m Vid Luther/);
+  assert.match(homeHtml, /aria-label="Featured"/);
+  const homePage2 = await readFile(join(output, "2/index.html"), "utf8");
+  assert.match(homePage2, /data-context="reply"/);
+  assert.match(homePage2, /data-context="bookmark"/);
   for (const archive of ["", "articles", "notes", "photos", "bookmarks", "replies"]) {
     const html = await readFile(join(output, archive, "index.html"), "utf8");
-    const nav = html.match(/<nav aria-label="Writing archives"[\s\S]*?<\/nav>/)?.[0] ?? "";
-    for (const href of ["/", "/articles/", "/notes/", "/photos/", "/bookmarks/", "/replies/"]) {
-      assert.ok(nav.includes(`href="${href}"`), `Missing ${href} on /${archive}`);
-    }
     const expected = cases
       .map(({ section }, index) => ({ section, href: `/${section}/${slugFor(index)}/` }))
       .filter(({ section }) => !archive || section === archive)
@@ -174,7 +214,14 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     const pages = [html];
     if (expected.length > 10)
       pages.push(await readFile(join(output, archive, "2/index.html"), "utf8"));
-    const rows = pages.map((page) => page.match(/<ol\b[\s\S]*?<\/ol>/)?.[0] ?? "").join("");
+    const rows =
+      archive === "photos"
+        ? pages.join("")
+        : pages
+            .map((page) =>
+              [...page.matchAll(/<ol\b[\s\S]*?<\/ol>/g)].map((match) => match[0]).join(""),
+            )
+            .join("");
     const urls = [...rows.matchAll(/href="(\/[^"]+\/cms-detail-check-\d+\/)"/g)].map((m) => m[1]);
     assert.deepEqual(
       [...new Set(urls)],
@@ -187,7 +234,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   }
   for (const [slug, owner] of [
     ["linkblog", 'local Article "linkblog"'],
-    ["2", "Articles archive page 2"],
+    ["cms-detail-check-16", 'CMS article "uid-16"'],
   ]) {
     articleSlug = slug;
     await assert.rejects(build, (error: Error) => {

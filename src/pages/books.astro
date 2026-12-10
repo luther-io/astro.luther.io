@@ -18,36 +18,33 @@ const emptyMessages = {
     description={books.description}
     image={absoluteUrl(ogImagePath(books))}
 >
-    <main id="main-content">
-        <section class="bg-surface border-b-2 border-divider">
-            <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
-                <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">{books.kicker}</p>
-                <h1 class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]">{books.heading}</h1>
-                <p class="m-0 text-base max-w-[52ch] text-neutral-700">{books.blurb}</p>
-                {shelves.length > 0 && (
-                    <nav aria-label="Bookshelves" class="flex flex-wrap gap-x-6 gap-y-3 mt-7">
-                        {shelves.map(({ data }) => (
-                            <a href={`#${data.type}`} class="text-xs no-underline text-ink hover:text-accent-700">
-                                {data.title} <span class="ml-1 text-neutral-700 tabular-nums">{data.books.length}</span>
-                            </a>
-                        ))}
-                    </nav>
-                )}
-            </div>
-        </section>
+    <main id="main-content" class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">
+        <div class="border-b border-ink pb-[35px] pt-[55px] max-[660px]:pb-[22px] max-[660px]:pt-[35px]">
+            <h1 class="m-0 font-display text-[clamp(40px,6vw,78px)] font-normal leading-none tracking-[-0.065em]">{books.heading}<span class="text-accent">.</span></h1>
+            <p class="m-0 mt-[10px] max-w-[52ch] text-muted">{books.blurb}</p>
+            {shelves.length > 0 && (
+                <nav aria-label="Bookshelves" class="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[13px]">
+                    {shelves.map(({ data }) => (
+                        <a href={`#${data.type}`} class="text-ink no-underline hover:text-accent">
+                            {data.title} <span class="ml-1 tabular-nums text-muted">{data.books.length}</span>
+                        </a>
+                    ))}
+                </nav>
+            )}
+        </div>
 
-        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
-            {shelves.length === 0 && <p class="text-neutral-700">The bookshelf is empty for now.</p>}
+        <div class="pb-[88px] pt-10">
+            {shelves.length === 0 && <p class="text-muted">The bookshelf is empty for now.</p>}
             {shelves.map(({ data }, index) => (
                 <section id={data.type} aria-labelledby={`heading-${data.type}`} class:list={["shelf", { "mt-12 xs:mt-16": index > 0 }]}>
-                    <div class="flex items-baseline justify-between gap-4 border-b border-divider pb-4 mb-7">
-                        <h2 id={`heading-${data.type}`} class="m-0 font-heading font-extrabold text-2xl tracking-[-0.02em]">{data.title}</h2>
-                        <span class="text-xs text-neutral-700 whitespace-nowrap">{data.books.length} {data.books.length === 1 ? "book" : "books"}</span>
+                    <div class="mb-7 flex items-baseline justify-between gap-4 border-b border-divider pb-4">
+                        <h2 id={`heading-${data.type}`} class="m-0 font-display text-2xl font-normal tracking-[-0.04em]">{data.title}</h2>
+                        <span class="whitespace-nowrap text-xs text-muted">{data.books.length} {data.books.length === 1 ? "book" : "books"}</span>
                     </div>
                     {data.books.length === 0 ? (
-                        <p class="text-neutral-700">{emptyMessages[data.type]}</p>
+                        <p class="text-muted">{emptyMessages[data.type]}</p>
                     ) : (
-                        <ul class="list-none m-0 p-0 book-grid">
+                        <ul class="m-0 list-none p-0 book-grid">
                             {data.books.map((book) => (
                                 <li class="min-w-0"><BookCard book={book} /></li>
                             ))}

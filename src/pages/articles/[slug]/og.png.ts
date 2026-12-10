@@ -13,6 +13,7 @@ export function GET({
     description: post.data.description,
     category: `Article · ${formatDate(post.data.publishDate)} · ${getReadingTime(post.body ?? "")} min read`,
     titleSize: 56,
+    tone: "article",
   });
 }
 

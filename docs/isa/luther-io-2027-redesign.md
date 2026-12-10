@@ -165,4 +165,12 @@ AstroWP removal
 
 ## Status
 
-- ISC-1 … ISC-37 — untested
+Checked 2026-12-09 on the built site (`pnpm run build`), with the URL/feed baseline
+check, Playwright overflow and gallery checks, and `test-cms-site.ts`.
+
+- ISC-1, ISC-2, ISC-4 … ISC-15, ISC-17 … ISC-20, ISC-24, ISC-25, ISC-29 … ISC-36 — passing.
+- ISC-3, ISC-5, ISC-16, ISC-18, ISC-19, ISC-23, ISC-26 … ISC-28 — implemented and
+  checked by hand against the handoff CSS; the rendered MagicPath reference images were
+  not available locally, so the visual comparison could not be done pixel by pixel.
+- ISC-21, ISC-22, ISC-37 — blocked on the CMS sending per-photo EXIF and resized images
+  (GitHub issue #201); the photo panel and `srcset` wait for that shape.

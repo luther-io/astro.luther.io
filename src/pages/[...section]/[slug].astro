@@ -20,7 +20,7 @@ const shared = {
 const { Content, headings } = await render(entry);
 ---
 {entry.data.kind === "photo" ? (
-  <PhotoLayout {...shared} hasTitle={!!post.authoredTitle}
+  <PhotoLayout {...shared} backHref="/photos/" backLabel="All photos" hasTitle={!!post.authoredTitle}
     photos={post.photos} plainText={post.plainText} summary={post.summary} captionHtml={post.bodyHtml}>
     <RelatedPosts slot="after-content" entry={entry} />
   </PhotoLayout>

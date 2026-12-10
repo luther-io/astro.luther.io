@@ -7,5 +7,6 @@ export async function GET(): Promise<Response> {
     title: entry?.data.title ?? "About Vidyut Luther",
     description: entry?.data.description,
     category: "luther.io/about",
+    tone: "book",
   });
 }

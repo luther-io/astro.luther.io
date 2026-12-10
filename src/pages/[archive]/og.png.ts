@@ -20,5 +20,6 @@ export function GET({ props }: { props: { section: Section; count: number } }): 
     description: section.blurb,
     category: section.cardKicker,
     count: { value: count, label: section.countLabel ?? section.heading },
+    tone: "book",
   });
 }

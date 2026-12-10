@@ -15,76 +15,46 @@ const projects = (await getCollection("projects")).sort(
     description={section.description}
     image={absoluteUrl(ogImagePath(section))}
 >
-    <section class="bg-surface border-b-2 border-divider">
-        <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
-            <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
-                {projects.length} projects
-            </p>
+    <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">
+        <div
+            class="flex items-end justify-between gap-5 border-b border-ink pb-[35px] pt-[55px] max-[660px]:block max-[660px]:pb-[22px] max-[660px]:pt-[35px]"
+        >
             <h1
-                class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]"
+                class="m-0 font-display text-[clamp(48px,8vw,104px)] font-normal leading-[0.96] tracking-[-0.075em]"
             >
-                Projects
+                Projects<span class="text-accent">.</span>
             </h1>
-            <p class="m-0 text-base max-w-[52ch] text-muted">
-                {section.blurb}
+            <p class="m-0 pb-[6px] text-muted max-[660px]:mt-3">
+                {projects.length} projects · {section.blurb}
             </p>
         </div>
-    </section>
 
-    <section>
-        <div class="mx-auto max-w-[980px] px-5 xs:px-8 pt-10 pb-[88px]">
-            <ol class="list-none m-0 p-0">
-                {
-                    projects.map((project, idx) => (
-                        <li class="flex gap-[18px] py-6 border-b border-neutral-300">
-                            <span
-                                class="text-[13px] flex-none w-[22px] pt-[3px] tabular-nums text-neutral-400"
-                            >
-                                {idx + 1}
-                            </span>
-                            <div class="flex-1 min-w-0">
-                                <p
-                                    class="m-0 mb-1.5 font-heading font-extrabold text-lg leading-[1.3] max-w-[56ch]"
-                                >
-                                    <a
-                                        href={`/projects/${project.id}/`}
-                                        class="no-underline text-ink hover:text-accent-700"
-                                    >
-                                        {project.data.title}
-                                    </a>
-                                </p>
-                                <div
-                                    class="flex items-baseline gap-3 flex-wrap mb-1.5"
-                                >
-                                    <span class="text-xs text-muted">
-                                        {formatDate(project.data.publishDate)} ·
-                                        {" "}
-                                        {project.data.stack}
-                                    </span>
-                                    {
-                                        project.data.status === "Active" ? (
-                                            <span class="tag tag-accent">
-                                                {project.data.status}
-                                            </span>
-                                        ) : (
-                                            <span
-                                                class="tag tag-neutral border border-neutral-300"
-                                            >
-                                                {project.data.status}
-                                            </span>
-                                        )
-                                    }
-                                </div>
-                                <p
-                                    class="m-0 text-[15px] leading-[1.6] max-w-[72ch] text-pretty text-muted"
-                                >
+        <ol class="m-0 list-none p-0 pb-[44px]">
+            {
+                projects.map((project) => (
+                    <li class="border-b border-divider">
+                        <a
+                            href={`/projects/${project.id}/`}
+                            class="grid grid-cols-[110px_1fr_auto] items-baseline gap-4 py-[23px] no-underline hover:text-accent max-[660px]:grid-cols-[1fr_auto] max-[660px]:gap-x-[10px]"
+                        >
+                            <small class="text-[12px] text-muted max-[660px]:col-start-1">
+                                {formatDate(project.data.publishDate)}
+                            </small>
+                            <div class="min-w-0 max-[660px]:col-start-1 max-[660px]:row-start-2">
+                                <h2 class="m-0 font-display text-[clamp(19px,2.5vw,32px)] font-normal leading-[1.13] tracking-[-0.045em]">
+                                    {project.data.title}
+                                </h2>
+                                <p class="m-0 mt-[6px] max-w-[65ch] text-[14px] text-muted">
                                     {project.data.description}
                                 </p>
                             </div>
-                        </li>
-                    ))
-                }
-            </ol>
-        </div>
-    </section>
+                            <small class="whitespace-nowrap text-right text-[12px] text-muted max-[660px]:col-start-2 max-[660px]:row-start-1">
+                                {project.data.stack}
+                            </small>
+                        </a>
+                    </li>
+                ))
+            }
+        </ol>
+    </div>
 </BaseLayout>

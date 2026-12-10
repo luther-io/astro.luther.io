@@ -1,0 +1,161 @@
+---
+import type { Page } from "astro";
+import type { FeedItem } from "../lib/feed";
+import { formatDate } from "../lib/content-utils";
+import { archives } from "../shared/sections";
+
+interface Props {
+    page: Page<FeedItem>;
+}
+
+const { page } = Astro.props;
+const section = archives.photo;
+
+const hrefFor = (n: number): string => (n === 1 ? section.path : `${section.path}${n}/`);
+const pages = Array.from({ length: page.lastPage }, (_, i) => ({
+    n: i + 1,
+    href: hrefFor(i + 1),
+    current: page.currentPage === i + 1,
+}));
+const prevHref = page.currentPage > 1 ? hrefFor(page.currentPage - 1) : undefined;
+const nextHref = page.currentPage < page.lastPage ? hrefFor(page.currentPage + 1) : undefined;
+
+// The first post on the first page gets the lead tile; the next two fill the
+// column beside it and everything else falls into the grid below.
+const lead = page.currentPage === 1 ? page.data[0] : undefined;
+const rest = lead ? page.data.slice(1) : page.data;
+const stacked = rest.slice(0, 2);
+const grid = rest.slice(2);
+
+const caption = (item: FeedItem): string => item.description ?? item.title;
+const cover = (item: FeedItem) => item.photos?.[0];
+const countLabel = (item: FeedItem): string =>
+    (item.photos?.length ?? 0) > 1 ? ` · ${item.photos!.length} photos` : "";
+---
+
+<section>
+    <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)] pb-[44px]">
+        <div
+            class="flex items-end justify-between gap-5 border-b border-ink pb-[35px] pt-[55px] max-[660px]:block max-[660px]:pb-[22px] max-[660px]:pt-[35px]"
+        >
+            <h1
+                class="m-0 font-display text-[clamp(48px,8vw,104px)] font-normal leading-[0.96] tracking-[-0.075em]"
+            >
+                Photos<span class="text-accent">.</span>
+            </h1>
+            <p class="m-0 pb-[6px] text-muted max-[660px]:mt-3">{section.blurb}</p>
+        </div>
+
+        <div class="grid grid-cols-[1.85fr_1fr] gap-[22px] pt-[22px] max-[660px]:grid-cols-1">
+            {
+                lead ? (
+                    <a href={lead.href} class="block min-w-0">
+                        {cover(lead) ? (
+                            <img
+                                src={cover(lead)!.src}
+                                alt={cover(lead)!.alt || caption(lead)}
+                                loading="eager"
+                                class="block h-[clamp(320px,40vw,465px)] w-full bg-neutral-200 object-cover object-center max-[660px]:h-[300px]"
+                            />
+                        ) : null}
+                        <div class="pt-2.5">
+                            <h2 class="m-0 font-display text-[36px] leading-[1.12] tracking-[-0.04em]">
+                                {caption(lead)}
+                            </h2>
+                            <small class="text-[12px] text-muted">
+                                {formatDate(lead.date)}
+                                {countLabel(lead)}
+                            </small>
+                        </div>
+                    </a>
+                ) : null
+            }
+            <div class="grid content-start gap-[18px] max-[660px]:grid-cols-2">
+                {
+                    stacked.map((item) => (
+                        <a href={item.href} class="block min-w-0">
+                            {cover(item) ? (
+                                <img
+                                    src={cover(item)!.src}
+                                    alt={cover(item)!.alt || caption(item)}
+                                    loading="lazy"
+                                    class="block h-[135px] w-full bg-neutral-200 object-cover object-[center_30%]"
+                                />
+                            ) : null}
+                            <div class="pt-2.5">
+                                <h2 class="m-0 font-display text-[24px] leading-[1.12] tracking-[-0.04em]">
+                                    {caption(item)}
+                                </h2>
+                                <small class="text-[12px] text-muted">
+                                    {formatDate(item.date)}
+                                    {countLabel(item)}
+                                </small>
+                            </div>
+                        </a>
+                    ))
+                }
+            </div>
+        </div>
+
+        {
+            grid.length > 0 ? (
+                <div class="grid grid-cols-3 gap-[22px] pt-[22px] max-[660px]:grid-cols-2">
+                    {grid.map((item) => (
+                        <a href={item.href} class="block min-w-0">
+                            {cover(item) ? (
+                                <img
+                                    src={cover(item)!.src}
+                                    alt={cover(item)!.alt || caption(item)}
+                                    loading="lazy"
+                                    class="block h-[200px] w-full bg-neutral-200 object-cover object-[center_30%]"
+                                />
+                            ) : null}
+                            <div class="pt-2.5">
+                                <h2 class="m-0 font-display text-[24px] leading-[1.12] tracking-[-0.04em]">
+                                    {caption(item)}
+                                </h2>
+                                <small class="text-[12px] text-muted">
+                                    {formatDate(item.date)}
+                                    {countLabel(item)}
+                                </small>
+                            </div>
+                        </a>
+                    ))}
+                </div>
+            ) : null
+        }
+
+        {
+            page.lastPage > 1 ? (
+                <div class="flex flex-wrap items-center justify-between gap-6 pt-9">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        {prevHref ? (
+                            <a href={prevHref} class="btn btn-secondary text-xs uppercase tracking-[0.08em]">
+                                ← Prev
+                            </a>
+                        ) : null}
+                        {pages.map((p) =>
+                            p.current ? (
+                                <a href={p.href} aria-current="page" class="btn btn-primary min-w-[38px]">
+                                    {p.n}
+                                </a>
+                            ) : (
+                                <a href={p.href} class="btn btn-secondary min-w-[38px]">
+                                    {p.n}
+                                </a>
+                            ),
+                        )}
+                        {nextHref ? (
+                            <a href={nextHref} class="btn btn-secondary text-xs uppercase tracking-[0.08em]">
+                                Next →
+                            </a>
+                        ) : null}
+                    </div>
+                    <p class="m-0 text-xs uppercase tracking-[0.1em] text-muted">
+                        Page {page.currentPage} of {page.lastPage}
+                    </p>
+                </div>
+            ) : null
+        }
+    </div>
+</section>
