@@ -201,7 +201,13 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     // Every post has one main heading; untitled ones use their derived title.
     const headings = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? [];
     assert.equal(headings.length, 1, path);
-    if (index && section !== "photos") assert.ok(headings[0].includes(title), path);
+    if (index && section !== "photos") {
+      const headingText = headings[0]
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      assert.ok(headingText.includes(title), path);
+    }
     if (section === "replies" || section === "bookmarks")
       assert.ok(html.includes(`href="${target}"`));
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
