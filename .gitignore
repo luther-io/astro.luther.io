@@ -25,6 +25,7 @@ pnpm-debug.log*
 # editor/AI tool configs
 .codex/
 .claude/
+docs/isa/*
 docs/plans/*
 docs/design-handoff/
 mpath/
