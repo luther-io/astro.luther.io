@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
+import { authorLd, postDatesLd } from "../lib/structured-data";
 
 interface Props {
     title: string;
@@ -55,24 +56,33 @@ const showCaption =
     !!captionHtml &&
     (captionHasMarkup || captionText !== heading.replace(/\s+/g, " ").trim());
 
+const site = Astro.site?.href ?? "https://luther.io/";
+const author = authorLd(site);
+const imageLd = (frame: { src: string; alt: string }) => ({
+    "@type": "ImageObject",
+    contentUrl: frame.src,
+    caption: frame.alt,
+    creator: author,
+    creditText: "Vidyut Luther",
+    copyrightNotice: "© Vidyut Luther",
+});
+// One photo is an image; several are a gallery of images.
 const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: title,
+    ...(isGallery
+        ? { "@type": "ImageGallery", associatedMedia: frames.map(imageLd) }
+        : imageLd(frames[0] ?? { src: image, alt: heading })),
+    name: heading,
     description,
     url: pageUrl,
-    image: [image, ...photos.map((photo) => photo.src)],
-    datePublished: new Date(publishDate).toISOString().split("T")[0],
+    thumbnailUrl: image,
+    inLanguage: "en",
+    ...postDatesLd(publishDate),
     ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
-    author: {
-        "@type": "Person",
-        name: "Vidyut Luther",
-        alternateName: ["Vid Luther", "Vid"],
-        url: "https://luther.io/about/",
-    },
+    author,
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
 };
----
+------
 
 <BaseLayout
     title={title}

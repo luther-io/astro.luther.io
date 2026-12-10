@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
+import { authorLd, postDatesLd } from "../lib/structured-data";
 
 interface Props {
     title: string;
@@ -99,16 +100,9 @@ const articleLd = {
     url: pageUrl,
     ...(image && { image }),
     inLanguage: "en",
-    // Posts aren't tracked for edits, so the modified date is the publish date.
-    ...(publishedIso && { datePublished: publishedIso, dateModified: publishedIso }),
+    ...(publishDate && postDatesLd(publishDate)),
     ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
-    author: {
-        "@type": "Person",
-        "@id": new URL("#person", site).href,
-        name: "Vidyut Luther",
-        alternateName: ["Vid Luther", "Vid"],
-        url: new URL("about/", site).href,
-    },
+    author: authorLd(site),
     publisher: { "@id": new URL("#person", site).href },
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
 };
