@@ -2,6 +2,11 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import { decodeHtmlEntities } from "./microblog-api";
 import { stripHtml } from "./content-utils";
+import { presentPhotoFrame } from "./photo-exif";
+import type { CmsPhotoExifView, CmsPhotoFrame } from "./photo-exif";
+
+export { formatCaptureLocalWallClock, presentPhotoExif, presentPhotoFrame } from "./photo-exif";
+export type { CmsPhotoExifView, CmsPhotoFrame };
 
 export type CmsEntry = CollectionEntry<"cmsPosts">;
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -10,6 +15,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
+
 const labels = {
   article: "Article",
   note: "Note",
@@ -24,7 +30,7 @@ export interface CmsPostView {
   displayDate: string;
   label: (typeof labels)[keyof typeof labels];
   target: string | undefined;
-  photos: { src: string; alt: string }[];
+  photos: CmsPhotoFrame[];
   authoredTitle: string | undefined;
   title: string;
   bodyHtml: string;
@@ -45,11 +51,11 @@ export function presentCmsPost(entry: CmsEntry): CmsPostView {
       : data.kind === "reply"
         ? data["in-reply-to"]?.[0]
         : undefined;
-  const photos = (data.photo ?? []).map((photo) =>
-    typeof photo === "string"
-      ? { src: photo, alt: "" }
-      : { src: photo.value, alt: photo.alt ?? "" },
-  );
+  const photos = (data.photo ?? []).map((photo): CmsPhotoFrame => {
+    const rawUrl = typeof photo === "string" ? photo : photo.value;
+    const alt = typeof photo === "string" ? "" : (photo.alt ?? "");
+    return presentPhotoFrame(rawUrl, alt, data.media?.[rawUrl]);
+  });
   const authoredTitle = data.name?.[0]?.trim();
   let title = authoredTitle;
   if (!title) {

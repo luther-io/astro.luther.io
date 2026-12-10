@@ -1,6 +1,7 @@
 import { getCollection } from "astro:content";
 import { getReadingTime } from "./content-utils";
 import { presentCmsPost } from "./cms-posts";
+import type { CmsPhotoFrame } from "./cms-posts";
 import type { ArchiveKind } from "../shared/sections";
 import { archives } from "../shared/sections";
 
@@ -28,7 +29,7 @@ export interface FeedItem {
   tags: string[];
   description?: string;
   readMinutes: number;
-  photos?: { src: string; alt: string }[];
+  photos?: CmsPhotoFrame[];
   referenceDomain?: string;
 }
 

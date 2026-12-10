@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import type { CmsPhotoFrame } from "../lib/cms-posts";
 import { formatDate } from "../lib/content-utils";
 import { authorLd, postDatesLd } from "../lib/structured-data";
 
@@ -10,7 +11,7 @@ interface Props {
     description: string;
     plainText: string;
     captionHtml?: string | undefined;
-    photos: { src: string; alt: string }[];
+    photos: CmsPhotoFrame[];
     tags?: string[] | undefined;
     publishDate: Date;
     image: string;
@@ -43,10 +44,20 @@ const isGallery = photoCount > 1;
 // A photo is never decorative here: without CMS alt text, describe it by the post's heading.
 const frames = photos.map((photo, index) => ({
     src: photo.src,
+    fullSrc: photo.fullSrc ?? photo.src,
+    thumbSrc: photo.thumbSrc ?? photo.src,
+    srcset: photo.srcset,
+    width: photo.width,
+    height: photo.height,
+    exif: photo.exif,
     alt:
         photo.alt ||
         (isGallery ? `${heading}, photo ${index + 1} of ${photoCount}` : heading),
 }));
+const initialExif = frames[0]?.exif;
+const hasAnyExif = frames.some(
+    (frame) => !!(frame.exif?.camera || frame.exif?.settings || frame.exif?.capturedDisplay),
+);
 
 // The CMS body often repeats the caption used as the heading; show it once,
 // but never drop a body that carries its own markup.
@@ -128,12 +139,47 @@ const jsonLd = {
                 >
                     <img
                         src={frames[0]?.src}
+                        srcset={frames[0]?.srcset}
+                        sizes={
+                            frames[0]?.srcset
+                                ? "(max-width: 768px) calc(100vw - 40px), min(1036px, 88vw)"
+                                : undefined
+                        }
+                        width={frames[0]?.width}
+                        height={frames[0]?.height}
                         alt={frames[0]?.alt ?? heading}
                         fetchpriority="high"
+                        decoding="async"
                         class="mx-auto block h-auto max-h-[70vh] w-auto max-w-full"
                         data-gallery-image
                     />
                 </button>
+
+                {
+                    hasAnyExif ? (
+                        <div
+                            data-photo-exif
+                            hidden={!initialExif}
+                            class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted"
+                        >
+                            <span
+                                data-exif-camera
+                                hidden={!initialExif?.camera}
+                                class="font-[600] text-ink"
+                            >
+                                {initialExif?.camera ?? ""}
+                            </span>
+                            <span data-exif-settings hidden={!initialExif?.settings}>
+                                {initialExif?.settings ?? ""}
+                            </span>
+                            <span data-exif-captured hidden={!initialExif?.capturedDisplay}>
+                                {initialExif?.capturedDisplay
+                                    ? `Taken ${initialExif.capturedDisplay}`
+                                    : ""}
+                            </span>
+                        </div>
+                    ) : null
+                }
 
                 {
                     isGallery ? (
@@ -149,13 +195,27 @@ const jsonLd = {
                                         aria-pressed={index === 0 ? "true" : "false"}
                                         data-thumb
                                         data-src={photo.src}
+                                        data-full-src={photo.fullSrc}
+                                        data-srcset={photo.srcset ?? ""}
+                                        data-width={photo.width ? String(photo.width) : ""}
+                                        data-height={photo.height ? String(photo.height) : ""}
+                                        data-exif-camera-value={photo.exif?.camera ?? ""}
+                                        data-exif-settings-value={photo.exif?.settings ?? ""}
+                                        data-exif-captured-value={
+                                            photo.exif?.capturedDisplay
+                                                ? `Taken ${photo.exif.capturedDisplay}`
+                                                : ""
+                                        }
                                         data-caption={photo.alt}
                                         class="cursor-pointer overflow-hidden rounded-md border border-divider bg-bg p-0 aria-pressed:border-2 aria-pressed:border-accent"
                                     >
                                         <img
-                                            src={photo.src}
+                                            src={photo.thumbSrc}
                                             alt=""
+                                            width="56"
+                                            height="39"
                                             loading="lazy"
+                                            decoding="async"
                                             class="block h-[32px] w-[36px] object-cover xs:h-[39px] xs:w-[56px]"
                                         />
                                     </button>
@@ -196,8 +256,13 @@ const jsonLd = {
                     </button>
                     <img
                         data-dialog-image
-                        src={frames[0]?.src}
+                        src={frames[0]?.fullSrc}
+                        srcset={frames[0]?.srcset}
+                        sizes={frames[0]?.srcset ? "90vw" : undefined}
+                        width={frames[0]?.width}
+                        height={frames[0]?.height}
                         alt={frames[0]?.alt ?? heading}
+                        decoding="async"
                         class="block max-h-[82vh] max-w-[90vw] object-contain"
                     />
                 </dialog>
@@ -241,22 +306,60 @@ const jsonLd = {
         const thumbs = [...gallery.querySelectorAll<HTMLButtonElement>("[data-thumb]")];
         const frames = thumbs.map((thumb) => ({
             src: thumb.dataset.src ?? "",
+            fullSrc: thumb.dataset.fullSrc || thumb.dataset.src || "",
+            srcset: thumb.dataset.srcset ?? "",
+            width: thumb.dataset.width ?? "",
+            height: thumb.dataset.height ?? "",
+            camera: thumb.dataset.exifCameraValue ?? "",
+            settings: thumb.dataset.exifSettingsValue ?? "",
+            captured: thumb.dataset.exifCapturedValue ?? "",
             alt: thumb.dataset.caption ?? "",
         }));
         const hero = gallery.querySelector<HTMLImageElement>("[data-gallery-image]");
         const counter = gallery.querySelector<HTMLElement>("[data-gallery-counter]");
         const dialog = gallery.querySelector<HTMLDialogElement>("[data-gallery-dialog]");
         const dialogImage = gallery.querySelector<HTMLImageElement>("[data-dialog-image]");
+        const exifBar = gallery.querySelector<HTMLElement>("[data-photo-exif]");
+        const exifCamera = gallery.querySelector<HTMLElement>("[data-exif-camera]");
+        const exifSettings = gallery.querySelector<HTMLElement>("[data-exif-settings]");
+        const exifCaptured = gallery.querySelector<HTMLElement>("[data-exif-captured]");
+        const syncAttr = (el: HTMLImageElement, name: string, val: string) => {
+            if (val) el.setAttribute(name, val);
+            else el.removeAttribute(name);
+        };
+        const syncExifField = (el: HTMLElement | null, text: string) => {
+            if (!el) return;
+            el.textContent = text;
+            el.hidden = !text;
+        };
         let current = 0;
         const show = (index: number) => {
             if (!frames.length || !hero) return;
             current = (index + frames.length) % frames.length;
             const frame = frames[current];
+            syncAttr(hero, "srcset", frame.srcset);
+            syncAttr(
+                hero,
+                "sizes",
+                frame.srcset ? "(max-width: 768px) calc(100vw - 40px), min(1036px, 88vw)" : "",
+            );
+            syncAttr(hero, "width", frame.width);
+            syncAttr(hero, "height", frame.height);
             hero.src = frame.src;
             hero.alt = frame.alt;
             if (dialogImage) {
-                dialogImage.src = frame.src;
+                syncAttr(dialogImage, "srcset", frame.srcset);
+                syncAttr(dialogImage, "sizes", frame.srcset ? "90vw" : "");
+                syncAttr(dialogImage, "width", frame.width);
+                syncAttr(dialogImage, "height", frame.height);
+                dialogImage.src = frame.fullSrc;
                 dialogImage.alt = frame.alt;
+            }
+            if (exifBar) {
+                syncExifField(exifCamera, frame.camera);
+                syncExifField(exifSettings, frame.settings);
+                syncExifField(exifCaptured, frame.captured);
+                exifBar.hidden = !(frame.camera || frame.settings || frame.captured);
             }
             if (counter) counter.textContent = `${current + 1} / ${frames.length}`;
             thumbs.forEach((thumb, i) => thumb.setAttribute("aria-pressed", String(i === current)));

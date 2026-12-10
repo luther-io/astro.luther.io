@@ -72,14 +72,30 @@ test("build a second Astro site using only the selected CMS destination", async 
   let published = ["articles/sample"];
   let pageSize = 100;
   let failure: "http" | "stalled" | "replaced" | undefined;
+  let mediaItems: Record<string, unknown>[] | undefined;
+  let serverOrigin = "http://127.0.0.1";
   const cms = createServer((req, res) => {
-    const url = new URL(req.url!, "http://localhost");
+    const url = new URL(req.url!, serverOrigin);
     requests.push(url);
     res.setHeader("Content-Type", "application/json");
-    if (req.headers.authorization !== `Bearer ${token}` || url.pathname !== "/micropub") {
+    if (req.headers.authorization !== `Bearer ${token}`) {
+      res.writeHead(403).end();
+    } else if (url.pathname === "/media" && url.searchParams.get("q") === "source" && mediaItems) {
+      res.end(
+        JSON.stringify({
+          items: mediaItems,
+          paging: { limit: 100, offset: 0, total: mediaItems.length, hasMore: false },
+        }),
+      );
+    } else if (url.pathname !== "/micropub") {
       res.writeHead(403).end();
     } else if (url.searchParams.get("q") === "config") {
-      res.end(JSON.stringify({ destination: destinations.map((uid) => ({ uid })) }));
+      res.end(
+        JSON.stringify({
+          ...(mediaItems ? { "media-endpoint": `${serverOrigin}/media` } : {}),
+          destination: destinations.map((uid) => ({ uid })),
+        }),
+      );
     } else if (url.searchParams.get("q") === "source") {
       const site = url.searchParams.get("mp-destination") ?? first;
       const offset = Number(url.searchParams.get("offset"));
@@ -121,6 +137,7 @@ test("build a second Astro site using only the selected CMS destination", async 
   t.after(() => cms.close());
   const address = cms.address();
   assert.ok(address && typeof address !== "string");
+  serverOrigin = `http://127.0.0.1:${address.port}`;
   const env = {
     ...process.env,
     MPCMS_URL: `http://127.0.0.1:${address.port}`,
@@ -278,6 +295,80 @@ test("build a second Astro site using only the selected CMS destination", async 
       await build(env);
       assert.ok(!(await readFile(join(output, "index.html"), "utf8")).includes("<article>"));
       assert.deepEqual((await readdir(output)).sort(), ["index.html", "journal.json"]);
+    },
+  );
+
+  await t.test(
+    "enrich Photo posts and Markdown embeds with WebP srcset, upright dimensions, and EXIF from media-endpoint",
+    async () => {
+      published = ["notes/update", "photos/portrait"];
+      pageSize = 100;
+      mediaItems = [
+        {
+          url: "http://localhost:8787/media-files/one.jpg",
+          width: 1800,
+          height: 2400,
+          variants: {
+            "480": {
+              url: "http://localhost:8787/media-files/one-w480.webp",
+              width: 480,
+              height: 640,
+            },
+            "960": {
+              url: "http://localhost:8787/media-files/one-w960.webp",
+              width: 960,
+              height: 1280,
+            },
+            "1600": {
+              url: "http://localhost:8787/media-files/one-w1600.webp",
+              width: 1600,
+              height: 2133,
+            },
+          },
+          exif: {
+            make: "FUJIFILM",
+            model: "X-T5",
+            lens: "XF35mmF2 R WR",
+            focalLengthMm: 35,
+            aperture: 2.8,
+            shutterSpeed: "1/250",
+            iso: 400,
+            capturedAt: "2026-11-15T09:00:00",
+            tzOffset: "+05:30",
+          },
+        },
+        {
+          url: "https://images.example/note.jpg",
+          width: 1200,
+          height: 800,
+          variants: {
+            "480": { url: "https://images.example/note-w480.webp", width: 480, height: 320 },
+            "960": { url: "https://images.example/note-w960.webp", width: 960, height: 640 },
+          },
+          exif: {},
+        },
+      ];
+      await build(env);
+      const photoHtml = await readFile(join(output, "photos/portrait/index.html"), "utf8");
+      assert.match(photoHtml, /src="http:\/\/localhost:8787\/media-files\/one-w960\.webp"/);
+      assert.match(
+        photoHtml,
+        /srcset="http:\/\/localhost:8787\/media-files\/one-w480\.webp 480w, http:\/\/localhost:8787\/media-files\/one-w960\.webp 960w, http:\/\/localhost:8787\/media-files\/one-w1600\.webp 1600w"/,
+      );
+      assert.match(photoHtml, /width="1800"[^>]*height="2400"/);
+      assert.ok(
+        photoHtml.includes(
+          "FUJIFILM X-T5 · XF35mmF2 R WR · 35 mm · ƒ/2.8 · 1/250 s · ISO 400 · 2026-11-15 09:00",
+        ),
+      );
+
+      const noteHtml = await readFile(join(output, "notes/update/index.html"), "utf8");
+      assert.match(noteHtml, /src="https:\/\/images\.example\/note-w960\.webp"/);
+      assert.match(
+        noteHtml,
+        /srcset="https:\/\/images\.example\/note-w480\.webp 480w, https:\/\/images\.example\/note-w960\.webp 960w"/,
+      );
+      assert.match(noteHtml, /width="1200"[^>]*height="800"/);
     },
   );
 });
