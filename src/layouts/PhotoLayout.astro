@@ -70,7 +70,7 @@ const imageLd = (frame: { src: string; alt: string }, caption: string = frame.al
 const jsonLd = {
     "@context": "https://schema.org",
     ...(isGallery
-        ? { "@type": "ImageGallery", associatedMedia: frames.map(imageLd) }
+        ? { "@type": "ImageGallery", associatedMedia: frames.map((frame) => imageLd(frame)) }
         : // A single photo's caption is the post text; gallery frames only have their own alt.
           imageLd(frames[0] ?? { src: image, alt: heading }, plainText || heading)),
     name: heading,
