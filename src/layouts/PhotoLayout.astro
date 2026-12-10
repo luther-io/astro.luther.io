@@ -58,10 +58,10 @@ const showCaption =
 
 const site = Astro.site?.href ?? "https://luther.io/";
 const author = authorLd(site);
-const imageLd = (frame: { src: string; alt: string }) => ({
+const imageLd = (frame: { src: string; alt: string }, caption: string = frame.alt) => ({
     "@type": "ImageObject",
     contentUrl: frame.src,
-    caption: frame.alt,
+    caption,
     creator: author,
     creditText: "Vidyut Luther",
     copyrightNotice: "© Vidyut Luther",
@@ -71,7 +71,8 @@ const jsonLd = {
     "@context": "https://schema.org",
     ...(isGallery
         ? { "@type": "ImageGallery", associatedMedia: frames.map(imageLd) }
-        : imageLd(frames[0] ?? { src: image, alt: heading })),
+        : // A single photo's caption is the post text; gallery frames only have their own alt.
+          imageLd(frames[0] ?? { src: image, alt: heading }, plainText || heading)),
     name: heading,
     description,
     url: pageUrl,
