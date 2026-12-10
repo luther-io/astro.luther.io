@@ -3,7 +3,7 @@ import type { GetStaticPaths, Page } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import EntryList from "@components/EntryList.astro";
 import type { FeedItem } from "../lib/feed";
-import { FEED_PAGE_SIZE, getFeedItems } from "../lib/feed";
+import { FEED_PAGE_SIZE, getFeedItems, pagedDescription, pagedTitle } from "../lib/feed";
 import type { HomeFeatures } from "../lib/home";
 import { selectHomeFeatures } from "../lib/home";
 import { absoluteUrl } from "../lib/urls";
@@ -28,8 +28,8 @@ const isFirstPage = page.currentPage === 1;
 ---
 
 <BaseLayout
-    title={home.pageTitle}
-    description={home.description}
+    title={pagedTitle(home.pageTitle, page.currentPage)}
+    description={pagedDescription(home.description, page.currentPage)}
     image={absoluteUrl(ogImagePath(home))}
 >
     <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">
@@ -110,9 +110,17 @@ const isFirstPage = page.currentPage === 1;
             ) : null
         }
 
-        <h2 class="mt-10 mb-3 font-display text-[36px] font-normal tracking-[-0.05em]">
-            Latest
-        </h2>
+        {
+            isFirstPage ? (
+                <h2 class="mt-10 mb-3 font-display text-[36px] font-normal tracking-[-0.05em]">
+                    Latest
+                </h2>
+            ) : (
+                <h1 class="mt-10 mb-3 font-display text-[36px] font-normal tracking-[-0.05em]">
+                    Latest<span class="text-muted">, page {page.currentPage}</span>
+                </h1>
+            )
+        }
         <EntryList feed="all" page={page} variant="home" />
     </div>
 </BaseLayout>

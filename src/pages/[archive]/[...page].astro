@@ -4,7 +4,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import EntryList from "@components/EntryList.astro";
 import PhotoIndex from "@components/PhotoIndex.astro";
 import type { FeedItem } from "../../lib/feed";
-import { FEED_PAGE_SIZE, getFeedItems } from "../../lib/feed";
+import { FEED_PAGE_SIZE, getFeedItems, pagedDescription, pagedTitle } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
 import type { ArchiveKind } from "../../shared/sections";
 import { archives, ogImagePath } from "../../shared/sections";
@@ -31,8 +31,8 @@ const section = archives[kind];
 ---
 
 <BaseLayout
-    title={section.pageTitle}
-    description={section.description}
+    title={pagedTitle(section.pageTitle, page.currentPage)}
+    description={pagedDescription(section.description, page.currentPage)}
     image={absoluteUrl(ogImagePath(section))}
 >
     {kind === "photo" ? (

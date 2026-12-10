@@ -6,6 +6,18 @@ import { archives } from "../shared/sections";
 
 export const FEED_PAGE_SIZE = 10;
 
+/** Page 2+ of a paginated list gets "— Page N" so its title isn't a copy of page 1's. */
+export function pagedTitle(title: string, pageNumber: number): string {
+  return pageNumber > 1 ? `${title} — Page ${pageNumber}` : title;
+}
+
+/** Page 2+ of a paginated list gets "Page N." so its description isn't a copy of page 1's. */
+export function pagedDescription(description: string, pageNumber: number): string {
+  if (pageNumber <= 1) return description;
+  const sentence = /[.!?]$/.test(description) ? description : `${description}.`;
+  return `${sentence} Page ${pageNumber}.`;
+}
+
 /** A local article or CMS post as displayed on an archive page. */
 export interface FeedItem {
   kind: ArchiveKind;
