@@ -1,10 +1,13 @@
 ---
 import { getCollection, render } from "astro:content";
+import { buildVariantSrcset } from "@luther-io/astro-micropub-loader";
 
 export async function getStaticPaths() {
   const posts = await getCollection("journal");
   return posts.map((entry) => ({
-    params: { path: decodeURI(new URL(entry.data.url[0]).pathname).split("/").filter(Boolean).join("/") },
+    params: {
+      path: decodeURI(new URL(entry.data.url[0]).pathname).split("/").filter(Boolean).join("/"),
+    },
     props: { entry },
   }));
 }
@@ -13,13 +16,56 @@ const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 const target = data["bookmark-of"]?.[0] ?? data["in-reply-to"]?.[0];
+
+function formatExifLine(rawUrl: string): string | undefined {
+  const exif = data.media?.[rawUrl]?.exif;
+  if (!exif) return undefined;
+  const camera =
+    exif.make && exif.model
+      ? exif.model.toLowerCase().startsWith(exif.make.toLowerCase())
+        ? exif.model
+        : `${exif.make} ${exif.model}`
+      : (exif.model ?? exif.make);
+  const parts = [
+    camera,
+    exif.lens,
+    exif.focalLengthMm !== undefined ? `${exif.focalLengthMm} mm` : undefined,
+    exif.aperture !== undefined ? `ƒ/${exif.aperture}` : undefined,
+    exif.shutterSpeed ? `${exif.shutterSpeed} s` : undefined,
+    exif.iso !== undefined ? `ISO ${exif.iso}` : undefined,
+    exif.capturedAt
+      ? `${exif.capturedAt.replace("T", " ").replace(/:00$/, "")}${exif.tzOffset ? "" : " (camera time)"}`
+      : undefined,
+  ].filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join(" · ") : undefined;
+}
 ---
 
 <article data-kind={data.kind}>
   {data.name?.[0] && <h1>{data.name[0]}</h1>}
   {target && <a href={target}>{target}</a>}
-  {data.photo?.map((photo) => (
-    <img src={typeof photo === "string" ? photo : photo.value} alt={typeof photo === "string" ? "" : photo.alt ?? ""} />
-  ))}
+  {data.photo?.map((photo) => {
+    const rawUrl = typeof photo === "string" ? photo : photo.value;
+    const alt = typeof photo === "string" ? "" : photo.alt ?? "";
+    const meta = data.media?.[rawUrl];
+    const srcset = buildVariantSrcset(meta?.variants);
+    const src = meta?.variants?.["960"]?.url ?? rawUrl;
+    const exifLine = formatExifLine(rawUrl);
+    return meta ? (
+      <figure>
+        <img
+          src={src}
+          srcset={srcset}
+          sizes={srcset ? "(max-width: 768px) calc(100vw - 40px), 960px" : undefined}
+          width={meta.width ?? undefined}
+          height={meta.height ?? undefined}
+          alt={alt}
+        />
+        {exifLine && <figcaption data-exif>{exifLine}</figcaption>}
+      </figure>
+    ) : (
+      <img src={rawUrl} alt={alt} />
+    );
+  })}
   <Content />
 </article>
