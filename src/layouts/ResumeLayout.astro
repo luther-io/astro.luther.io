@@ -7,10 +7,10 @@ const { frontmatter } = Astro.props;
 ---
 
 <BaseLayout title={frontmatter.title}>
-    <main class="resume mx-auto max-w-[76ch] px-5 py-10 xs:px-8">
+    <div class="resume mx-auto max-w-[76ch] px-5 py-10 xs:px-8">
         <h1 class="mb-4 text-4xl">{frontmatter.title}</h1>
         <slot />
-    </main>
+    </div>
 </BaseLayout>
 
 <style>
