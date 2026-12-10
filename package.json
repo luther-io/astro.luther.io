@@ -10,15 +10,19 @@
     "preview": "astro preview",
     "astro": "astro",
     "rename:articles": "node scripts/rename-articles.mjs",
+    "check:baseline": "node scripts/check-build-baseline.ts",
+    "test:gallery": "node --test scripts/test-gallery.ts",
     "lint": "oxlint",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "test:og": "node --test scripts/test-og.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^8.1.2",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@luther-io/astro-micropub-loader": "workspace:*",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/vite": "^4.3.3",
@@ -36,7 +40,8 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/sanitize-html": "^2.16.2",
     "oxfmt": "^0.80.0",
-    "oxlint": "latest"
+    "oxlint": "latest",
+    "playwright": "^1.65.2"
   },
   "packageManager": "pnpm@12.23.0"
 }

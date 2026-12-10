@@ -9,5 +9,6 @@ export async function GET(): Promise<Response> {
     description: projects.blurb,
     category: projects.cardKicker,
     count: { value: entries.length, label: projects.countLabel ?? projects.heading },
+    tone: "book",
   });
 }

@@ -6,5 +6,6 @@ export function GET(): Promise<Response> {
     title: books.heading,
     description: books.blurb,
     category: books.cardKicker,
+    tone: "book",
   });
 }

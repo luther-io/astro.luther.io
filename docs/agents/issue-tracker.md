@@ -1,6 +1,6 @@
 # Issue tracker
 
-Issues for this repo live in **GitHub Issues** on `vidluther/astro.luther.io`, driven through the `gh`
+Issues for this repo live in **GitHub Issues** on `luther-io/astro.luther.io`, driven through the `gh`
 CLI. There is no Jira, Linear, or external tracker.
 
 ```bash

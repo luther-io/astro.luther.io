@@ -26,12 +26,7 @@ export default defineConfig({
       },
     },
   },
-  integrations: [
-    sitemap({
-      filter: (page) => !page.includes("/astrowp/"),
-    }),
-    mdx(),
-  ],
+  integrations: [sitemap(), mdx()],
   markdown: {
     shikiConfig: {
       wrap: true,

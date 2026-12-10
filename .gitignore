@@ -25,7 +25,12 @@ pnpm-debug.log*
 # editor/AI tool configs
 .codex/
 .claude/
+docs/isa/*
 docs/plans/*
 docs/design-handoff/
+mpath/
 # Cloudflare Wrangler local state
 .wrangler
+
+# playwright screenshots
+screenshots/

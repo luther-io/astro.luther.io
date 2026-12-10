@@ -1,0 +1,57 @@
+---
+import type { MarkdownLayoutProps } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+
+type Props = MarkdownLayoutProps<{ title: string }>;
+const { frontmatter } = Astro.props;
+---
+
+<BaseLayout title={frontmatter.title}>
+    <div class="resume mx-auto max-w-[76ch] px-5 py-10 xs:px-8">
+        <h1 class="mb-4 text-4xl">{frontmatter.title}</h1>
+        <slot />
+    </div>
+</BaseLayout>
+
+<style>
+    .resume {
+        overflow-wrap: anywhere;
+    }
+
+    .resume :global(h2) {
+        margin-block: 1.5em 0.4em;
+        font-size: 1.75rem;
+        line-height: 1.2;
+    }
+
+    .resume :global(h3) {
+        margin-block: 1.25em 0.4em;
+        font-size: 1.25rem;
+        line-height: 1.3;
+    }
+
+    .resume :global(p),
+    .resume :global(ul),
+    .resume :global(ol) {
+        margin-block: 0.75em;
+    }
+
+    .resume :global(ul),
+    .resume :global(ol) {
+        padding-inline-start: 1.5em;
+    }
+
+    .resume :global(ul) {
+        list-style: disc;
+    }
+
+    .resume :global(ol) {
+        list-style: decimal;
+    }
+
+    .resume :global(a) {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+    }
+</style>

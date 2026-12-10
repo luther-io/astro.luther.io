@@ -1,26 +1,27 @@
 import satori from "satori";
 import sharp from "sharp";
-import type { OverlayOptions } from "sharp";
-import { loadFonts } from "./og-fonts";
-import { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "./og-format";
+import { loadFonts } from "./og-fonts.ts";
+import { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "./og-format.ts";
 
 export { OG_IMAGE_CONTENT_TYPE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH };
 
 const COLORS = {
-  bg: "#f3f2f2",
-  surface: "#eae9e9",
-  border: "#d7d3d3",
-  ink: "#201e1d",
-  accent: "#ec3013",
-  accent700: "#ae1800",
-  divider: "rgba(32,30,29,0.4)",
-  muted: "rgba(32,30,29,0.55)",
+  paper: "#ffffff",
+  article: "#eef2fc",
+  notes: "#e9f1ee",
+  book: "#f7f5ef",
+  ink: "#20232c",
+  accent: "#294bc0",
+  muted: "#505763",
+  kicker: "#40517c",
+  border: "#dce2ec",
+  surface: "#f7f8fb",
 };
 
-const DEFAULT_ATTRIBUTION = "By Vidyut Luther";
-const PHOTO_PANEL_LEFT = 640;
-const PHOTO_PANEL_WIDTH = OG_IMAGE_WIDTH - PHOTO_PANEL_LEFT;
-const PHOTO_GUTTER = 4;
+const DEFAULT_FOOTER = "By Vidyut Luther";
+const PADDING = 60;
+
+type Tone = "paper" | "article" | "notes" | "book";
 
 interface DecodedPhoto {
   buffer: Buffer;
@@ -45,44 +46,56 @@ type SatoriFonts = NonNullable<Parameters<typeof satori>[1]["fonts"]>;
 
 function fontList(fonts: Awaited<ReturnType<typeof loadFonts>>): SatoriFonts {
   return [
+    { name: "Source Serif 4", data: fonts.sourceSerifRegular, weight: 400, style: "normal" },
+    { name: "Source Serif 4", data: fonts.sourceSerifSemiBold, weight: 600, style: "normal" },
     { name: "Archivo", data: fonts.archivoRegular, weight: 400, style: "normal" },
     { name: "Archivo", data: fonts.archivoSemiBold, weight: 600, style: "normal" },
     { name: "Archivo", data: fonts.archivoExtraBold, weight: 800, style: "normal" },
   ];
 }
 
-function accentBar(): OgNode {
-  return {
-    type: "div",
-    props: {
-      style: {
-        width: "56px",
-        height: "3px",
-        backgroundColor: COLORS.accent,
-        marginBottom: "24px",
-      },
-    },
-  };
+const toneBackground = (tone: Tone): string =>
+  tone === "article"
+    ? COLORS.article
+    : tone === "notes"
+      ? COLORS.notes
+      : tone === "book"
+        ? COLORS.book
+        : COLORS.paper;
+
+function text(content: string, style: Record<string, unknown>): OgNode {
+  return { type: "div", props: { style, children: content } };
 }
 
-function kicker(text: string): OgNode {
+function wordmark(light = false): OgNode {
   return {
     type: "div",
     props: {
       style: {
-        fontSize: "18px",
+        display: "flex",
+        alignItems: "baseline",
+        fontFamily: "Archivo",
+        fontSize: "36px",
         fontWeight: 800,
-        letterSpacing: "0.14em",
-        textTransform: "uppercase",
-        color: COLORS.accent700,
-        marginBottom: "18px",
+        letterSpacing: "-0.07em",
+        color: light ? "#ffffff" : COLORS.ink,
       },
-      children: text,
+      children: [
+        { type: "span", props: { children: "luther" } },
+        {
+          type: "span",
+          props: {
+            style: { color: light ? "#ffffff" : COLORS.accent },
+            children: ".",
+          },
+        },
+        { type: "span", props: { children: "io" } },
+      ],
     },
   };
 }
 
-function footerRow(left: string, right: string): OgNode {
+function headerRow(footerRight: string, light = false): OgNode {
   return {
     type: "div",
     props: {
@@ -90,27 +103,68 @@ function footerRow(left: string, right: string): OgNode {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        borderTop: `2px solid ${COLORS.divider}`,
-        paddingTop: "22px",
-        marginTop: "40px",
-        fontSize: "20px",
-        fontWeight: 600,
-        letterSpacing: "0.12em",
-        textTransform: "uppercase",
-        color: COLORS.ink,
+        gap: "24px",
       },
       children: [
-        { type: "div", props: { children: left } },
-        {
-          type: "div",
-          props: {
-            style: { color: COLORS.muted, fontWeight: 400 },
-            children: right,
-          },
-        },
+        wordmark(light),
+        text(footerRight, {
+          fontFamily: "Archivo",
+          fontSize: "18px",
+          fontWeight: 400,
+          color: light ? "rgba(255,255,255,0.85)" : COLORS.muted,
+          textAlign: "right",
+        }),
       ],
     },
   };
+}
+
+function kicker(content: string, light = false): OgNode {
+  return text(content, {
+    fontFamily: "Archivo",
+    fontSize: "20px",
+    fontWeight: 600,
+    letterSpacing: "0.02em",
+    color: light ? "rgba(255,255,255,0.92)" : COLORS.kicker,
+    marginBottom: "14px",
+  });
+}
+
+/** Title size shrinks with length so a 120-character title still fits the frame. */
+function titleSize(title: string, preferred: number): number {
+  if (title.length <= 48) return preferred;
+  if (title.length <= 90) return Math.min(preferred, 62);
+  return Math.min(preferred, 48);
+}
+
+function title(content: string, preferred = 78, light = false): OgNode {
+  return text(content, {
+    fontFamily: "Source Serif 4",
+    fontSize: `${titleSize(content, preferred)}px`,
+    fontWeight: 400,
+    letterSpacing: "-0.045em",
+    lineHeight: 0.98,
+    color: light ? "#ffffff" : COLORS.ink,
+    maxWidth: "1060px",
+    maxHeight: "300px",
+    overflow: "hidden",
+    textShadow: light ? "0 2px 14px rgba(0,0,0,0.45)" : undefined,
+  });
+}
+
+function description(content: string, light = false): OgNode {
+  return text(content, {
+    fontFamily: "Archivo",
+    fontSize: "24px",
+    fontWeight: 400,
+    lineHeight: 1.45,
+    color: light ? "rgba(255,255,255,0.92)" : COLORS.muted,
+    marginTop: "18px",
+    maxWidth: "920px",
+    maxHeight: "74px",
+    overflow: "hidden",
+    textShadow: light ? "0 2px 14px rgba(0,0,0,0.45)" : undefined,
+  });
 }
 
 function column(children: OgNode[], style: Record<string, unknown> = {}): OgNode {
@@ -124,12 +178,16 @@ function column(children: OgNode[], style: Record<string, unknown> = {}): OgNode
 }
 
 /**
- * The shared card: page-sized frame, the caller's body, then the luther.io footer.
+ * The shared text card: page-sized frame, wordmark row, the caller's body.
  *
  * Every OG card in the site goes through here, so the frame, the canvas size, the font
  * set and the PNG encode are decided once.
  */
-async function renderCard(body: OgNode[], footerRight: string): Promise<Uint8Array<ArrayBuffer>> {
+async function renderCard(
+  body: OgNode[],
+  footerRight: string,
+  tone: Tone = "paper",
+): Promise<Uint8Array<ArrayBuffer>> {
   const fonts = await loadFonts();
 
   const svg = await satori(
@@ -143,11 +201,11 @@ async function renderCard(body: OgNode[], footerRight: string): Promise<Uint8Arr
           boxSizing: "border-box",
           width: "100%",
           height: "100%",
-          padding: "64px",
-          backgroundColor: COLORS.bg,
+          padding: `${PADDING}px`,
+          backgroundColor: toneBackground(tone),
           fontFamily: "Archivo",
         },
-        children: [...body, footerRow("luther.io", footerRight)],
+        children: [headerRow(footerRight), ...body],
       },
     },
     {
@@ -164,10 +222,7 @@ export interface OgImageOptions {
   title: string;
   description?: string;
   category: string;
-  /**
-   * Title font size in px. Also scales the title's clamp height (`titleSize * 3.3`), so
-   * lowering it both shrinks the text and reduces how many lines survive.
-   */
+  /** Title font size in px; long titles shrink below it. */
   titleSize?: number;
   footerRight?: string;
   /** Big number in the top-right corner, e.g. how many articles exist. */
@@ -175,10 +230,12 @@ export interface OgImageOptions {
     value: number;
     label: string;
   };
+  /** Card ground: section pages use the book tone, article pages the article tone. */
+  tone?: Tone;
 }
 
 /**
- * Compact page card — kicker, title, optional description, attribution footer.
+ * Compact page card — kicker, title, optional description.
  *
  * Titles and descriptions longer than the frame are clipped with no ellipsis, and the
  * bundled fonts are latin-subset only: non-latin text renders as blank glyphs rather
@@ -186,89 +243,36 @@ export interface OgImageOptions {
  */
 export async function generateOgImage(options: OgImageOptions): Promise<Uint8Array<ArrayBuffer>> {
   const {
-    title,
-    description,
+    title: heading,
+    description: summary,
     category,
-    titleSize = 64,
-    footerRight = DEFAULT_ATTRIBUTION,
+    titleSize: preferred = 78,
+    footerRight = DEFAULT_FOOTER,
     count,
+    tone = "paper",
   } = options;
-
-  const heading = column(
-    [
-      accentBar(),
-      kicker(category),
-      {
-        type: "div",
-        props: {
-          style: {
-            fontSize: `${titleSize}px`,
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.08,
-            color: COLORS.ink,
-            maxWidth: "980px",
-            maxHeight: `${Math.round(titleSize * 3.3)}px`,
-            overflow: "hidden",
-          },
-          children: title,
-        },
-      },
-      ...(description
-        ? [
-            {
-              type: "div",
-              props: {
-                style: {
-                  fontSize: "24px",
-                  fontWeight: 400,
-                  lineHeight: 1.5,
-                  color: COLORS.muted,
-                  marginTop: "20px",
-                  maxWidth: "860px",
-                  maxHeight: "74px",
-                  overflow: "hidden",
-                },
-                children: description,
-              },
-            },
-          ]
-        : []),
-    ],
-    { flex: 1, minWidth: 0 },
-  );
 
   const tally = count
     ? [
         column(
           [
-            {
-              type: "div",
-              props: {
-                style: {
-                  fontSize: "180px",
-                  fontWeight: 800,
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1,
-                  color: COLORS.accent,
-                },
-                children: String(count.value),
-              },
-            },
-            {
-              type: "div",
-              props: {
-                style: {
-                  fontSize: "18px",
-                  fontWeight: 800,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  color: COLORS.muted,
-                  marginTop: "14px",
-                },
-                children: count.label,
-              },
-            },
+            text(String(count.value), {
+              fontFamily: "Source Serif 4",
+              fontSize: "150px",
+              fontWeight: 400,
+              letterSpacing: "-0.04em",
+              lineHeight: 1,
+              color: COLORS.accent,
+            }),
+            text(count.label, {
+              fontFamily: "Archivo",
+              fontSize: "18px",
+              fontWeight: 600,
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              color: COLORS.muted,
+              marginTop: "10px",
+            }),
           ],
           { alignItems: "flex-end", flexShrink: 0 },
         ),
@@ -286,11 +290,22 @@ export async function generateOgImage(options: OgImageOptions): Promise<Uint8Arr
             alignItems: "flex-end",
             gap: "48px",
           },
-          children: [heading, ...tally],
+          children: [
+            column(
+              [
+                kicker(category),
+                title(heading, preferred),
+                ...(summary && summary.trim() !== heading.trim() ? [description(summary)] : []),
+              ],
+              { flex: 1, minWidth: 0 },
+            ),
+            ...tally,
+          ],
         },
       },
     ],
     footerRight,
+    tone,
   );
 }
 
@@ -300,46 +315,14 @@ export interface ProfileOgOptions {
   tagline: string;
 }
 
-/** Homepage/default OG card: name + blurb + "Website Homepage" label, text only. */
+/** Homepage/default OG card: site name and description, text only. */
 export async function generateProfileOgImage(
   options: ProfileOgOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const { name, category, tagline } = options;
 
   return renderCard(
-    [
-      column([
-        accentBar(),
-        kicker(category),
-        {
-          type: "div",
-          props: {
-            style: {
-              fontSize: "88px",
-              fontWeight: 800,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.05,
-              color: COLORS.ink,
-            },
-            children: name,
-          },
-        },
-        {
-          type: "div",
-          props: {
-            style: {
-              fontSize: "26px",
-              fontWeight: 400,
-              lineHeight: 1.5,
-              color: COLORS.muted,
-              marginTop: "24px",
-              maxWidth: "900px",
-            },
-            children: tagline,
-          },
-        },
-      ]),
-    ],
+    [column([kicker(category), title(name, 96), description(tagline)])],
     "Website Homepage",
   );
 }
@@ -404,100 +387,20 @@ function fetchDecodedPhoto(url: string): Promise<DecodedPhoto | null> {
   return pending;
 }
 
-async function coverTile(
-  photo: DecodedPhoto,
-  width: number,
-  height: number,
-  left: number,
-  top: number,
-): Promise<OverlayOptions> {
-  const input = await sharp(photo.buffer)
-    .resize(width, height, { fit: "cover", position: "attention" })
-    .png()
-    .toBuffer();
-  return { input, left, top };
-}
-
-async function mattedTile(
-  photo: DecodedPhoto,
-  boxLeft: number,
-  boxTop: number,
-  boxWidth: number,
-  boxHeight: number,
-): Promise<OverlayOptions> {
-  const { data, info } = await sharp(photo.buffer)
-    .resize(boxWidth - 2, boxHeight - 2, { fit: "inside" })
-    .extend({
-      top: 1,
-      bottom: 1,
-      left: 1,
-      right: 1,
-      background: COLORS.border,
-    })
-    .png()
-    .toBuffer({ resolveWithObject: true });
-
-  const left = Math.max(
-    PHOTO_PANEL_LEFT,
-    Math.min(OG_IMAGE_WIDTH - info.width, boxLeft + Math.floor((boxWidth - info.width) / 2)),
+/** Keep the lightest part of the wash dark enough for small text on bright covers. */
+function coverGradient(): Buffer {
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_IMAGE_WIDTH}" height="${OG_IMAGE_HEIGHT}">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#000" stop-opacity="0.69"/>
+          <stop offset="0.44" stop-color="#000" stop-opacity="0.60"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0.87"/>
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#g)"/>
+    </svg>`,
   );
-  const top = Math.max(
-    0,
-    Math.min(OG_IMAGE_HEIGHT - info.height, boxTop + Math.floor((boxHeight - info.height) / 2)),
-  );
-  return { input: data, left, top };
-}
-
-async function buildPhotoComposites(photos: DecodedPhoto[]): Promise<OverlayOptions[]> {
-  if (photos.length === 1) {
-    const p0 = photos[0]!;
-    const ratio = p0.width / p0.height;
-    if (ratio >= 0.65 && ratio <= 2.2) {
-      return [await coverTile(p0, PHOTO_PANEL_WIDTH, OG_IMAGE_HEIGHT, PHOTO_PANEL_LEFT, 0)];
-    }
-    return [await mattedTile(p0, 668, 28, 504, 574)];
-  }
-
-  if (photos.length === 2) {
-    const p0 = photos[0]!;
-    const p1 = photos[1]!;
-    if (p0.width > p0.height && p1.width > p1.height) {
-      const halfHeight = Math.floor((OG_IMAGE_HEIGHT - PHOTO_GUTTER) / 2);
-      const bottomTop = halfHeight + PHOTO_GUTTER;
-      return Promise.all([
-        coverTile(p0, PHOTO_PANEL_WIDTH, halfHeight, PHOTO_PANEL_LEFT, 0),
-        coverTile(p1, PHOTO_PANEL_WIDTH, halfHeight, PHOTO_PANEL_LEFT, bottomTop),
-      ]);
-    }
-    const halfWidth = Math.floor((PHOTO_PANEL_WIDTH - PHOTO_GUTTER) / 2);
-    const rightLeft = PHOTO_PANEL_LEFT + halfWidth + PHOTO_GUTTER;
-    return Promise.all([
-      coverTile(p0, halfWidth, OG_IMAGE_HEIGHT, PHOTO_PANEL_LEFT, 0),
-      coverTile(p1, halfWidth, OG_IMAGE_HEIGHT, rightLeft, 0),
-    ]);
-  }
-
-  const firstThree = photos.slice(0, 3);
-  const allTallPortrait = firstThree.every((photo) => photo.height > photo.width * 1.3);
-  if (allTallPortrait) {
-    return Promise.all([
-      mattedTile(firstThree[0]!, 660, 28, 165, 574),
-      mattedTile(firstThree[1]!, 837, 28, 165, 574),
-      mattedTile(firstThree[2]!, 1014, 28, 165, 574),
-    ]);
-  }
-
-  const primaryWidth = 320;
-  const secondaryLeft = PHOTO_PANEL_LEFT + primaryWidth + PHOTO_GUTTER;
-  const secondaryWidth = OG_IMAGE_WIDTH - secondaryLeft;
-  const halfHeight = Math.floor((OG_IMAGE_HEIGHT - PHOTO_GUTTER) / 2);
-  const bottomTop = halfHeight + PHOTO_GUTTER;
-
-  return Promise.all([
-    coverTile(firstThree[0]!, primaryWidth, OG_IMAGE_HEIGHT, PHOTO_PANEL_LEFT, 0),
-    coverTile(firstThree[1]!, secondaryWidth, halfHeight, secondaryLeft, 0),
-    coverTile(firstThree[2]!, secondaryWidth, halfHeight, secondaryLeft, bottomTop),
-  ]);
 }
 
 export interface PhotoOgImageOptions {
@@ -508,142 +411,64 @@ export interface PhotoOgImageOptions {
   footerRight?: string | undefined;
 }
 
-/** Split Modernist photo card — left editorial card, right full-color sharp collage. */
+/**
+ * Photo card: the cover fills the frame under a dark wash, with the title and the
+ * photo/date line over it. Falls back to the text card when the cover can't be loaded.
+ */
 export async function generatePhotoOgImage(
   options: PhotoOgImageOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const { title, description, category, photos, footerRight = DEFAULT_ATTRIBUTION } = options;
+  const {
+    title: heading,
+    description: summary,
+    category,
+    photos,
+    footerRight = DEFAULT_FOOTER,
+  } = options;
 
-  const fetched = await Promise.all(photos.slice(0, 3).map(fetchDecodedPhoto));
-  const decoded = fetched.filter((photo): photo is DecodedPhoto => photo !== null);
+  const cover = photos.length ? await fetchDecodedPhoto(photos[0]!) : null;
 
-  if (decoded.length === 0) {
-    console.error("OG photo card fell back to text card: no photos could be decoded.");
+  if (!cover) {
+    console.error("OG photo card fell back to text card: no cover could be decoded.");
     return generateOgImage({
-      title,
-      ...(description !== undefined ? { description } : {}),
+      title: heading,
+      ...(summary !== undefined ? { description: summary } : {}),
       category,
-      titleSize: 56,
+      titleSize: 62,
       footerRight,
+      tone: "paper",
     });
   }
 
+  const base = await sharp(cover.buffer)
+    .resize(OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, { fit: "cover", position: "attention" })
+    .composite([{ input: coverGradient() }])
+    .png()
+    .toBuffer();
+
   const fonts = await loadFonts();
-  const titleMetrics =
-    title.length <= 36
-      ? { fontSize: 48, lineHeight: 1.08, maxHeight: 220 }
-      : title.length <= 75
-        ? { fontSize: 38, lineHeight: 1.12, maxHeight: 215 }
-        : { fontSize: 32, lineHeight: 1.16, maxHeight: 225 };
-
-  const visibleDescription =
-    description && description.trim() !== title.trim() ? description.trim() : undefined;
-
-  const svg = await satori(
+  const textSvg = await satori(
     {
       type: "div",
       props: {
         style: {
           display: "flex",
-          flexDirection: "row",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          boxSizing: "border-box",
           width: "100%",
           height: "100%",
+          padding: `${PADDING}px`,
           fontFamily: "Archivo",
+          color: "#ffffff",
         },
         children: [
-          {
-            type: "div",
-            props: {
-              style: {
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxSizing: "border-box",
-                width: `${PHOTO_PANEL_LEFT}px`,
-                height: "100%",
-                padding: "56px",
-                backgroundColor: COLORS.bg,
-                borderRight: `1px solid ${COLORS.border}`,
-              },
-              children: [
-                column([
-                  accentBar(),
-                  kicker(category),
-                  {
-                    type: "div",
-                    props: {
-                      style: {
-                        fontSize: `${titleMetrics.fontSize}px`,
-                        fontWeight: 800,
-                        letterSpacing: "-0.03em",
-                        lineHeight: titleMetrics.lineHeight,
-                        color: COLORS.ink,
-                        maxHeight: `${titleMetrics.maxHeight}px`,
-                        overflow: "hidden",
-                      },
-                      children: title,
-                    },
-                  },
-                  ...(visibleDescription
-                    ? [
-                        {
-                          type: "div",
-                          props: {
-                            style: {
-                              fontSize: "20px",
-                              fontWeight: 400,
-                              lineHeight: 1.45,
-                              color: COLORS.muted,
-                              marginTop: "18px",
-                              maxHeight: "90px",
-                              overflow: "hidden",
-                            },
-                            children: visibleDescription,
-                          },
-                        },
-                      ]
-                    : []),
-                ]),
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      borderTop: `2px solid ${COLORS.divider}`,
-                      paddingTop: "18px",
-                      fontSize: "17px",
-                      fontWeight: 600,
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      color: COLORS.ink,
-                    },
-                    children: [
-                      { type: "div", props: { children: "luther.io" } },
-                      {
-                        type: "div",
-                        props: {
-                          style: { color: COLORS.muted, fontWeight: 400 },
-                          children: footerRight,
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            type: "div",
-            props: {
-              style: {
-                width: `${PHOTO_PANEL_WIDTH}px`,
-                height: "100%",
-                backgroundColor: COLORS.surface,
-              },
-            },
-          },
+          headerRow(footerRight, true),
+          column([
+            kicker(category, true),
+            title(heading, 82, true),
+            ...(summary ? [description(summary, true)] : []),
+          ]),
         ],
       },
     },
@@ -654,8 +479,13 @@ export async function generatePhotoOgImage(
     },
   );
 
-  const composites = await buildPhotoComposites(decoded);
-  return new Uint8Array(await sharp(Buffer.from(svg)).composite(composites).png().toBuffer());
+  const textLayer = await sharp(Buffer.from(textSvg)).png().toBuffer();
+  return new Uint8Array(
+    await sharp(base)
+      .composite([{ input: textLayer }])
+      .png()
+      .toBuffer(),
+  );
 }
 
 export interface LinkOgImageOptions {
@@ -666,67 +496,34 @@ export interface LinkOgImageOptions {
   sourceAuthor?: string | undefined;
   sourceQuote?: string | undefined;
   footerRight?: string | undefined;
+  /** Bookmarks name the source; replies name what they answer. */
+  kind?: "bookmark" | "reply";
 }
 
-/** Editorial link/quote card with a compact Swiss reference callout box. */
+/** Text card for link posts: bookmark (source domain) and reply (target context). */
 export async function generateLinkOgImage(
   options: LinkOgImageOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const {
-    title,
-    description,
+    description: summary,
     category,
     sourceDomain,
     sourceAuthor,
     sourceQuote,
-    footerRight = DEFAULT_ATTRIBUTION,
+    footerRight = DEFAULT_FOOTER,
+    kind = "bookmark",
   } = options;
 
   const sourceLabel = sourceAuthor ? `${sourceAuthor} · ${sourceDomain}` : sourceDomain;
-  const visibleDescription =
-    description && description.trim() !== title.trim() ? description.trim() : undefined;
+  const heading = kind === "bookmark" ? sourceDomain : `Regarding ${sourceDomain}`;
+  const visibleSummary = summary && summary.trim() !== heading.trim() ? summary.trim() : undefined;
 
   return renderCard(
     [
       column([
-        accentBar(),
         kicker(category),
-        {
-          type: "div",
-          props: {
-            style: {
-              fontSize: "52px",
-              fontWeight: 800,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.08,
-              color: COLORS.ink,
-              maxWidth: "980px",
-              maxHeight: "116px",
-              overflow: "hidden",
-            },
-            children: title,
-          },
-        },
-        ...(visibleDescription
-          ? [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    fontSize: "22px",
-                    fontWeight: 400,
-                    lineHeight: 1.45,
-                    color: COLORS.muted,
-                    marginTop: "14px",
-                    maxWidth: "920px",
-                    maxHeight: "64px",
-                    overflow: "hidden",
-                  },
-                  children: visibleDescription,
-                },
-              },
-            ]
-          : []),
+        title(heading, 76),
+        ...(visibleSummary ? [description(visibleSummary)] : []),
         ...(sourceQuote
           ? [
               {
@@ -740,37 +537,27 @@ export async function generateLinkOgImage(
                     padding: "16px 22px",
                     backgroundColor: COLORS.surface,
                     border: `1px solid ${COLORS.border}`,
-                    borderLeft: `4px solid ${COLORS.accent}`,
+                    borderLeft: `3px solid ${COLORS.accent}`,
                     maxWidth: "980px",
                   },
                   children: [
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          fontSize: "13px",
-                          fontWeight: 800,
-                          letterSpacing: "0.14em",
-                          textTransform: "uppercase",
-                          color: COLORS.accent700,
-                        },
-                        children: sourceLabel,
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          fontSize: "21px",
-                          fontWeight: 600,
-                          lineHeight: 1.35,
-                          color: COLORS.ink,
-                          maxHeight: "58px",
-                          overflow: "hidden",
-                        },
-                        children: sourceQuote,
-                      },
-                    },
+                    text(sourceLabel, {
+                      fontFamily: "Archivo",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      letterSpacing: "0.12em",
+                      textTransform: "uppercase",
+                      color: COLORS.accent,
+                    }),
+                    text(sourceQuote, {
+                      fontFamily: "Source Serif 4",
+                      fontSize: "21px",
+                      fontWeight: 400,
+                      lineHeight: 1.35,
+                      color: COLORS.ink,
+                      maxHeight: "58px",
+                      overflow: "hidden",
+                    }),
                   ],
                 },
               },
@@ -779,6 +566,7 @@ export async function generateLinkOgImage(
       ]),
     ],
     footerRight,
+    kind === "bookmark" ? "notes" : "paper",
   );
 }
 
@@ -798,12 +586,12 @@ export async function profileOgImageResponse(options: ProfileOgOptions): Promise
   return pngResponse(await generateProfileOgImage(options));
 }
 
-/** A split Modernist photo card as an HTTP response. See `ogImageResponse`. */
+/** The cover photo card as an HTTP response. See `ogImageResponse`. */
 export async function photoOgImageResponse(options: PhotoOgImageOptions): Promise<Response> {
   return pngResponse(await generatePhotoOgImage(options));
 }
 
-/** An editorial link/quote card as an HTTP response. See `ogImageResponse`. */
+/** The bookmark/reply text card as an HTTP response. See `ogImageResponse`. */
 export async function linkOgImageResponse(options: LinkOgImageOptions): Promise<Response> {
   return pngResponse(await generateLinkOgImage(options));
 }

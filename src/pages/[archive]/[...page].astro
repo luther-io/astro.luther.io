@@ -2,19 +2,23 @@
 import type { GetStaticPaths, Page } from "astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import EntryList from "@components/EntryList.astro";
+import PhotoIndex from "@components/PhotoIndex.astro";
 import type { FeedItem } from "../../lib/feed";
-import { FEED_PAGE_SIZE, getFeedItems } from "../../lib/feed";
+import { FEED_PAGE_SIZE, getFeedItems, pagedDescription, pagedTitle } from "../../lib/feed";
 import { absoluteUrl } from "../../lib/urls";
 import type { ArchiveKind } from "../../shared/sections";
 import { archives, ogImagePath } from "../../shared/sections";
 
 export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   const items = await getFeedItems();
-  return (Object.keys(archives) as ArchiveKind[]).flatMap((kind) =>
-    paginate(items.filter((item) => item.kind === kind), {
-      pageSize: FEED_PAGE_SIZE, params: { archive: archives[kind].path.slice(1, -1) }, props: { kind },
-    })
-  );
+  // Articles has its own single, year-grouped page in src/pages/articles/index.astro.
+  return (Object.keys(archives) as ArchiveKind[])
+    .filter((kind) => kind !== "article")
+    .flatMap((kind) =>
+      paginate(items.filter((item) => item.kind === kind), {
+        pageSize: FEED_PAGE_SIZE, params: { archive: archives[kind].path.slice(1, -1) }, props: { kind },
+      })
+    );
 };
 
 interface Props {
@@ -27,25 +31,25 @@ const section = archives[kind];
 ---
 
 <BaseLayout
-    title={section.pageTitle}
-    description={section.description}
+    title={pagedTitle(section.pageTitle, page.currentPage)}
+    description={pagedDescription(section.description, page.currentPage)}
     image={absoluteUrl(ogImagePath(section))}
 >
-    <section class="bg-surface border-b-2 border-divider">
-        <div class="mx-auto max-w-[980px] px-5 xs:px-8 py-9 xs:py-14">
-            <p class="m-0 mb-3.5 text-xs uppercase tracking-[0.14em] text-muted">
-                {section.kicker ?? section.cardKicker}
-            </p>
-            <h1
-                class="m-0 mb-3 font-heading font-extrabold leading-[1.02] tracking-[-0.03em] text-[36px] xs:text-[44px] md:text-[52px]"
+    {kind === "photo" ? (
+        <PhotoIndex page={page} />
+    ) : (
+        <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">
+            <div
+                class="border-b border-ink pb-[35px] pt-[55px] max-[660px]:pb-[22px] max-[660px]:pt-[35px]"
             >
-                {section.heading}
-            </h1>
-            <p class="m-0 text-base max-w-[52ch] text-muted">
-                {section.blurb}
-            </p>
+                <h1
+                    class="m-0 font-display text-[clamp(40px,6vw,78px)] font-normal leading-none tracking-[-0.065em]"
+                >
+                    {section.heading}<span class="text-accent">.</span>
+                </h1>
+                <p class="m-0 mt-[10px] max-w-[52ch] text-muted">{section.blurb}</p>
+            </div>
+            <EntryList feed={kind} page={page} variant="home" />
         </div>
-    </section>
-
-    <EntryList feed={kind} page={page} />
+    )}
 </BaseLayout>

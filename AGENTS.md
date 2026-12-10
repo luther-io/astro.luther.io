@@ -82,8 +82,10 @@ Tooling in force — do not introduce alternatives without asking:
 ### Error Handling
 
 - Provide fallbacks for optional fields; prefer `?.` and `??` over manual null checks.
-- Wrap async data fetches (external RSS, WordPress API) in `try/catch` with a `console.error`
-  fallback — these run at build time, and an unhandled throw fails the whole build.
+- Content loaders (Micro.blog bookshelves, the Micropub CMS) must let fetch and validation errors
+  throw, so the build fails instead of publishing empty or partial data.
+- Wrap optional build-time fetches (such as OG card photos) in `try/catch` with a `console.error`
+  fallback — an unhandled throw there fails the whole build for something non-essential.
 
 ---
 
@@ -165,14 +167,12 @@ Article images live beside the content in `src/content/articles/images/`.
 - `/projects.astro`, `/about.astro`, `/404.astro`
 - `/[...section]/[slug].astro` — CMS details at the canonical path supplied by the CMS
 - `/books.astro` — Micro.blog bookshelf display; `/books/og.png.ts` generates its social image.
-- `/astrowp/index.astro`, `/astrowp/[slug].astro` — headless-WordPress demo; both `noindex`, and
-  excluded from the sitemap
 - `/rss.xml.ts`, `/llms.txt.ts`, `/llms-full.txt.ts` cover local articles, CMS posts and projects.
   `/articles/rss.xml.ts` carries local and CMS Articles only. The résumé is available at
   `/vidluther-resume.md`
 - OG image endpoints mirror the routes: `/og.png.ts`, `/about/og.png.ts`,
   `/[archive]/og.png.ts`, `/articles/[slug]/og.png.ts`, `/[...section]/[slug]/og.png.ts`, `/projects/og.png.ts`,
-  `/projects/[id]/og.png.ts`, `/books/og.png.ts`, `/astrowp/[slug]/og.png.ts`
+  `/projects/[id]/og.png.ts`, `/books/og.png.ts`
 
 ### Navigation & Social Links
 
@@ -266,15 +266,11 @@ Tailwind v4 loaded via the `@tailwindcss/vite` plugin (not PostCSS). Design toke
 --color-muted:   ink @ 55%
 ```
 
-`--color-text`, `--color-surface-raised`, `--color-border-subtle`, `--color-accent-hover` and
-`--color-tag-bg` are **legacy aliases**, kept only so the untouched `/astrowp` demo pages still
-render. Don't reach for them in new code.
-
 `@tailwindcss/typography`, `/forms`, and `/container-queries` are in `package.json` but **not
 loaded** — v4 requires an `@plugin` directive in CSS and `global.css` has none. Prose styling is
 hand-rolled in a `:global(.prose …)` block at the bottom of `src/layouts/ContentLayout.astro`, so
 `prose-*` variant classes elsewhere in the codebase do nothing. Tracked in
-[#133](https://github.com/vidluther/astro.luther.io/issues/133).
+[#133](https://github.com/luther-io/astro.luther.io/issues/133).
 
 ### Astro Component Structure
 
@@ -307,7 +303,6 @@ Use `class:list` for conditional classes; use `define:vars` to pass server value
 
 ```
 SITE_URL                      # Base URL (defaults to https://luther.io if unset)
-PUBLIC_WP_API_URL             # WordPress REST API URL (astrowp pages)
 MB_APP_TOKEN                  # Private Micro.blog token for bookshelves only
 MPCMS_URL                     # CMS base URL (HTTPS except local loopback)
 MPCMS_SITE                    # Required public destination registered with the CMS
@@ -351,7 +346,7 @@ All of these are read at **build time**. Changing a feed URL requires a rebuild,
 These exist but do nothing. They are documented here so they stop reading as live configuration:
 
 - `tailwind.config.mjs` — Tailwind v4 does not read it, and it uses `require()` in an ESM package so
-  it would throw if anything did. See [#133](https://github.com/vidluther/astro.luther.io/issues/133).
+  it would throw if anything did. See [#133](https://github.com/luther-io/astro.luther.io/issues/133).
 - `yarn.lock` — stale; pnpm is the package manager.
 - `@assets/*` in `tsconfig.json` — points at a directory that doesn't exist.
 - `getEntry` is imported but unused in `src/pages/projects/[id].astro`.
@@ -362,7 +357,7 @@ These exist but do nothing. They are documented here so they stop reading as liv
 
 ### Issue tracker
 
-GitHub Issues on `vidluther/astro.luther.io`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `luther-io/astro.luther.io`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -371,5 +366,6 @@ state labels. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
-Single-context. ADRs in `docs/adr/`, feature plans in `docs/plans/`, no `CONTEXT.md` yet. See
+Single-context. ADRs in `docs/adr/`, feature plans in `docs/plans/`, Ideal State Artifacts in
+`docs/isa/` (active: `docs/isa/luther-io-2027-redesign.md`), no `CONTEXT.md` yet. See
 `docs/agents/domain.md`.
