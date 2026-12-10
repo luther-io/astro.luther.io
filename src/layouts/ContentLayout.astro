@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import { formatDate } from "../lib/content-utils";
+import { authorLd, postDatesLd } from "../lib/structured-data";
 
 interface Props {
     title: string;
@@ -9,10 +10,14 @@ interface Props {
     url: string | URL;
     heading?: string;
     kicker?: string;
+    /** Kind shown before the date, e.g. "Note"; defaults to Article or Project. */
+    postLabel?: string;
+    /** Date text to show; defaults to formatDate(publishDate). */
+    displayDate?: string;
     tags?: string[];
     publishDate?: Date;
     image?: string;
-    schemaType?: "BlogPosting" | "CreativeWork";
+    schemaType?: "BlogPosting" | "CreativeWork" | "ProfilePage";
     backHref?: string;
     backLabel?: string;
     primaryHref?: string;
@@ -35,6 +40,8 @@ const {
     url,
     heading = title,
     kicker,
+    postLabel,
+    displayDate,
     tags,
     publishDate,
     image,
@@ -58,33 +65,49 @@ const resolvedPrimaryLabel =
     primaryLabel ??
     (backLabel ? `Back to ${backLabel.toLowerCase()}` : undefined);
 
-const autoKicker = publishDate
-    ? schemaType === "CreativeWork"
-        ? `Project · ${formatDate(publishDate)}`
-        : `Article · ${formatDate(publishDate)}${
-              readingTime ? ` · ${readingTime} min read` : ""
-          }`
+const publishedIso = publishDate
+    ? new Date(publishDate).toISOString().split("T")[0]
     : undefined;
+const kickerLabel = postLabel ?? (schemaType === "CreativeWork" ? "Project" : "Article");
+const kickerDate = displayDate ?? (publishDate ? formatDate(publishDate) : undefined);
+// Untitled posts have no headline, so their kicker line becomes the page's h1.
+const KickerTag = heading ? "small" : "h1";
 
-const jsonLd = {
+const site = Astro.site?.href ?? "https://luther.io/";
+// The About page describes the site's author, so its main entity is the Person
+// that StructuredData.astro declares site-wide (same @id).
+const profileLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    name: title,
+    description,
+    url: pageUrl,
+    ...(image && { image }),
+    mainEntity: {
+        "@type": "Person",
+        "@id": new URL("#person", site).href,
+        name: "Vidyut Luther",
+        alternateName: ["Vid Luther", "Vid"],
+        url: site,
+    },
+};
+
+const articleLd = {
     "@context": "https://schema.org",
     "@type": schemaType,
     headline: title,
     description,
     url: pageUrl,
     ...(image && { image }),
-    ...(publishDate && {
-        datePublished: new Date(publishDate).toISOString().split("T")[0],
-    }),
+    inLanguage: "en",
+    ...(publishDate && postDatesLd(publishDate)),
     ...(tags && tags.length > 0 && { keywords: tags.join(", ") }),
-    author: {
-        "@type": "Person",
-        name: "Vidyut Luther",
-        alternateName: ["Vid Luther", "Vid"],
-        url: "https://luther.io/about/",
-    },
+    author: authorLd(site),
+    publisher: { "@id": new URL("#person", site).href },
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
 };
+
+const jsonLd = schemaType === "ProfilePage" ? profileLd : articleLd;
 
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const h2Count = headings.filter((h) => h.depth === 2).length;
@@ -98,7 +121,7 @@ const showDescription = heading && description && !Astro.slots.has("header-body"
     image={image}
     description={description}
     url={pageUrl}
-    type="article"
+    type={schemaType === "ProfilePage" ? "profile" : "article"}
     jsonLd={jsonLd}
 >
     <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">
@@ -113,17 +136,23 @@ const showDescription = heading && description && !Astro.slots.has("header-body"
 
         <article>
             <div class="mx-auto max-w-[850px] border-b border-ink pb-6 pt-[5px]">
-                {heading ? (
-                    <small class="text-[12px] text-muted">
-                        {kicker ?? autoKicker}
-                        <slot name="kicker-extra" />
-                    </small>
-                ) : (
-                    <h1 class="m-0 font-body text-[12px] font-normal leading-[1.55] tracking-normal text-muted">
-                        {kicker ?? autoKicker}
-                        <slot name="kicker-extra" />
-                    </h1>
-                )}
+                <KickerTag
+                    class:list={[
+                        "text-[12px] text-muted",
+                        !heading && "m-0 font-body font-normal leading-[1.55] tracking-normal",
+                    ]}
+                >
+                    {kicker ? (
+                        kicker
+                    ) : kickerDate && publishedIso ? (
+                        <>
+                            {kickerLabel} ·{" "}
+                            <time datetime={publishedIso}>{kickerDate}</time>
+                            {readingTime ? ` · ${readingTime} min read` : ""}
+                        </>
+                    ) : null}
+                    <slot name="kicker-extra" />
+                </KickerTag>
                 {heading && (
                     <h1 class="mt-3 mb-4 max-w-[20ch] font-display text-[clamp(40px,6vw,78px)] font-normal leading-[0.99] tracking-[-0.065em] text-balance">
                         {heading}
@@ -145,7 +174,9 @@ const showDescription = heading && description && !Astro.slots.has("header-body"
                         >
                             VL
                         </span>
-                        Vid Luther
+                        <a href="/about/" rel="author" class="text-ink no-underline hover:text-accent">
+                            Vidyut Luther
+                        </a>
                     </div>
                 )}
             </div>

@@ -8,7 +8,6 @@ import {
     render,
 } from "astro:content";
 import ContentLayout from "../../layouts/ContentLayout.astro";
-import { formatDate } from "../../lib/content-utils";
 import { absoluteUrl } from "../../lib/urls";
 
 interface Props {
@@ -26,14 +25,12 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 
-const kicker = `Project · ${formatDate(entry.data.publishDate)}`;
 ---
 
 <ContentLayout
     title={entry.data.title}
     description={entry.data.description}
     headings={headings}
-    kicker={kicker}
     tags={entry.data.tags}
     publishDate={entry.data.publishDate}
     backHref="/projects/"

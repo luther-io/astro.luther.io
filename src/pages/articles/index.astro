@@ -9,13 +9,13 @@ const items = (await getFeedItems()).filter((item) => item.kind === "article");
 
 const years = new Map<number, FeedItem[]>();
 for (const item of items) {
-  const year = item.date.getFullYear();
+  const year = item.date.getUTCFullYear();
   years.set(year, [...(years.get(year) ?? []), item]);
 }
 const groups = [...years.entries()].sort(([a], [b]) => b - a);
 
 const dayLabel = (date: Date): string =>
-  date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 ---
 
 <BaseLayout
@@ -52,9 +52,12 @@ const dayLabel = (date: Date): string =>
                                         href={item.href}
                                         class="grid grid-cols-[60px_1fr_65px] items-baseline gap-4 py-[23px] no-underline hover:text-accent max-[660px]:grid-cols-[43px_1fr] max-[660px]:gap-[10px] max-[660px]:py-[15px]"
                                     >
-                                        <small class="text-[12px] text-muted">
+                                        <time
+                                            datetime={item.date.toISOString().split("T")[0]}
+                                            class="text-[12px] text-muted"
+                                        >
                                             {dayLabel(item.date)}
-                                        </small>
+                                        </time>
                                         <div class="min-w-0">
                                             <h3 class="m-0 font-display text-[clamp(19px,2.5vw,32px)] font-normal leading-[1.13] tracking-[-0.045em]">
                                                 {item.title}

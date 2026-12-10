@@ -2,7 +2,7 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import ContentLayout from "@layouts/ContentLayout.astro";
 import RelatedPosts from "@components/RelatedPosts.astro";
-import { getReadingTime, formatDate } from "../../lib/content-utils";
+import { getReadingTime } from "../../lib/content-utils";
 import { absoluteUrl } from "../../lib/urls";
 
 interface Props {
@@ -25,7 +25,7 @@ const { title, description, publishDate, tags } = entry.data;
     title={title}
     description={description}
     headings={headings}
-    kicker={`Article · ${formatDate(publishDate)} · ${getReadingTime(entry.body ?? "")} min read`}
+    readingTime={getReadingTime(entry.body ?? "")}
     tags={tags}
     publishDate={publishDate}
     backHref="/articles/"

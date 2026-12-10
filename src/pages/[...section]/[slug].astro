@@ -31,7 +31,7 @@ const { Content, headings } = await render(entry);
   </LinkLayout>
 ) : (
   <ContentLayout {...shared} articlePage headings={headings} heading={post.authoredTitle ?? ""}
-    kicker={`${post.label} · ${post.displayDate}`}>
+    postLabel={post.label} displayDate={post.displayDate}>
     {post.summary && <p slot="header-body">{post.summary}</p>}
     <Content />
     <RelatedPosts slot="after-content" entry={entry} />

@@ -42,8 +42,9 @@ export const home: Section = {
 
 export const articles: Section = {
   path: "/articles/",
-  pageTitle: "Articles written by Vid Luther on various topics",
-  description: "Articles written by me on various topics like aws, node, macos, php, etc.",
+  pageTitle: "Articles on the tech landscape by Vidyut Luther",
+  description:
+    "Long-form writing by Vidyut Luther (Vid Luther) on AI-assisted development, agentic coding, and three decades of building software.",
   heading: "Articles",
   blurb: "One stream, newest first.",
   kicker: "luther.io/articles",
