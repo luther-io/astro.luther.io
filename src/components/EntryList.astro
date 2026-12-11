@@ -13,9 +13,6 @@ interface Props {
   variant?: "home" | "archive";
 }
 
-// Section paths end in "/". Every URL ends in "/" — the site's canonical form
-// (docs/plans/final-page-feed.md, decision D1). If astro.config ever sets `base`, it must be
-// added here — Astro's page.url.* is not used.
 const hrefFor = (path: string, n: number): string => (n === 1 ? path : `${path}${n}/`);
 
 const { feed, page, variant = "archive" } = Astro.props;
