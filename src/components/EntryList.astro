@@ -130,6 +130,11 @@ const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: 
                                                 {context}
                                             </span>
                                         ) : null}
+                                        {(item.kind === "bookmark" || item.kind === "reply") && item.description ? (
+                                            <span class="mt-1 block text-sm leading-snug text-muted text-pretty [overflow-wrap:anywhere]">
+                                                {item.description}
+                                            </span>
+                                        ) : null}
                                     </span>
                                     <small class="justify-self-start rounded-md border border-[#e3e7ef] bg-[#f7f8fb] px-[7px] py-1 text-[12px] text-[#4c5669] max-[650px]:col-start-2">
                                         {kindLabel[item.kind]}

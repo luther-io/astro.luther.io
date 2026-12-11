@@ -75,6 +75,9 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const token = randomUUID();
   const target = "https://example.org/posts/42";
   const imageTarget = "https://example.net/gallery";
+  const summaryTarget = "https://example.com/with-summary";
+  const bookmarkSummary = "A bookmark with a CMS description.";
+  const replyText = "My rendered reply.";
   const cases = [
     { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
     { section: "notes", title: "Note · 8 Dec 2026", props: {} },
@@ -90,7 +93,12 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       text: "A rendered body. One Two",
       props: { "bookmark-of": [target], content: ["A **rendered** body.\n\n- One\n- Two"] },
     },
-    { section: "replies", title: `Regarding ${target}`, props: { "in-reply-to": [target] } },
+    {
+      section: "replies",
+      title: `Regarding ${target}`,
+      text: replyText,
+      props: { "in-reply-to": [target], content: ["My **rendered** reply."] },
+    },
     ...Array.from({ length: 10 }, () => ({
       section: "notes",
       title: "Note · 8 Dec 2026",
@@ -102,6 +110,17 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       title: `Bookmarked ${imageTarget}`,
       text: "",
       props: { "bookmark-of": [imageTarget], content: ["![Chart](https://example.net/chart.png)"] },
+    },
+    {
+      section: "bookmarks",
+      title: "A link worth keeping",
+      text: "",
+      props: {
+        name: ["A link worth keeping"],
+        "bookmark-of": [summaryTarget],
+        summary: [bookmarkSummary],
+        content: [],
+      },
     },
   ];
   const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } })
@@ -262,10 +281,14 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const homeHtml = await readFile(join(output, "index.html"), "utf8");
   assert.match(homeHtml, /Hi, I’m Vid Luther/);
   assert.match(homeHtml, /aria-label="Featured"/);
+  assert.ok(homeHtml.includes(`href="${summaryTarget}"`));
+  assert.ok(homeHtml.includes(bookmarkSummary), "Latest shows the bookmark summary");
   const homePage2 = await readFile(join(output, "2/index.html"), "utf8");
   assert.match(homePage2, /data-context="reply"/);
+  assert.ok(homePage2.includes(replyText), "Latest shows an excerpt of the reply");
   assert.match(homePage2, /data-context="bookmark"/);
   assert.ok(homePage2.includes(`href="${target}"`));
+  assert.ok(homePage2.includes("A rendered body. One Two"), "Latest falls back to bookmark notes");
   const bookmarksHtml = await readFile(join(output, "bookmarks/index.html"), "utf8");
   const bookmarkRows = bookmarksHtml.match(/<ol\b[\s\S]*?<\/ol>/)?.[0] ?? "";
   assert.ok(bookmarkRows.includes(`href="${target}"`));
@@ -281,6 +304,10 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   );
   assert.ok(bookmarkRows.includes(`href="${imageTarget}"`));
   assert.ok(bookmarkRows.includes('src="https://example.net/chart.png"'), "image-only notes stay");
+  assert.ok(
+    (await readFile(join(output, "replies/index.html"), "utf8")).includes(replyText),
+    "Replies archive shows the reply excerpt",
+  );
   for (const archive of ["", "articles", "notes", "photos", "bookmarks", "replies"]) {
     const html = await readFile(join(output, archive, "index.html"), "utf8");
     const expected = cases
