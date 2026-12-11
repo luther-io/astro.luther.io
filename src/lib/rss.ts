@@ -11,5 +11,12 @@ export async function getRssItems(feed: "all" | "articles"): Promise<RSSFeedItem
       pubDate: entry.date,
       link: entry.href,
       categories: entry.tags,
+      ...(entry.guid && {
+        customData: `<guid isPermaLink="false">${escapeXml(entry.guid)}</guid>`,
+      }),
     }));
+}
+
+function escapeXml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

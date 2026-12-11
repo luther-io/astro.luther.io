@@ -39,7 +39,7 @@ const pageUrl = typeof url === "string" ? url : url.toString();
 const formattedDate = formatDate(publishDate);
 
 const site = Astro.site?.href ?? "https://luther.io/";
-// Replies and bookmarks are short posts about another page.
+// Replies are short posts about another page.
 const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SocialMediaPosting",

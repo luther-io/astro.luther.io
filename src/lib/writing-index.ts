@@ -8,6 +8,8 @@ export interface IndexEntry {
   description: string;
   date: Date;
   href: string;
+  /** Feed ID when `href` is not unique to this entry (bookmarks link to someone else's page). */
+  guid?: string;
   body: string;
   tags: string[];
 }
@@ -28,13 +30,14 @@ export async function getWritingIndex(): Promise<IndexEntry[]> {
     tags: entry.data.tags,
   }));
   for (const entry of posts) {
-    const { title, description, date, href, plainText } = presentCmsPost(entry);
+    const { title, description, date, href, link, plainText } = presentCmsPost(entry);
     entries.push({
       kind: entry.data.kind,
       title,
       description,
       date,
-      href,
+      href: link,
+      ...(link !== href && { guid: entry.data.url[0] }),
       body: plainText,
       tags: entry.data.category ?? [],
     });

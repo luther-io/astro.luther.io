@@ -23,7 +23,7 @@ export function GET({ props }: { props: { entry: CmsEntry } }): Promise<Response
     return linkOgImageResponse({
       ...card,
       sourceDomain: new URL(post.target).hostname,
-      kind: props.entry.data.kind === "bookmark" ? "bookmark" : "reply",
+      kind: "reply",
     });
   return ogImageResponse({ ...card, tone: "notes" });
 }

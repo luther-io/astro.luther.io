@@ -76,6 +76,38 @@ const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: 
                 <ol class="m-0 list-none p-0">
                     {page.data.map((item) => {
                         const context = streamContext(item);
+                        if (feed === "bookmark") {
+                            const displayUrl = item.href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+                            return (
+                                <li class="grid grid-cols-[115px_1fr] items-baseline gap-3 border-t border-[#e3e6eb] py-[13px] max-[650px]:grid-cols-[92px_1fr]">
+                                    <time
+                                        datetime={item.date.toISOString()}
+                                        class="text-[13px] text-[#525b69]"
+                                    >
+                                        {formatDate(item.date)}
+                                    </time>
+                                    <div class="min-w-0 [overflow-wrap:anywhere]">
+                                        <a href={item.href} class="block font-semibold no-underline hover:text-[#264bc6]">
+                                            {item.hasTitle ? item.title : displayUrl}
+                                        </a>
+                                        {item.hasTitle ? (
+                                            <a
+                                                href={item.href}
+                                                class="mt-[3px] block break-all text-[13px] text-muted no-underline hover:underline"
+                                            >
+                                                {displayUrl}
+                                            </a>
+                                        ) : null}
+                                        {item.notesHtml ? (
+                                            <div
+                                                class="mt-2 max-w-[72ch] text-[15px] leading-[1.6] text-pretty [&_a]:underline [&_p]:m-0 [&_p+p]:mt-2 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_img]:h-auto [&_img]:max-w-full [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:max-w-[560px]"
+                                                set:html={item.notesHtml}
+                                            />
+                                        ) : null}
+                                    </div>
+                                </li>
+                            );
+                        }
                         return (
                             <li class="border-t border-[#e3e6eb]">
                                 <a
