@@ -2,16 +2,6 @@
  * Shared utilities for content pages (articles, projects).
  */
 
-/** Deterministic accent color from a content title via string hash → HSL. */
-export function generateAccentColor(title: string): string {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = title.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = hash % 360;
-  return `hsl(${hue}, 70%, 50%)`;
-}
-
 /** Strip HTML tags from a rendered string (e.g. WordPress excerpt.rendered). */
 export function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, "").trim();
