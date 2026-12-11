@@ -26,7 +26,6 @@
     "@fontsource/source-serif-4": "^5.3.2",
     "@luther-io/astro-micropub-loader": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
-    "@vercel/og": "^1.0.3",
     "astro": "7.5.0",
     "dotenv": "^18.0.9",
     "sanitize-html": "^2.18.2",
