@@ -305,6 +305,10 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   assert.ok(bookmarkRows.includes(`href="${imageTarget}"`));
   assert.ok(bookmarkRows.includes('src="https://example.net/chart.png"'), "image-only notes stay");
   assert.ok(
+    bookmarkRows.includes(bookmarkSummary),
+    "Bookmarks archive shows the summary when notes are absent",
+  );
+  assert.ok(
     (await readFile(join(output, "replies/index.html"), "utf8")).includes(replyText),
     "Replies archive shows the reply excerpt",
   );
