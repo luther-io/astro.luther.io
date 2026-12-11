@@ -50,6 +50,8 @@ const frames = photos.map((photo, index) => ({
     width: photo.width,
     height: photo.height,
     exif: photo.exif,
+    // Only the CMS's own words are shown as a caption; the alt fallback below is not.
+    description: photo.alt?.trim() ?? "",
     alt:
         photo.alt ||
         (isGallery ? `${heading}, photo ${index + 1} of ${photoCount}` : heading),
@@ -61,8 +63,10 @@ const hasAnyExif = frames.some(
 
 // The CMS body often repeats the caption used as the heading; show it once,
 // but never drop a body that carries its own markup.
-const captionText = (captionHtml ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const captionHasMarkup = /<[a-z][\s\S]*>/i.test(captionHtml ?? "");
+// `plainText` is the caption with entities decoded, the same text the heading is built from.
+const captionText = plainText.replace(/\s+/g, " ").trim();
+// Paragraph and line-break tags wrap every caption, so they don't count as markup.
+const captionHasMarkup = /<\/?(?!(?:p|br)\b)[a-z][^>]*>/i.test(captionHtml ?? "");
 const showCaption =
     !!captionHtml &&
     (captionHasMarkup || captionText !== heading.replace(/\s+/g, " ").trim());
@@ -155,6 +159,14 @@ const jsonLd = {
                     />
                 </button>
 
+                <p
+                    data-photo-description
+                    hidden={!frames[0]?.description}
+                    class="m-0 mt-3 max-w-[65ch] text-[15px] leading-[1.6] text-ink"
+                >
+                    {frames[0]?.description ?? ""}
+                </p>
+
                 {
                     hasAnyExif ? (
                         <div
@@ -207,6 +219,7 @@ const jsonLd = {
                                                 : ""
                                         }
                                         data-caption={photo.alt}
+                                        data-description={photo.description}
                                         class="cursor-pointer overflow-hidden rounded-md border border-divider bg-bg p-0 aria-pressed:border-2 aria-pressed:border-accent"
                                     >
                                         <img
@@ -314,11 +327,13 @@ const jsonLd = {
             settings: thumb.dataset.exifSettingsValue ?? "",
             captured: thumb.dataset.exifCapturedValue ?? "",
             alt: thumb.dataset.caption ?? "",
+            description: thumb.dataset.description ?? "",
         }));
         const hero = gallery.querySelector<HTMLImageElement>("[data-gallery-image]");
         const counter = gallery.querySelector<HTMLElement>("[data-gallery-counter]");
         const dialog = gallery.querySelector<HTMLDialogElement>("[data-gallery-dialog]");
         const dialogImage = gallery.querySelector<HTMLImageElement>("[data-dialog-image]");
+        const description = gallery.querySelector<HTMLElement>("[data-photo-description]");
         const exifBar = gallery.querySelector<HTMLElement>("[data-photo-exif]");
         const exifCamera = gallery.querySelector<HTMLElement>("[data-exif-camera]");
         const exifSettings = gallery.querySelector<HTMLElement>("[data-exif-settings]");
@@ -354,6 +369,10 @@ const jsonLd = {
                 syncAttr(dialogImage, "height", frame.height);
                 dialogImage.src = frame.fullSrc;
                 dialogImage.alt = frame.alt;
+            }
+            if (description) {
+                description.textContent = frame.description;
+                description.hidden = !frame.description;
             }
             if (exifBar) {
                 syncExifField(exifCamera, frame.camera);

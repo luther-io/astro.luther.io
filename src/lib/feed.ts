@@ -31,6 +31,8 @@ export interface FeedItem {
   readMinutes: number;
   photos?: CmsPhotoFrame[];
   referenceDomain?: string;
+  /** A bookmark's notes, sanitized HTML, shown in full on the bookmarks archive. */
+  notesHtml?: string;
 }
 
 let buildItems: Promise<FeedItem[]> | undefined;
@@ -72,13 +74,18 @@ async function loadFeedItems(): Promise<FeedItem[]> {
       kind: entry.data.kind,
       hasTitle: !!post.authoredTitle,
       title: post.title,
-      href: claim(post.href, `CMS ${entry.data.kind} "${entry.id}"`),
+      href:
+        entry.data.kind === "bookmark"
+          ? post.link
+          : claim(post.href, `CMS ${entry.data.kind} "${entry.id}"`),
       tags: entry.data.category ?? [],
       date: post.date,
       readMinutes: getReadingTime(post.plainText),
       description: post.description === post.title ? undefined : post.description,
       photos: post.photos,
       referenceDomain: post.target ? new URL(post.target).hostname : undefined,
+      // Image- or embed-only notes have no text but still belong in the list.
+      notesHtml: entry.data.kind === "bookmark" && post.bodyHtml.trim() ? post.bodyHtml : undefined,
     };
   });
 

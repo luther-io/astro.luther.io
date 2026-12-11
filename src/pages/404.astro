@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { absoluteUrl } from "../lib/urls";
 ---
 
-<BaseLayout title="Not Found" description="404 Error — this page was not found">
+<BaseLayout title="Not Found" description="404 Error — this page was not found" image={absoluteUrl("/og.png")}>
     <div class="mx-auto w-full max-w-[1180px] px-[clamp(20px,6vw,72px)]">
         <div class="border-b border-ink pb-[35px] pt-[55px] max-[660px]:pb-[22px] max-[660px]:pt-[35px]">
             <small class="text-[12px] uppercase tracking-[0.14em] text-muted">404</small>

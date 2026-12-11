@@ -74,6 +74,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const site = "https://luther.io";
   const token = randomUUID();
   const target = "https://example.org/posts/42";
+  const imageTarget = "https://example.net/gallery";
   const cases = [
     { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
     { section: "notes", title: "Note · 8 Dec 2026", props: {} },
@@ -83,7 +84,12 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       title: "Red Fort",
       props: { name: ["Red Fort"], summary: ["Evening light"] },
     },
-    { section: "bookmarks", title: `Bookmarked ${target}`, props: { "bookmark-of": [target] } },
+    {
+      section: "bookmarks",
+      title: `Bookmarked ${target}`,
+      text: "A rendered body. One Two",
+      props: { "bookmark-of": [target], content: ["A **rendered** body.\n\n- One\n- Two"] },
+    },
     { section: "replies", title: `Regarding ${target}`, props: { "in-reply-to": [target] } },
     ...Array.from({ length: 10 }, () => ({
       section: "notes",
@@ -91,6 +97,12 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       props: {},
     })),
     { section: "articles", title: "Article · 8 Dec 2026", props: {} },
+    {
+      section: "bookmarks",
+      title: `Bookmarked ${imageTarget}`,
+      text: "",
+      props: { "bookmark-of": [imageTarget], content: ["![Chart](https://example.net/chart.png)"] },
+    },
   ];
   const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } })
     .png()
@@ -147,8 +159,8 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   endpoint = `http://127.0.0.1:${address.port}`;
   const output = await mkdtemp(join(tmpdir(), "cms-site-"));
   t.after(() => rm(output, { recursive: true, force: true }));
-  const build = () =>
-    promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
+  const astro = (args: string[], extraEnv: NodeJS.ProcessEnv = {}) =>
+    promisify(execFile)("pnpm", ["exec", "astro", ...args], {
       env: {
         ...process.env,
         NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${new URL("./fixtures/books-only.ts", import.meta.url).href}`,
@@ -157,11 +169,23 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
         MPCMS_URL: endpoint,
         MPCMS_TOKEN: token,
         SITE_URL: site,
+        ...extraEnv,
       },
     });
+  const build = () => astro(["build", "--outDir", output]);
   const { stdout, stderr } = await build();
+  await astro(["check", "--noSync"]);
   assert.doesNotMatch(stdout + stderr, /Unexpected Micro\.blog request/);
-  assert.match(await readFile(join(output, "books/index.html"), "utf8"), /Fixture bookshelf book/);
+  const books = await readFile(join(output, "books/index.html"), "utf8");
+  assert.match(books, /Fixture bookshelf book/);
+  assert.deepEqual(
+    [...books.matchAll(/<section id="([^"]+)" aria-labelledby="heading-/g)].map(
+      (match) => match[1],
+    ),
+    ["reading", "to-read", "finished"],
+  );
+  assert.match(books, /Read in 2025/);
+  assert.doesNotMatch(books, /Fixture custom shelf/);
   assert.match(
     await readFile(join(output, "articles/linkblog/index.html"), "utf8"),
     /Starting a Linkblog/,
@@ -177,14 +201,22 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   assert.match(rss, /<link>https:\/\/luther\.io\/projects\/[^<]+<\/link>/);
   assert.match(articleRss, /<link>https:\/\/luther\.io\/articles\/linkblog\/<\/link>/);
   assert.doesNotMatch(articleRss, /<link>https:\/\/luther\.io\/projects\//);
-  for (const [index, { section, title }] of cases.entries()) {
+  for (const [index, { section, title, text = "A rendered body." }] of cases.entries()) {
     const path = `/${section}/${slugFor(index)}/`;
     const url = `${site}${path}`;
-    const rssItem = rss.split("<item>").find((item) => item.includes(`<link>${url}</link>`));
+    // Bookmarks have no page of their own; every list and feed links to the bookmarked page.
+    const link = section === "bookmarks" ? (cases[index].props["bookmark-of"]?.[0] ?? url) : url;
+    const rssItem = rss.split("<item>").find((item) => item.includes(`<link>${link}</link>`));
     assert.ok(rssItem?.includes(`<title>${title}</title>`), path);
-    assert.equal(articleRss.includes(`<link>${url}</link>`), section === "articles", path);
-    assert.ok(indexText.includes(`[${title}](${url})`), path);
-    assert.ok(fullText.includes(`## ${title}\n${url}\n\nA rendered body.\n`), path);
+    assert.equal(articleRss.includes(`<link>${link}</link>`), section === "articles", path);
+    assert.ok(indexText.includes(`[${title}](${link})`), path);
+    assert.ok(fullText.includes(`## ${title}\n${link}\n\n${text}\n`), path);
+    if (section === "bookmarks") {
+      assert.ok(rssItem?.includes(`<guid isPermaLink="false">${url}</guid>`), path);
+      for (const file of ["index.html", "og.png"])
+        await assert.rejects(readFile(join(output, path, file)), { code: "ENOENT" }, path);
+      continue;
+    }
     const html = await readFile(join(output, path, "index.html"), "utf8");
     assert.ok(html.includes(`<title>${title}</title>`), path);
     assert.ok(html.includes(`property="og:title" content="${title}"`), path);
@@ -209,11 +241,11 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
         .trim();
       assert.ok(headingText.includes(title), path);
     }
-    if (section === "replies" || section === "bookmarks")
-      assert.ok(html.includes(`href="${target}"`));
+    if (section === "replies") assert.ok(html.includes(`href="${target}"`));
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
     if (section === "photos") {
       assert.equal(html.split('alt="Test photo"').length - 1, 2);
+      assert.match(html, /data-photo-description[^>]*>\s*Test photo\s*</, path);
       if (index === 2) {
         const expectedCard = await generatePhotoOgImage({
           title: "A rendered body.",
@@ -233,11 +265,27 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const homePage2 = await readFile(join(output, "2/index.html"), "utf8");
   assert.match(homePage2, /data-context="reply"/);
   assert.match(homePage2, /data-context="bookmark"/);
+  assert.ok(homePage2.includes(`href="${target}"`));
+  const bookmarksHtml = await readFile(join(output, "bookmarks/index.html"), "utf8");
+  const bookmarkRows = bookmarksHtml.match(/<ol\b[\s\S]*?<\/ol>/)?.[0] ?? "";
+  assert.ok(bookmarkRows.includes(`href="${target}"`));
+  assert.ok(bookmarkRows.includes("example.org/posts/42"));
+  assert.ok(
+    bookmarkRows.includes("<strong>rendered</strong>"),
+    "bookmark notes render in the list",
+  );
+  assert.ok(
+    bookmarkRows.includes("<li>One</li>") &&
+      bookmarkRows.includes(":list-disc") &&
+      bookmarkRows.includes(":max-w-full"),
+  );
+  assert.ok(bookmarkRows.includes(`href="${imageTarget}"`));
+  assert.ok(bookmarkRows.includes('src="https://example.net/chart.png"'), "image-only notes stay");
   for (const archive of ["", "articles", "notes", "photos", "bookmarks", "replies"]) {
     const html = await readFile(join(output, archive, "index.html"), "utf8");
     const expected = cases
       .map(({ section }, index) => ({ section, href: `/${section}/${slugFor(index)}/` }))
-      .filter(({ section }) => !archive || section === archive)
+      .filter(({ section }) => (!archive || section === archive) && section !== "bookmarks")
       .reverse();
     const pages = [html];
     if (expected.length > 10)
@@ -272,6 +320,11 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       return true;
     });
   }
+  articleSlug = "cms-detail-check-0";
+  await assert.rejects(
+    astro(["build", "--outDir", output], { BOOKS_FIXTURE_INVALID_PAGE: "1" }),
+    /returned malformed bookshelf data/,
+  );
 });
 
 test("presentPhotoExif formats camera details and capture-local time while omitting absent fields", () => {

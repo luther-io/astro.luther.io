@@ -4,6 +4,8 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import { bookshelfSchema, microblogBookshelvesLoader } from "./lib/microblog-loader";
 
+const publishedSlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
 export const collections = {
   cmsPosts: defineCollection({ loader: micropubLoader() }),
   bookshelves: defineCollection({
@@ -16,6 +18,7 @@ export const collections = {
       base: "./src/content/articles",
     }),
     schema: z.object({
+      slug: publishedSlug,
       title: z.string(),
       description: z.string(),
       publishDate: z.coerce.date(),
@@ -31,6 +34,7 @@ export const collections = {
       base: "./src/content/projects",
     }),
     schema: z.object({
+      slug: publishedSlug,
       title: z.string(),
       description: z.string(),
       publishDate: z.coerce.date(),
