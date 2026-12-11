@@ -30,7 +30,7 @@
     "astro": "7.5.0",
     "dotenv": "^18.0.9",
     "sanitize-html": "^2.18.2",
-    "satori": "^0.19.3",
+    "satori": "^0.64.0",
     "sharp": "^0.35.4",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3"
