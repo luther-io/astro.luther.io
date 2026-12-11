@@ -11,8 +11,9 @@
     "astro": "astro",
     "rename:articles": "node scripts/rename-articles.mjs",
     "check:baseline": "node scripts/check-build-baseline.ts",
+    "test": "node --test scripts/test-invariants.ts scripts/test-cms-site.ts scripts/test-og.ts && pnpm --filter micropub-site-fixture test",
     "test:gallery": "node --test scripts/test-gallery.ts",
-    "lint": "oxlint",
+    "lint": "oxlint -D typescript/consistent-type-imports",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "test:og": "node --test scripts/test-og.ts"

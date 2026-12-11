@@ -147,8 +147,8 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   endpoint = `http://127.0.0.1:${address.port}`;
   const output = await mkdtemp(join(tmpdir(), "cms-site-"));
   t.after(() => rm(output, { recursive: true, force: true }));
-  const build = () =>
-    promisify(execFile)("pnpm", ["exec", "astro", "build", "--outDir", output], {
+  const astro = (args: string[], extraEnv: NodeJS.ProcessEnv = {}) =>
+    promisify(execFile)("pnpm", ["exec", "astro", ...args], {
       env: {
         ...process.env,
         NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${new URL("./fixtures/books-only.ts", import.meta.url).href}`,
@@ -157,11 +157,23 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
         MPCMS_URL: endpoint,
         MPCMS_TOKEN: token,
         SITE_URL: site,
+        ...extraEnv,
       },
     });
+  const build = () => astro(["build", "--outDir", output]);
   const { stdout, stderr } = await build();
+  await astro(["check", "--noSync"]);
   assert.doesNotMatch(stdout + stderr, /Unexpected Micro\.blog request/);
-  assert.match(await readFile(join(output, "books/index.html"), "utf8"), /Fixture bookshelf book/);
+  const books = await readFile(join(output, "books/index.html"), "utf8");
+  assert.match(books, /Fixture bookshelf book/);
+  assert.deepEqual(
+    [...books.matchAll(/<section id="([^"]+)" aria-labelledby="heading-/g)].map(
+      (match) => match[1],
+    ),
+    ["reading", "to-read", "finished"],
+  );
+  assert.match(books, /Read in 2025/);
+  assert.doesNotMatch(books, /Fixture custom shelf/);
   assert.match(
     await readFile(join(output, "articles/linkblog/index.html"), "utf8"),
     /Starting a Linkblog/,
@@ -272,6 +284,11 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       return true;
     });
   }
+  articleSlug = "cms-detail-check-0";
+  await assert.rejects(
+    astro(["build", "--outDir", output], { BOOKS_FIXTURE_INVALID_PAGE: "1" }),
+    /returned malformed bookshelf data/,
+  );
 });
 
 test("presentPhotoExif formats camera details and capture-local time while omitting absent fields", () => {
