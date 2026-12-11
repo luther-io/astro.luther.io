@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@types/sanitize-html": "^2.16.2",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "latest",
     "playwright": "^1.65.2"
   },
