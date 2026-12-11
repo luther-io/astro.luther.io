@@ -245,6 +245,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
     if (section === "photos") {
       assert.equal(html.split('alt="Test photo"').length - 1, 2);
+      assert.match(html, /data-photo-description[^>]*>\s*Test photo\s*</, path);
       if (index === 2) {
         const expectedCard = await generatePhotoOgImage({
           title: "A rendered body.",
