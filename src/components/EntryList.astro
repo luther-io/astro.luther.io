@@ -103,6 +103,10 @@ const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: 
                                                 class="mt-2 max-w-[72ch] text-[15px] leading-[1.6] text-pretty [&_a]:underline [&_p]:m-0 [&_p+p]:mt-2 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_img]:h-auto [&_img]:max-w-full [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:max-w-[560px]"
                                                 set:html={item.notesHtml}
                                             />
+                                        ) : item.description ? (
+                                            <p class="mt-2 mb-0 max-w-[72ch] text-[15px] leading-[1.6] text-pretty">
+                                                {item.description}
+                                            </p>
                                         ) : null}
                                     </div>
                                 </li>
@@ -128,6 +132,11 @@ const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: 
                                                 data-context={item.kind}
                                             >
                                                 {context}
+                                            </span>
+                                        ) : null}
+                                        {(item.kind === "bookmark" || item.kind === "reply") && item.description ? (
+                                            <span class="mt-1 block text-sm leading-snug text-muted text-pretty [overflow-wrap:anywhere]">
+                                                {item.description}
                                             </span>
                                         ) : null}
                                     </span>
