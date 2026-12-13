@@ -11,9 +11,14 @@
       "src": "/favicons/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/favicons/icon-full.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ],
-  "theme_color": "#ec3013",
-  "background_color": "#f3f2f2",
+  "theme_color": "#141414",
+  "background_color": "#141414",
   "display": "standalone"
 }
