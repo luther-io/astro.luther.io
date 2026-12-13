@@ -34,6 +34,7 @@ const resolvedImageAlt = imageAlt ?? resolvedOgTitle;
 ---
 
 <meta charset="UTF-8" />
+<meta name="description" content={description} />
 {noindex && <meta name="robots" content="noindex, follow" />}
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -47,8 +48,8 @@ const resolvedImageAlt = imageAlt ?? resolvedOgTitle;
 <meta property="og:image:alt" content={resolvedImageAlt} />
 <meta property="og:site_name" content="luther.io" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" property="og:description" content={description} />
-<meta name="title" property="og:title" content={resolvedOgTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:title" content={resolvedOgTitle} />
 <meta property="og:url" content={url} />
 <meta property="og:type" content={type} />
 

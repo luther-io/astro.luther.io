@@ -238,7 +238,8 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     }
     const html = await readFile(join(output, path, "index.html"), "utf8");
     assert.ok(html.includes(`<title>${title}</title>`), path);
-    assert.ok(html.includes(`property="og:title" content="${title}"`), path);
+    assert.ok(html.includes(`<meta property="og:title" content="${title}"`), path);
+    assert.match(html, /<meta property="og:description" content="[^"]+"/, path);
     assert.ok(html.includes(`rel="canonical" href="${site}${path}"`), path);
     assert.ok(html.includes(`property="og:image" content="${site}${path}og.png"`), path);
     assert.equal((await sharp(join(output, path, "og.png")).metadata()).width, 1200);
