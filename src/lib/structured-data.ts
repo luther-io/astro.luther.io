@@ -9,8 +9,7 @@ export function authorLd(site: string): Record<string, unknown> {
   };
 }
 
-/** A post's publish date as `YYYY-MM-DD`; posts aren't tracked for edits, so it's also the modified date. */
-export function postDatesLd(publishDate: Date): { datePublished: string; dateModified: string } {
-  const day = new Date(publishDate).toISOString().split("T")[0];
-  return { datePublished: day, dateModified: day };
+export interface PostDatesLd {
+  datePublished: string;
+  dateModified: string;
 }

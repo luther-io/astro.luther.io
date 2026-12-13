@@ -155,7 +155,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
           "mp-slug": [slug],
           "post-status": ["published"],
           published: [`2026-12-08T12:${String(index).padStart(2, "0")}:00Z`],
-          updated: ["2026-12-08T12:00:00Z"],
+          updated: ["2026-12-09T08:45:12+05:30"],
           url: [`${site}/${section}/${slug}/`],
           content: ["A **rendered** body."],
           category: [index === 0 || index === 2 ? "fixture-pair" : "fixture-writing"],
@@ -237,6 +237,13 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       continue;
     }
     const html = await readFile(join(output, path, "index.html"), "utf8");
+    const post = Array.from(
+      html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
+      (match) => JSON.parse(match[1]),
+    ).find((item) => item.url === url);
+    assert.ok(post, path);
+    assert.equal(post.datePublished, `2026-12-08T12:${String(index).padStart(2, "0")}:00Z`, path);
+    assert.equal(post.dateModified, "2026-12-09T08:45:12+05:30", path);
     assert.ok(html.includes(`<title>${title}</title>`), path);
     assert.ok(html.includes(`<meta property="og:title" content="${title}"`), path);
     assert.match(html, /<meta property="og:description" content="[^"]+"/, path);
@@ -264,6 +271,14 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     if (section === "replies") assert.ok(html.includes(`href="${target}"`));
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
     if (section === "photos") {
+      const frames = post.associatedMedia ?? [post];
+      assert.equal(frames.length, index === 2 ? 1 : 2);
+      for (const frame of frames) {
+        assert.equal(frame["@type"], "ImageObject");
+        assert.equal(frame.license, `${site}/licensing/`);
+        assert.equal(frame.acquireLicensePage, `${site}/licensing/#request`);
+      }
+      assert.ok(html.includes('href="/licensing/"'), path);
       assert.equal(html.split('alt="Test photo"').length - 1, 2);
       assert.match(html, /data-photo-description[^>]*>\s*Test photo\s*</, path);
       if (index === 2) {
@@ -279,6 +294,9 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       }
     }
   }
+  const licensing = await readFile(join(output, "licensing/index.html"), "utf8");
+  assert.match(licensing, /id="request"/);
+  assert.match(licensing, /href="mailto:/);
   const homeHtml = await readFile(join(output, "index.html"), "utf8");
   assert.match(homeHtml, /Hi, I’m Vid Luther/);
   assert.match(homeHtml, /aria-label="Featured"/);
