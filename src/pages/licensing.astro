@@ -1,0 +1,32 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { absoluteUrl } from "../lib/urls";
+---
+
+<BaseLayout
+    title="Photo licensing | luther.io"
+    description="How to request permission to use a photograph by Vidyut Luther."
+    image={absoluteUrl("/photos/og.png")}
+    url={absoluteUrl("/licensing/")}
+    type="website"
+>
+    <article class="mx-auto max-w-[760px] px-[clamp(20px,6vw,72px)] py-12">
+        <a class="text-sm text-accent hover:underline" href="/photos/">← All photos</a>
+        <h1 class="mt-8 font-display text-[clamp(40px,6vw,72px)] font-normal leading-none tracking-[-0.06em]">
+            Photo licensing
+        </h1>
+        <p class="mt-6">
+            I own the copyright to my photographs on luther.io. You can share a link
+            to any photo page. If you’d like to reproduce a photograph, please ask
+            for permission first. Crediting me doesn’t grant a license.
+        </p>
+        <h2 id="request" class="mt-10 font-display text-3xl">Request a license</h2>
+        <p class="mt-4">
+            Email <a class="text-accent underline" href="mailto:vid@luther.io">vid@luther.io</a>
+            with a link to the photo, where you’d like to use it, and for how long.
+            For a gallery, include the photo number. Please wait for my written
+            permission before using the image.
+        </p>
+        <p class="mt-8 text-sm text-muted">© Vidyut Luther</p>
+    </article>
+</BaseLayout>

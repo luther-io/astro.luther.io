@@ -271,6 +271,14 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     if (section === "replies") assert.ok(html.includes(`href="${target}"`));
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
     if (section === "photos") {
+      const frames = post.associatedMedia ?? [post];
+      assert.equal(frames.length, index === 2 ? 1 : 2);
+      for (const frame of frames) {
+        assert.equal(frame["@type"], "ImageObject");
+        assert.equal(frame.license, `${site}/licensing/`);
+        assert.equal(frame.acquireLicensePage, `${site}/licensing/#request`);
+      }
+      assert.ok(html.includes('href="/licensing/"'), path);
       assert.equal(html.split('alt="Test photo"').length - 1, 2);
       assert.match(html, /data-photo-description[^>]*>\s*Test photo\s*</, path);
       if (index === 2) {
@@ -286,6 +294,9 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       }
     }
   }
+  const licensing = await readFile(join(output, "licensing/index.html"), "utf8");
+  assert.match(licensing, /id="request"/);
+  assert.match(licensing, /href="mailto:/);
   const homeHtml = await readFile(join(output, "index.html"), "utf8");
   assert.match(homeHtml, /Hi, I’m Vid Luther/);
   assert.match(homeHtml, /aria-label="Featured"/);

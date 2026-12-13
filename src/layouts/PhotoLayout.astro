@@ -75,6 +75,7 @@ const showCaption =
 
 const site = Astro.site?.href ?? "https://luther.io/";
 const author = authorLd(site);
+const license = new URL("/licensing/", site).href;
 const imageLd = (frame: { src: string; alt: string }, caption: string = frame.alt) => ({
     "@type": "ImageObject",
     contentUrl: frame.src,
@@ -82,6 +83,8 @@ const imageLd = (frame: { src: string; alt: string }, caption: string = frame.al
     creator: author,
     creditText: "Vidyut Luther",
     copyrightNotice: "© Vidyut Luther",
+    license,
+    acquireLicensePage: `${license}#request`,
 });
 // One photo is an image; several are a gallery of images.
 const jsonLd = {
@@ -300,6 +303,10 @@ const jsonLd = {
                 </div>
             ) : null
         }
+
+        <p class="mt-6 text-sm text-muted">
+            © Vidyut Luther · <a class="text-accent underline" href="/licensing/">Photo licensing</a>
+        </p>
 
         <slot name="after-content" />
 
