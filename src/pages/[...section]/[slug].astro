@@ -14,6 +14,7 @@ const { entry } = Astro.props;
 const post = presentCmsPost(entry);
 const shared = {
   title: post.title, description: post.description, publishDate: post.date,
+  dates: { datePublished: entry.data.published[0], dateModified: entry.data.updated[0] },
   image: absoluteUrl(`${post.href}og.png`), url: absoluteUrl(post.href),
   backHref: "/", backLabel: "All writing", tags: entry.data.category ?? [],
 };
