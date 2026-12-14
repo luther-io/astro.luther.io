@@ -25,7 +25,7 @@ const labels = {
 } as const;
 
 export interface CmsPostView {
-  /** The post's own path on luther.io. Bookmarks have no page there; see `link`. */
+  /** The post's own path on luther.io, from the CMS's canonical URL. */
   href: string;
   /** Where a reader goes from a list or feed: the bookmarked page for bookmarks, else `href`. */
   link: string;
@@ -96,11 +96,7 @@ export function presentCmsPost(entry: CmsEntry): CmsPostView {
 export async function cmsDetailPaths(): Promise<
   { params: { section: string; slug: string }; props: { entry: CmsEntry } }[]
 > {
-  // Bookmarks are shown in full on /bookmarks/ and link straight to the bookmarked page.
-  const entries = (await getCollection("cmsPosts")).filter(
-    (entry) => entry.data.kind !== "bookmark",
-  );
-  return entries.map((entry) => {
+  return (await getCollection("cmsPosts")).map((entry) => {
     const path = decodeURI(new URL(entry.data.url[0]).pathname).split("/").filter(Boolean);
     const slug = path.pop()!;
     return { params: { section: path.join("/"), slug }, props: { entry } };

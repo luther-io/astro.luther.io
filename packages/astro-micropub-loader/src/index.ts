@@ -83,6 +83,7 @@ const postProperties = z.looseObject({
   photo: z.array(photo).optional(),
   "bookmark-of": z.tuple([publicUrl]).optional(),
   "in-reply-to": z.tuple([publicUrl]).optional(),
+  syndication: z.array(publicUrl).optional(),
   content: z.array(z.union([z.string(), z.object({ html: z.string() })])).optional(),
 });
 

@@ -78,6 +78,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const summaryTarget = "https://example.com/with-summary";
   const bookmarkSummary = "A bookmark with a CMS description.";
   const replyText = "My rendered reply.";
+  const syndicated = "https://bsky.app/profile/luther.io/post/3abc";
   const cases = [
     { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
     { section: "notes", title: "Note · 8 Dec 2026", props: {} },
@@ -91,7 +92,11 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       section: "bookmarks",
       title: `Bookmarked ${target}`,
       text: "A rendered body. One Two",
-      props: { "bookmark-of": [target], content: ["A **rendered** body.\n\n- One\n- Two"] },
+      props: {
+        "bookmark-of": [target],
+        content: ["A **rendered** body.\n\n- One\n- Two"],
+        syndication: [syndicated],
+      },
     },
     {
       section: "replies",
@@ -223,19 +228,15 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   for (const [index, { section, title, text = "A rendered body." }] of cases.entries()) {
     const path = `/${section}/${slugFor(index)}/`;
     const url = `${site}${path}`;
-    // Bookmarks have no page of their own; every list and feed links to the bookmarked page.
+    // Feeds and llms.txt link a bookmark to the bookmarked page; its own page is the guid.
     const link = section === "bookmarks" ? (cases[index].props["bookmark-of"]?.[0] ?? url) : url;
     const rssItem = rss.split("<item>").find((item) => item.includes(`<link>${link}</link>`));
     assert.ok(rssItem?.includes(`<title>${title}</title>`), path);
     assert.equal(articleRss.includes(`<link>${link}</link>`), section === "articles", path);
     assert.ok(indexText.includes(`[${title}](${link})`), path);
     assert.ok(fullText.includes(`## ${title}\n${link}\n\n${text}\n`), path);
-    if (section === "bookmarks") {
+    if (section === "bookmarks")
       assert.ok(rssItem?.includes(`<guid isPermaLink="false">${url}</guid>`), path);
-      for (const file of ["index.html", "og.png"])
-        await assert.rejects(readFile(join(output, path, file)), { code: "ENOENT" }, path);
-      continue;
-    }
     const html = await readFile(join(output, path, "index.html"), "utf8");
     const post = Array.from(
       html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
@@ -250,7 +251,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     assert.ok(html.includes(`rel="canonical" href="${site}${path}"`), path);
     assert.ok(html.includes(`property="og:image" content="${site}${path}og.png"`), path);
     assert.equal((await sharp(join(output, path, "og.png")).metadata()).width, 1200);
-    assert.ok(html.includes("<strong>rendered</strong>"), path);
+    if (text.includes("rendered")) assert.ok(html.includes("<strong>rendered</strong>"), path);
     const related = html.match(/Related posts\s*<\/h2>([\s\S]*?)<\/ol>/)?.[1];
     assert.ok(related, path);
     assert.ok(!related.includes(`href="${path}"`), path);
@@ -269,6 +270,16 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       assert.ok(headingText.includes(title), path);
     }
     if (section === "replies") assert.ok(html.includes(`href="${target}"`));
+    if (section === "bookmarks" || section === "replies") {
+      const reference = cases[index].props[section === "bookmarks" ? "bookmark-of" : "in-reply-to"];
+      const mf2 = section === "bookmarks" ? "u-bookmark-of" : "u-in-reply-to";
+      assert.match(html, /<article class="h-entry\b/, path);
+      assert.match(html, new RegExp(`href="${reference?.[0]}"[^>]*class="${mf2}\\b`), path);
+      assert.ok(html.includes(`class="u-url`) && html.includes(`href="${url}"`), path);
+      assert.match(html, /<time class="dt-published" datetime="2026-12-08T12:\d\d:00Z"/, path);
+      const syndication = (cases[index].props as { syndication?: string[] }).syndication;
+      assert.equal(html.includes(`href="${syndicated}" rel="syndication"`), !!syndication, path);
+    }
     // The hero frame and the enlarged dialog both carry the selected photo's alt.
     if (section === "photos") {
       const frames = post.associatedMedia ?? [post];
@@ -300,17 +311,19 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const homeHtml = await readFile(join(output, "index.html"), "utf8");
   assert.match(homeHtml, /Hi, I’m Vid Luther/);
   assert.match(homeHtml, /aria-label="Featured"/);
-  assert.ok(homeHtml.includes(`href="${summaryTarget}"`));
+  const permalink = (index: number) => `href="/${cases[index].section}/${slugFor(index)}/"`;
+  assert.ok(homeHtml.includes(permalink(cases.length - 1)), "Latest links a bookmark to its page");
   assert.ok(homeHtml.includes(bookmarkSummary), "Latest shows the bookmark summary");
   const homePage2 = await readFile(join(output, "2/index.html"), "utf8");
   assert.match(homePage2, /data-context="reply"/);
   assert.ok(homePage2.includes(replyText), "Latest shows an excerpt of the reply");
   assert.match(homePage2, /data-context="bookmark"/);
-  assert.ok(homePage2.includes(`href="${target}"`));
+  assert.ok(homePage2.includes(permalink(4)), "Latest links a bookmark to its page");
   assert.ok(homePage2.includes("A rendered body. One Two"), "Latest falls back to bookmark notes");
   const bookmarksHtml = await readFile(join(output, "bookmarks/index.html"), "utf8");
   const bookmarkRows = bookmarksHtml.match(/<ol\b[\s\S]*?<\/ol>/)?.[0] ?? "";
-  assert.ok(bookmarkRows.includes(`href="${target}"`));
+  assert.ok(bookmarkRows.includes(permalink(4)), "bookmark rows link to their permalink");
+  assert.ok(bookmarkRows.includes(`href="${target}"`), "and keep the bookmarked link");
   assert.ok(bookmarkRows.includes("example.org/posts/42"));
   assert.ok(
     bookmarkRows.includes("<strong>rendered</strong>"),
@@ -335,7 +348,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     const html = await readFile(join(output, archive, "index.html"), "utf8");
     const expected = cases
       .map(({ section }, index) => ({ section, href: `/${section}/${slugFor(index)}/` }))
-      .filter(({ section }) => (!archive || section === archive) && section !== "bookmarks")
+      .filter(({ section }) => !archive || section === archive)
       .reverse();
     const pages = [html];
     if (expected.length > 10)
