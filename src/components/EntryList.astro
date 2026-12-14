@@ -88,17 +88,36 @@ const kindLabel = { article: "Article", note: "Note", photo: "Photo", bookmark: 
                                         {formatDate(item.date)}
                                     </time>
                                     <div class="min-w-0 [overflow-wrap:anywhere]">
-                                        <a href={item.href} class="block font-semibold no-underline hover:text-[#264bc6]">
-                                            {item.hasTitle ? item.title : displayUrl}
-                                        </a>
-                                        <a
-                                            href={external}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="mt-[3px] block break-all text-[13px] text-muted no-underline hover:underline"
-                                        >
-                                            {item.hasTitle ? displayUrl : (item.referenceDomain ?? displayUrl)} ↗
-                                        </a>
+                                        {item.hasTitle ? (
+                                            <>
+                                                <a href={item.href} class="block font-semibold no-underline hover:text-[#264bc6]">
+                                                    {item.title}
+                                                </a>
+                                                <a
+                                                    href={external}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="mt-[3px] block break-all text-[13px] text-muted no-underline hover:underline"
+                                                >
+                                                    {displayUrl} ↗
+                                                </a>
+                                            </>
+                                        ) : (
+                                            <p class="m-0 font-semibold">
+                                                <a href={item.href} class="no-underline hover:text-[#264bc6]">
+                                                    {displayUrl}
+                                                </a>{" "}
+                                                <a
+                                                    href={external}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label={`Open ${item.referenceDomain ?? displayUrl}`}
+                                                    class="font-normal text-muted no-underline hover:text-[#264bc6]"
+                                                >
+                                                    ↗
+                                                </a>
+                                            </p>
+                                        )}
                                         {item.notesHtml ? (
                                             <div
                                                 class="mt-2 max-w-[72ch] text-[15px] leading-[1.6] text-pretty [&_a]:underline [&_p]:m-0 [&_p+p]:mt-2 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_img]:h-auto [&_img]:max-w-full [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_iframe]:max-w-[560px]"
