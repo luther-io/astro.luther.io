@@ -12,7 +12,7 @@ interface Props {
     bodyHtml?: string | undefined;
     /** Bookmarks mark the page as `u-bookmark-of`, replies as `u-in-reply-to`. */
     kind: "bookmark" | "reply";
-    reference: { url: string; domain: string };
+    reference: { url: string };
     /** Copies of this post on other networks (POSSE). */
     syndication?: string[] | undefined;
     tags?: string[] | undefined;
@@ -48,6 +48,8 @@ const formattedDate = formatDate(publishDate);
 
 const site = Astro.site?.href ?? "https://luther.io/";
 const referenceClass = kind === "bookmark" ? "u-bookmark-of" : "u-in-reply-to";
+// An untitled bookmark's note is what's worth reading; its derived title is just a label.
+const noteLeads = kind === "bookmark" && !hasTitle && !!bodyHtml?.trim();
 const hostname = (href: string): string => new URL(href).hostname.replace(/^www\./, "");
 // Bookmarks and replies are short posts about another page.
 const jsonLd = {
@@ -96,6 +98,13 @@ const jsonLd = {
                     <h1 class="p-name mt-3 mb-4 max-w-[20ch] font-display text-[clamp(40px,6vw,78px)] font-normal leading-[0.99] tracking-[-0.065em] text-balance">
                         {title}
                     </h1>
+                ) : noteLeads ? (
+                    <>
+                        <h1 class="mt-2 mb-0 [overflow-wrap:anywhere] text-[15px] font-[650] leading-[1.4] text-ink">
+                            {title}
+                        </h1>
+                        <div class="e-content link-body link-lead mt-5 max-w-[34ch]" set:html={bodyHtml} />
+                    </>
                 ) : (
                     <h1 class="mt-3 mb-0 [overflow-wrap:anywhere] font-display text-[clamp(22px,3vw,30px)] font-normal leading-[1.15] tracking-[-0.03em] text-balance">
                         {title}
@@ -113,19 +122,9 @@ const jsonLd = {
                     aria-label="Referenced post"
                     class="mb-9 max-w-[68ch] rounded-[14px] border border-divider bg-surface p-5 xs:p-6"
                 >
-                    <div class="mb-3 flex flex-wrap items-baseline justify-between gap-4">
-                        <a
-                            href={reference.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="font-accent text-[12px] font-[650] tracking-[0.04em] text-accent no-underline hover:underline"
-                        >
-                            {reference.domain} ↗
-                        </a>
-                        <span class="text-[11px] uppercase tracking-[0.12em] text-muted">
-                            Referenced link
-                        </span>
-                    </div>
+                    <span class="mb-2 block text-[11px] uppercase tracking-[0.12em] text-muted">
+                        {kind === "bookmark" ? "Bookmarked link" : "In reply to"}
+                    </span>
 
                     <p class="m-0 break-all font-display text-[18px] leading-[1.4]">
                         <a
@@ -134,23 +133,12 @@ const jsonLd = {
                             rel="noopener noreferrer"
                             class:list={[referenceClass, "text-ink no-underline hover:text-accent"]}
                         >
-                            {reference.url}
+                            {reference.url} <span class="text-accent">↗</span>
                         </a>
                     </p>
-
-                    <div class="mt-4 border-t border-divider pt-3">
-                        <a
-                            href={reference.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center text-[13px] font-[650] text-accent no-underline hover:underline"
-                        >
-                            Read on {reference.domain} ↗
-                        </a>
-                    </div>
                 </aside>
 
-                {bodyHtml ? <div class="e-content link-body max-w-[65ch]" set:html={bodyHtml} /> : null}
+                {bodyHtml && !noteLeads ? <div class="e-content link-body max-w-[65ch]" set:html={bodyHtml} /> : null}
             </div>
 
             {tags && tags.length > 0 ? (
@@ -193,6 +181,12 @@ const jsonLd = {
         line-height: 1.66;
         color: var(--color-ink);
         overflow-wrap: anywhere;
+    }
+
+    :global(.link-body.link-lead) {
+        font-size: clamp(24px, 3.2vw, 34px);
+        line-height: 1.3;
+        letter-spacing: -0.02em;
     }
 
     :global(.link-body > :first-child) {

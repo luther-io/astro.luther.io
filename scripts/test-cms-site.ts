@@ -90,7 +90,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     },
     {
       section: "bookmarks",
-      title: `Bookmarked ${target}`,
+      title: "Bookmarked example.org",
       text: "A rendered body. One Two",
       props: {
         "bookmark-of": [target],
@@ -112,7 +112,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     { section: "articles", title: "Article · 8 Dec 2026", props: {} },
     {
       section: "bookmarks",
-      title: `Bookmarked ${imageTarget}`,
+      title: "Bookmarked example.net",
       text: "",
       props: { "bookmark-of": [imageTarget], content: ["![Chart](https://example.net/chart.png)"] },
     },

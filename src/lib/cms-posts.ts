@@ -63,7 +63,8 @@ export function presentCmsPost(entry: CmsEntry): CmsPostView {
   let title = authoredTitle;
   if (!title) {
     if (data.kind === "reply" && target) title = `Regarding ${target}`;
-    else if (data.kind === "bookmark" && target) title = `Bookmarked ${target}`;
+    else if (data.kind === "bookmark" && target)
+      title = `Bookmarked ${new URL(target).hostname.replace(/^www\./, "")}`;
     else if (data.kind === "photo" && photos.length > 1)
       title = `${photos.length} photos · ${displayDate}`;
     else title = `${label} · ${displayDate}`;
