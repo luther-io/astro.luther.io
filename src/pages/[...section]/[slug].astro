@@ -26,8 +26,10 @@ const { Content, headings } = await render(entry);
     <RelatedPosts slot="after-content" entry={entry} />
   </PhotoLayout>
 ) : post.target ? (
-  <LinkLayout {...shared} hasTitle={!!post.authoredTitle} summary={post.summary}
-    postLabel={post.label} reference={{url: post.target, domain: new URL(post.target).hostname}} bodyHtml={post.bodyHtml}>
+  <LinkLayout {...shared} {...(entry.data.kind === "bookmark" && { backHref: "/bookmarks/", backLabel: "All bookmarks" })}
+    kind={entry.data.kind === "bookmark" ? "bookmark" : "reply"} hasTitle={!!post.authoredTitle} summary={post.summary}
+    postLabel={post.label} reference={{url: post.target, domain: new URL(post.target).hostname}} bodyHtml={post.bodyHtml}
+    syndication={entry.data.syndication}>
     <RelatedPosts slot="after-content" entry={entry} />
   </LinkLayout>
 ) : (
