@@ -137,7 +137,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     index === 0 ? articleSlug : `cms-detail-check-${index === 2 ? 0 : index}`;
   const server = createServer((req, res) => {
     const url = new URL(req.url!, endpoint);
-    if (url.pathname === "/image.png") {
+    if (url.pathname === "/image.png" || url.pathname === "/fort.png") {
       res.writeHead(200, { "Content-Type": "image/png" }).end(image);
       return;
     }
@@ -147,7 +147,34 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       return;
     }
     if (url.searchParams.get("q") === "config") {
-      res.end(JSON.stringify({ destination: [{ uid: site }] }));
+      res.end(
+        JSON.stringify({ destination: [{ uid: site }], "media-endpoint": `${endpoint}/media` }),
+      );
+      return;
+    }
+    if (url.pathname === "/media" && url.searchParams.get("q") === "source") {
+      const items = [
+        { url: `${endpoint}/image.png`, location: null },
+        {
+          url: `${endpoint}/fort.png`,
+          exif: { capturedAt: "2026-12-08T09:05:00", tzOffset: "+05:30" },
+          location: {
+            city: "New Delhi",
+            region: "Delhi",
+            country: "India",
+            countryCode: "IN",
+            attribution: "© OpenStreetMap contributors",
+            lat: 28.65432,
+            lon: 77.23456,
+          },
+        },
+      ];
+      res.end(
+        JSON.stringify({
+          items,
+          paging: { limit: 100, offset: 0, total: items.length, hasMore: false },
+        }),
+      );
       return;
     }
     const items = cases.map(({ section, props }, index) => {
@@ -165,7 +192,11 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
           content: ["A **rendered** body."],
           category: [index === 0 || index === 2 ? "fixture-pair" : "fixture-writing"],
           ...props,
-          ...(section === "photos" ? { photo: index === 2 ? [media] : [media, media] } : {}),
+          ...(section === "photos"
+            ? {
+                photo: index === 2 ? [media] : [{ ...media, value: `${endpoint}/fort.png` }, media],
+              }
+            : {}),
         },
       };
     });
@@ -293,6 +324,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       assert.equal(html.split('alt="Test photo"').length - 1, 2);
       assert.match(html, /data-photo-description[^>]*>\s*Test photo\s*</, path);
       if (index === 2) {
+        assert.doesNotMatch(html, /New Delhi|openstreetmap\.org|<a\b[^>]*data-location-credit/i);
         const expectedCard = await generatePhotoOgImage({
           title: "A rendered body.",
           description: "1 photo · 8 Dec 2026",
@@ -302,6 +334,15 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
         assert.ok((await readFile(join(output, path, "og.png"))).equals(expectedCard), path);
       } else {
         assert.match(html, /<p[^>]*>\s*Evening light\s*<\/p>/);
+        assert.match(
+          html,
+          /data-exif-captured[^>]*>\s*Taken 8 Dec 2026, 09:05 in New Delhi, Delhi, India\s*</,
+        );
+        assert.match(
+          html,
+          /href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>\s*© OpenStreetMap contributors\s*<\/a>/,
+        );
+        assert.doesNotMatch(html, /28\.65432|77\.23456/);
       }
     }
   }

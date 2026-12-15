@@ -5,6 +5,7 @@ import {
   renderPostBody,
   type MicropubMediaAsset,
   type MicropubMediaExif,
+  type MicropubMediaLocation,
   type MicropubMediaVariant,
 } from "./render";
 
@@ -12,6 +13,7 @@ export {
   buildVariantSrcset,
   type MicropubMediaAsset,
   type MicropubMediaExif,
+  type MicropubMediaLocation,
   type MicropubMediaVariant,
 };
 
@@ -43,6 +45,15 @@ const mediaExifSchema = z.object({
   tzOffset: z.string().optional(),
 });
 
+const placeName = z.string().trim().min(1).max(200);
+const mediaLocationSchema = z.object({
+  city: placeName.nullable(),
+  region: placeName.nullable(),
+  country: placeName,
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
+  attribution: z.literal("© OpenStreetMap contributors"),
+});
+
 const mediaAssetSchema = z.object({
   url: publicUrl,
   width: z.int().positive().nullable().optional(),
@@ -55,6 +66,7 @@ const mediaAssetSchema = z.object({
     })
     .optional(),
   exif: mediaExifSchema.nullable().optional(),
+  location: mediaLocationSchema.nullish().catch(null),
 });
 
 const pagingSchema = z.object({

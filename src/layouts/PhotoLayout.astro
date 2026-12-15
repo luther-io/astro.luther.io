@@ -52,16 +52,20 @@ const frames = photos.map((photo, index) => ({
     width: photo.width,
     height: photo.height,
     exif: photo.exif,
+    captured: photo.exif?.capturedDisplay
+        ? `Taken ${photo.exif.capturedDisplay}${photo.location ? ` in ${photo.location.place}` : ""}`
+        : photo.location?.place,
+    attribution: photo.location?.attribution,
     // Only the CMS's own words are shown as a caption; the alt fallback below is not.
     description: photo.alt?.trim() ?? "",
     alt:
         photo.alt ||
         (isGallery ? `${heading}, photo ${index + 1} of ${photoCount}` : heading),
 }));
-const initialExif = frames[0]?.exif;
-const hasAnyExif = frames.some(
-    (frame) => !!(frame.exif?.camera || frame.exif?.settings || frame.exif?.capturedDisplay),
-);
+const initial = frames[0];
+const initialExif = initial?.exif;
+const hasMetadata = frames.some((frame) => frame.exif || frame.captured);
+const hasLocation = frames.some((frame) => frame.attribution);
 
 // The CMS body often repeats the caption used as the heading; show it once,
 // but never drop a body that carries its own markup.
@@ -173,10 +177,10 @@ const jsonLd = {
                 </p>
 
                 {
-                    hasAnyExif ? (
+                    hasMetadata ? (
                         <div
                             data-photo-exif
-                            hidden={!initialExif}
+                            hidden={!initialExif && !initial?.captured}
                             class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted"
                         >
                             <span
@@ -189,11 +193,19 @@ const jsonLd = {
                             <span data-exif-settings hidden={!initialExif?.settings}>
                                 {initialExif?.settings ?? ""}
                             </span>
-                            <span data-exif-captured hidden={!initialExif?.capturedDisplay}>
-                                {initialExif?.capturedDisplay
-                                    ? `Taken ${initialExif.capturedDisplay}`
-                                    : ""}
+                            <span data-exif-captured hidden={!initial?.captured} class="[overflow-wrap:anywhere]">
+                                {initial?.captured ?? ""}
                             </span>
+                            {hasLocation && (
+                                <a
+                                    data-location-credit
+                                    href="https://www.openstreetmap.org/copyright"
+                                    hidden={!initial?.attribution}
+                                    class="text-accent underline"
+                                >
+                                    {initial?.attribution ?? ""}
+                                </a>
+                            )}
                         </div>
                     ) : null
                 }
@@ -218,11 +230,8 @@ const jsonLd = {
                                         data-height={photo.height ? String(photo.height) : ""}
                                         data-exif-camera-value={photo.exif?.camera ?? ""}
                                         data-exif-settings-value={photo.exif?.settings ?? ""}
-                                        data-exif-captured-value={
-                                            photo.exif?.capturedDisplay
-                                                ? `Taken ${photo.exif.capturedDisplay}`
-                                                : ""
-                                        }
+                                        data-exif-captured-value={photo.captured ?? ""}
+                                        data-location-credit-value={photo.attribution}
                                         data-caption={photo.alt}
                                         data-description={photo.description}
                                         class="cursor-pointer overflow-hidden rounded-md border border-divider bg-bg p-0 aria-pressed:border-2 aria-pressed:border-accent"
@@ -335,6 +344,7 @@ const jsonLd = {
             camera: thumb.dataset.exifCameraValue ?? "",
             settings: thumb.dataset.exifSettingsValue ?? "",
             captured: thumb.dataset.exifCapturedValue ?? "",
+            attribution: thumb.dataset.locationCreditValue ?? "",
             alt: thumb.dataset.caption ?? "",
             description: thumb.dataset.description ?? "",
         }));
@@ -347,6 +357,7 @@ const jsonLd = {
         const exifCamera = gallery.querySelector<HTMLElement>("[data-exif-camera]");
         const exifSettings = gallery.querySelector<HTMLElement>("[data-exif-settings]");
         const exifCaptured = gallery.querySelector<HTMLElement>("[data-exif-captured]");
+        const locationCredit = gallery.querySelector<HTMLElement>("[data-location-credit]");
         const syncAttr = (el: HTMLImageElement, name: string, val: string) => {
             if (val) el.setAttribute(name, val);
             else el.removeAttribute(name);
@@ -387,6 +398,7 @@ const jsonLd = {
                 syncExifField(exifCamera, frame.camera);
                 syncExifField(exifSettings, frame.settings);
                 syncExifField(exifCaptured, frame.captured);
+                syncExifField(locationCredit, frame.attribution);
                 exifBar.hidden = !(frame.camera || frame.settings || frame.captured);
             }
             if (counter) counter.textContent = `${current + 1} / ${frames.length}`;

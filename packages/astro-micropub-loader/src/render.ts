@@ -19,6 +19,14 @@ export interface MicropubMediaExif {
   tzOffset?: string | undefined;
 }
 
+export interface MicropubMediaLocation {
+  city: string | null;
+  region: string | null;
+  country: string;
+  countryCode: string;
+  attribution: string;
+}
+
 export interface MicropubMediaAsset {
   url: string;
   width?: number | null | undefined;
@@ -31,6 +39,7 @@ export interface MicropubMediaAsset {
       }
     | undefined;
   exif?: MicropubMediaExif | null | undefined;
+  location?: MicropubMediaLocation | null | undefined;
 }
 
 export function buildVariantSrcset(variants: MicropubMediaAsset["variants"]): string | undefined {
