@@ -46,6 +46,7 @@ export interface CmsPhotoFrame {
   width?: number | undefined;
   height?: number | undefined;
   exif?: CmsPhotoExifView | undefined;
+  location?: { place: string; attribution: string } | undefined;
 }
 
 export function formatCaptureLocalWallClock(
@@ -107,6 +108,7 @@ export function presentPhotoFrame(
   const fullSrc = variants?.["1600"]?.url ?? variants?.["960"]?.url ?? src;
   const thumbSrc = variants?.["480"]?.url ?? variants?.["960"]?.url ?? src;
   const srcset = buildVariantSrcset(variants);
+  const location = asset.location;
   return {
     src,
     alt,
@@ -116,5 +118,13 @@ export function presentPhotoFrame(
     width: asset.width ?? undefined,
     height: asset.height ?? undefined,
     exif: presentPhotoExif(asset.exif),
+    location: location
+      ? {
+          place: [
+            ...new Set([location.city, location.region, location.country].filter(Boolean)),
+          ].join(", "),
+          attribution: location.attribution,
+        }
+      : undefined,
   };
 }
