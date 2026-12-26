@@ -3,8 +3,7 @@ import type { MicropubMediaAsset, MicropubMediaExif } from "@luther-io/astro-mic
 function buildVariantSrcset(variants: MicropubMediaAsset["variants"]): string | undefined {
   if (!variants) return undefined;
   const uniqueByWidth = new Map<number, string>();
-  for (const tier of ["480", "960", "1600"] as const) {
-    const entry = variants[tier];
+  for (const entry of Object.values(variants)) {
     if (entry && entry.width > 0 && !uniqueByWidth.has(entry.width)) {
       uniqueByWidth.set(entry.width, entry.url);
     }

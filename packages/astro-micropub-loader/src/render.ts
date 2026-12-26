@@ -35,6 +35,7 @@ export interface MicropubMediaAsset {
     | {
         "480"?: MicropubMediaVariant | undefined;
         "960"?: MicropubMediaVariant | undefined;
+        "1200"?: MicropubMediaVariant | undefined;
         "1600"?: MicropubMediaVariant | undefined;
       }
     | undefined;
@@ -45,8 +46,7 @@ export interface MicropubMediaAsset {
 export function buildVariantSrcset(variants: MicropubMediaAsset["variants"]): string | undefined {
   if (!variants) return undefined;
   const uniqueByWidth = new Map<number, string>();
-  for (const tier of ["480", "960", "1600"] as const) {
-    const entry = variants[tier];
+  for (const entry of Object.values(variants)) {
     if (entry && entry.width > 0 && !uniqueByWidth.has(entry.width)) {
       uniqueByWidth.set(entry.width, entry.url);
     }

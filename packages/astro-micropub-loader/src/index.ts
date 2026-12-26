@@ -62,6 +62,7 @@ const mediaAssetSchema = z.object({
     .object({
       "480": mediaVariantSchema.optional(),
       "960": mediaVariantSchema.optional(),
+      "1200": mediaVariantSchema.optional(),
       "1600": mediaVariantSchema.optional(),
     })
     .optional(),
@@ -246,9 +247,8 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
             }
             for (const item of items) {
               mediaByUrl.set(item.url, item);
-              for (const tier of ["480", "960", "1600"] as const) {
-                const variantUrl = item.variants?.[tier]?.url;
-                if (variantUrl) mediaByUrl.set(variantUrl, item);
+              for (const variant of Object.values(item.variants ?? {})) {
+                if (variant) mediaByUrl.set(variant.url, item);
               }
             }
             mediaRead = end;
