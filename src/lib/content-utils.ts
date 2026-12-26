@@ -27,3 +27,13 @@ export function formatDate(date: Date): string {
     timeZone: "UTC",
   });
 }
+
+const TITLE_MAX_LENGTH = 70;
+
+/** Cut a long caption at a word boundary so it fits a page title. */
+export function shortenTitle(text: string): string {
+  if (text.length <= TITLE_MAX_LENGTH) return text;
+  const cut = text.slice(0, TITLE_MAX_LENGTH);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s.,;:–—-]+$/, "")}…`;
+}

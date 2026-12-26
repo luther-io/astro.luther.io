@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import { decodeHtmlEntities } from "./microblog-api";
-import { stripHtml } from "./content-utils";
+import { shortenTitle, stripHtml } from "./content-utils";
 import { presentPhotoFrame } from "./photo-exif";
 import type { CmsPhotoExifView, CmsPhotoFrame } from "./photo-exif";
 
@@ -59,16 +59,6 @@ export function presentCmsPost(entry: CmsEntry): CmsPostView {
     const alt = typeof photo === "string" ? "" : (photo.alt ?? "");
     return presentPhotoFrame(rawUrl, alt, data.media?.[rawUrl]);
   });
-  const authoredTitle = data.name?.[0]?.trim();
-  let title = authoredTitle;
-  if (!title) {
-    if (data.kind === "reply" && target) title = `Regarding ${target}`;
-    else if (data.kind === "bookmark" && target)
-      title = `Bookmarked ${new URL(target).hostname.replace(/^www\./, "")}`;
-    else if (data.kind === "photo" && photos.length > 1)
-      title = `${photos.length} photos · ${displayDate}`;
-    else title = `${label} · ${displayDate}`;
-  }
   const bodyHtml = entry.rendered?.html ?? "";
   const plainText = decodeHtmlEntities(
     stripHtml(bodyHtml.replace(/<(?:br\b|\/(?:p|li|div|blockquote|h[1-6])\b)/gi, " $&")),
@@ -76,6 +66,18 @@ export function presentCmsPost(entry: CmsEntry): CmsPostView {
     .replace(/\s+/g, " ")
     .trim();
   const summary = data.summary?.[0]?.trim();
+  const caption = summary || plainText;
+  const authoredTitle = data.name?.[0]?.trim();
+  let title = authoredTitle;
+  if (!title) {
+    if (data.kind === "reply" && target) title = `Regarding ${target}`;
+    else if (data.kind === "bookmark" && target)
+      title = `Bookmarked ${new URL(target).hostname.replace(/^www\./, "")}`;
+    else if (data.kind === "photo" && caption) title = shortenTitle(caption);
+    else if (data.kind === "photo" && photos.length > 1)
+      title = `${photos.length} photos · ${displayDate}`;
+    else title = `${label} · ${displayDate}`;
+  }
   const description = summary || plainText.slice(0, 240) || title;
   return {
     href,
