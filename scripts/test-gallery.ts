@@ -91,3 +91,17 @@ test("a single photo post has no gallery controls", async () => {
   assert.equal(await page.locator("[data-next]").count(), 0);
   await page.close();
 });
+
+test("the enlarged view shows the photo while its sharper file downloads", async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(`${base}/photos/red-fort-new-delhi/`, { waitUntil: "load" });
+  // At this size the page shows the 480px file; hold back the larger ones.
+  await page.route(/-w(960|1200|1600)\.webp$/, () => {});
+  await page.locator("[data-gallery-open]").click();
+  await page.waitForFunction(
+    () => document.querySelector<HTMLImageElement>("[data-dialog-image]")!.naturalWidth > 0,
+    undefined,
+    { timeout: 3000 },
+  );
+  await page.close();
+});

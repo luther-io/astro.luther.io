@@ -385,7 +385,7 @@ const jsonLd = {
             syncAttr(img, "srcset", srcset);
             img.src = src;
         };
-        // Show the small version, already loaded for the thumbnail, until the sharp one is ready.
+        // Show a version that has already loaded until the sharp one is ready.
         const swap = (
             img: HTMLImageElement,
             thumbSrc: string,
@@ -436,6 +436,11 @@ const jsonLd = {
         gallery.querySelector("[data-next]")?.addEventListener("click", () => show(current + 1));
         thumbs.forEach((thumb, index) => thumb.addEventListener("click", () => show(index)));
         gallery.querySelector("[data-gallery-open]")?.addEventListener("click", () => {
+            // Enlarge the photo already on the page until the sharper file is ready.
+            if (dialogImage && hero?.currentSrc && !dialogImage.complete) {
+                const attr = (name: string) => dialogImage.getAttribute(name) ?? "";
+                swap(dialogImage, hero.currentSrc, attr("src"), attr("srcset"), attr("sizes"));
+            }
             dialog?.showModal();
         });
         gallery.querySelector("[data-gallery-close]")?.addEventListener("click", () => {
