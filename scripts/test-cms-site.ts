@@ -468,4 +468,6 @@ test("shortenTitle keeps short captions and cuts long ones at a word boundary", 
     "Sunrise over Lake Pichola from the hotel, with the City Palace on the…",
   );
   assert.equal(shortenTitle("a".repeat(80)), `${"a".repeat(70)}…`);
+  assert.equal(shortenTitle(`${"a".repeat(69)}😀😀`), `${"a".repeat(69)}…`);
+  assert.equal(shortenTitle("Two\n  lines"), "Two lines");
 });
