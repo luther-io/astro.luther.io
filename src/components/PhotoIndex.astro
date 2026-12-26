@@ -57,7 +57,7 @@ const countLabel = (item: FeedItem): string =>
                                 srcset={cover(lead)!.srcset}
                                 sizes={
                                     cover(lead)!.srcset
-                                        ? "(max-width: 660px) calc(100vw - 40px), min(700px, 58vw)"
+                                        ? "(max-width: 660px) calc(100vw - 40px), (min-width: 1207px) 700px, 58vw"
                                         : undefined
                                 }
                                 width={cover(lead)!.width}

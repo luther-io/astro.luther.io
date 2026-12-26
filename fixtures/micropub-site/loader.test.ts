@@ -344,6 +344,7 @@ test("build a second Astro site using only the selected CMS destination", async 
           variants: {
             "480": { url: "https://images.example/note-w480.webp", width: 480, height: 320 },
             "960": { url: "https://images.example/note-w960.webp", width: 960, height: 640 },
+            "1200": { url: "https://images.example/note-w1200.webp", width: 1200, height: 800 },
           },
           exif: {},
         },
@@ -366,7 +367,7 @@ test("build a second Astro site using only the selected CMS destination", async 
       assert.match(noteHtml, /src="https:\/\/images\.example\/note-w960\.webp"/);
       assert.match(
         noteHtml,
-        /srcset="https:\/\/images\.example\/note-w480\.webp 480w, https:\/\/images\.example\/note-w960\.webp 960w"/,
+        /srcset="https:\/\/images\.example\/note-w480\.webp 480w, https:\/\/images\.example\/note-w960\.webp 960w, https:\/\/images\.example\/note-w1200\.webp 1200w"/,
       );
       assert.match(noteHtml, /width="1200"[^>]*height="800"/);
     },

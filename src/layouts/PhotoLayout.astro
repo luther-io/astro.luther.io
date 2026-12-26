@@ -2,6 +2,7 @@
 import BaseLayout from "./BaseLayout.astro";
 import type { CmsPhotoFrame } from "../lib/cms-posts";
 import { formatDate } from "../lib/content-utils";
+import { dialogBox, heroBox } from "../lib/photo-size";
 import { authorLd, type PostDatesLd } from "../lib/structured-data";
 
 interface Props {
@@ -49,6 +50,8 @@ const frames = photos.map((photo, index) => ({
     fullSrc: photo.fullSrc ?? photo.src,
     thumbSrc: photo.thumbSrc ?? photo.src,
     srcset: photo.srcset,
+    hero: heroBox(photo),
+    dialog: dialogBox(photo),
     width: photo.width,
     height: photo.height,
     exif: photo.exif,
@@ -146,18 +149,15 @@ const jsonLd = {
             <figure class="viewer m-0 min-w-0" data-gallery>
                 <button
                     type="button"
-                    class="heroimage grid w-full cursor-zoom-in place-items-center overflow-hidden rounded-[14px] border-0 bg-[#f0f2f6] p-2 xs:p-4"
+                    class="heroimage grid w-full grid-cols-1 cursor-zoom-in place-items-center overflow-hidden rounded-[14px] border-0 bg-[#f0f2f6] p-2 xs:p-4"
                     aria-label="Enlarge photograph"
                     data-gallery-open
                 >
                     <img
                         src={frames[0]?.src}
                         srcset={frames[0]?.srcset}
-                        sizes={
-                            frames[0]?.srcset
-                                ? "(max-width: 768px) calc(100vw - 40px), min(1036px, 88vw)"
-                                : undefined
-                        }
+                        sizes={frames[0]?.srcset ? frames[0].hero.sizes : undefined}
+                        style={{ width: frames[0]?.hero.width || undefined }}
                         width={frames[0]?.width}
                         height={frames[0]?.height}
                         alt={frames[0]?.alt ?? heading}
@@ -212,11 +212,11 @@ const jsonLd = {
 
                 {
                     isGallery ? (
-                        <figcaption class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-3 text-[12px] text-muted">
-                            <span aria-live="polite" data-gallery-counter>
+                        <figcaption class="grid grid-cols-[1fr_auto] items-center gap-2 pt-3 xs:grid-cols-[1fr_auto_1fr] text-[12px] text-muted">
+                            <span aria-live="polite" class="whitespace-nowrap" data-gallery-counter>
                                 1 / {photoCount}
                             </span>
-                            <div class="thumbs flex flex-wrap justify-center gap-[7px]">
+                            <div class="thumbs order-last col-span-2 flex flex-wrap justify-center gap-[7px] xs:order-none xs:col-span-1">
                                 {frames.map((photo, index) => (
                                     <button
                                         type="button"
@@ -224,8 +224,13 @@ const jsonLd = {
                                         aria-pressed={index === 0 ? "true" : "false"}
                                         data-thumb
                                         data-src={photo.src}
+                                        data-thumb-src={photo.thumbSrc}
                                         data-full-src={photo.fullSrc}
                                         data-srcset={photo.srcset ?? ""}
+                                        data-hero-sizes={photo.srcset ? photo.hero.sizes : ""}
+                                        data-hero-width={photo.hero.width}
+                                        data-dialog-sizes={photo.srcset ? photo.dialog.sizes : ""}
+                                        data-dialog-width={photo.dialog.width}
                                         data-width={photo.width ? String(photo.width) : ""}
                                         data-height={photo.height ? String(photo.height) : ""}
                                         data-exif-camera-value={photo.exif?.camera ?? ""}
@@ -253,7 +258,7 @@ const jsonLd = {
                                     type="button"
                                     aria-label="Previous photograph"
                                     data-prev
-                                    class="cursor-pointer rounded-md border border-divider bg-bg px-[10px] py-[5px] text-[17px] leading-none text-ink hover:border-accent hover:text-accent"
+                                    class="h-11 min-w-11 cursor-pointer touch-manipulation rounded-md border border-divider bg-bg px-[10px] text-[17px] leading-none text-ink hover:border-accent hover:text-accent"
                                 >
                                     ←
                                 </button>
@@ -261,7 +266,7 @@ const jsonLd = {
                                     type="button"
                                     aria-label="Next photograph"
                                     data-next
-                                    class="cursor-pointer rounded-md border border-divider bg-bg px-[10px] py-[5px] text-[17px] leading-none text-ink hover:border-accent hover:text-accent"
+                                    class="h-11 min-w-11 cursor-pointer touch-manipulation rounded-md border border-divider bg-bg px-[10px] text-[17px] leading-none text-ink hover:border-accent hover:text-accent"
                                 >
                                     →
                                 </button>
@@ -285,7 +290,9 @@ const jsonLd = {
                         data-dialog-image
                         src={frames[0]?.fullSrc}
                         srcset={frames[0]?.srcset}
-                        sizes={frames[0]?.srcset ? "90vw" : undefined}
+                        sizes={frames[0]?.srcset ? frames[0].dialog.sizes : undefined}
+                        style={{ width: frames[0]?.dialog.width || undefined }}
+                        loading="lazy"
                         width={frames[0]?.width}
                         height={frames[0]?.height}
                         alt={frames[0]?.alt ?? heading}
@@ -338,7 +345,12 @@ const jsonLd = {
         const frames = thumbs.map((thumb) => ({
             src: thumb.dataset.src ?? "",
             fullSrc: thumb.dataset.fullSrc || thumb.dataset.src || "",
+            thumbSrc: thumb.dataset.thumbSrc ?? "",
             srcset: thumb.dataset.srcset ?? "",
+            heroSizes: thumb.dataset.heroSizes ?? "",
+            heroWidth: thumb.dataset.heroWidth ?? "",
+            dialogSizes: thumb.dataset.dialogSizes ?? "",
+            dialogWidth: thumb.dataset.dialogWidth ?? "",
             width: thumb.dataset.width ?? "",
             height: thumb.dataset.height ?? "",
             camera: thumb.dataset.exifCameraValue ?? "",
@@ -367,27 +379,43 @@ const jsonLd = {
             el.textContent = text;
             el.hidden = !text;
         };
+        const load = (img: HTMLImageElement, src: string, srcset: string, sizes: string) => {
+            // Safari picks a file as soon as srcset is set, so sizes goes first.
+            syncAttr(img, "sizes", sizes);
+            syncAttr(img, "srcset", srcset);
+            img.src = src;
+        };
+        // Show a version that has already loaded until the sharp one is ready.
+        const swap = (
+            img: HTMLImageElement,
+            thumbSrc: string,
+            ...sharp: [src: string, srcset: string, sizes: string]
+        ) => {
+            load(img, thumbSrc, "", "");
+            const next = new Image();
+            load(next, ...sharp);
+            const isCurrent = () => img.getAttribute("src") === thumbSrc;
+            const finish = () => isCurrent() && load(img, ...sharp);
+            next.decode().then(finish, finish);
+        };
         let current = 0;
         const show = (index: number) => {
             if (!frames.length || !hero) return;
             current = (index + frames.length) % frames.length;
             const frame = frames[current];
-            syncAttr(hero, "srcset", frame.srcset);
-            syncAttr(
-                hero,
-                "sizes",
-                frame.srcset ? "(max-width: 768px) calc(100vw - 40px), min(1036px, 88vw)" : "",
-            );
+            hero.style.width = frame.heroWidth;
             syncAttr(hero, "width", frame.width);
             syncAttr(hero, "height", frame.height);
-            hero.src = frame.src;
+            swap(hero, frame.thumbSrc, frame.src, frame.srcset, frame.heroSizes);
             hero.alt = frame.alt;
             if (dialogImage) {
-                syncAttr(dialogImage, "srcset", frame.srcset);
-                syncAttr(dialogImage, "sizes", frame.srcset ? "90vw" : "");
+                dialogImage.style.width = frame.dialogWidth;
                 syncAttr(dialogImage, "width", frame.width);
                 syncAttr(dialogImage, "height", frame.height);
-                dialogImage.src = frame.fullSrc;
+                const sharp = [frame.fullSrc, frame.srcset, frame.dialogSizes] as const;
+                // While closed, the image is lazy and downloads nothing until it is opened.
+                if (dialog?.open) swap(dialogImage, frame.thumbSrc, ...sharp);
+                else load(dialogImage, ...sharp);
                 dialogImage.alt = frame.alt;
             }
             if (description) {
@@ -408,6 +436,11 @@ const jsonLd = {
         gallery.querySelector("[data-next]")?.addEventListener("click", () => show(current + 1));
         thumbs.forEach((thumb, index) => thumb.addEventListener("click", () => show(index)));
         gallery.querySelector("[data-gallery-open]")?.addEventListener("click", () => {
+            // Enlarge the photo already on the page until the sharper file is ready.
+            if (dialogImage && hero?.currentSrc && !dialogImage.complete) {
+                const attr = (name: string) => dialogImage.getAttribute(name) ?? "";
+                swap(dialogImage, hero.currentSrc, attr("src"), attr("srcset"), attr("sizes"));
+            }
             dialog?.showModal();
         });
         gallery.querySelector("[data-gallery-close]")?.addEventListener("click", () => {

@@ -3,8 +3,7 @@ import type { MicropubMediaAsset, MicropubMediaExif } from "@luther-io/astro-mic
 function buildVariantSrcset(variants: MicropubMediaAsset["variants"]): string | undefined {
   if (!variants) return undefined;
   const uniqueByWidth = new Map<number, string>();
-  for (const tier of ["480", "960", "1600"] as const) {
-    const entry = variants[tier];
+  for (const entry of Object.values(variants)) {
     if (entry && entry.width > 0 && !uniqueByWidth.has(entry.width)) {
       uniqueByWidth.set(entry.width, entry.url);
     }
@@ -109,14 +108,16 @@ export function presentPhotoFrame(
   const thumbSrc = variants?.["480"]?.url ?? variants?.["960"]?.url ?? src;
   const srcset = buildVariantSrcset(variants);
   const location = asset.location;
+  // The CMS can report a rotated photo's size sideways; the resized files are always upright.
+  const shape = variants?.["1600"] ?? variants?.["960"] ?? variants?.["480"] ?? asset;
   return {
     src,
     alt,
     fullSrc,
     thumbSrc,
     srcset,
-    width: asset.width ?? undefined,
-    height: asset.height ?? undefined,
+    width: shape.width ?? undefined,
+    height: shape.height ?? undefined,
     exif: presentPhotoExif(asset.exif),
     location: location
       ? {
