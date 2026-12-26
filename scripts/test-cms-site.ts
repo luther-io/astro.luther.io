@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { generatePhotoOgImage } from "../src/lib/og.ts";
+import { shortenTitle } from "../src/lib/content-utils.ts";
 import { formatCaptureLocalWallClock, presentPhotoExif } from "../src/lib/photo-exif.ts";
 import { selectRelatedPosts } from "../src/lib/related-posts.ts";
 import { selectHomeFeatures, streamContext } from "../src/lib/home.ts";
@@ -82,7 +83,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
   const cases = [
     { section: "articles", title: "Authored title", props: { name: ["Authored title"] } },
     { section: "notes", title: "Note · 8 Dec 2026", props: {} },
-    { section: "photos", title: "Photo · 8 Dec 2026", props: { name: [" "], summary: [" "] } },
+    { section: "photos", title: "A rendered body.", props: { name: [" "], summary: [" "] } },
     {
       section: "photos",
       title: "Red Fort",
@@ -456,4 +457,17 @@ test("presentPhotoExif formats camera details and capture-local time while omitt
   );
   assert.equal(presentPhotoExif({}), undefined);
   assert.equal(presentPhotoExif(null), undefined);
+});
+
+test("shortenTitle keeps short captions and cuts long ones at a word boundary", () => {
+  assert.equal(shortenTitle("Elephanta Caves"), "Elephanta Caves");
+  const long =
+    "Sunrise over Lake Pichola from the hotel, with the City Palace on the far shore and boats below";
+  assert.equal(
+    shortenTitle(long),
+    "Sunrise over Lake Pichola from the hotel, with the City Palace on the…",
+  );
+  assert.equal(shortenTitle("a".repeat(80)), `${"a".repeat(70)}…`);
+  assert.equal(shortenTitle(`${"a".repeat(69)}😀😀`), `${"a".repeat(69)}…`);
+  assert.equal(shortenTitle("Two\n  lines"), "Two lines");
 });

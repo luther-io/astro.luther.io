@@ -27,3 +27,15 @@ export function formatDate(date: Date): string {
     timeZone: "UTC",
   });
 }
+
+const TITLE_MAX_LENGTH = 70;
+
+/** Cut a long caption at a word boundary so it fits a page title. */
+export function shortenTitle(caption: string): string {
+  const text = caption.replace(/\s+/g, " ").trim();
+  if (text.length <= TITLE_MAX_LENGTH) return text;
+  // Drop half an emoji left at the end of the cut.
+  const cut = text.slice(0, TITLE_MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s.,;:–—-]+$/, "")}…`;
+}
