@@ -108,14 +108,16 @@ export function presentPhotoFrame(
   const thumbSrc = variants?.["480"]?.url ?? variants?.["960"]?.url ?? src;
   const srcset = buildVariantSrcset(variants);
   const location = asset.location;
+  // The CMS can report a rotated photo's size sideways; the resized files are always upright.
+  const shape = variants?.["1600"] ?? variants?.["960"] ?? variants?.["480"] ?? asset;
   return {
     src,
     alt,
     fullSrc,
     thumbSrc,
     srcset,
-    width: asset.width ?? undefined,
-    height: asset.height ?? undefined,
+    width: shape.width ?? undefined,
+    height: shape.height ?? undefined,
     exif: presentPhotoExif(asset.exif),
     location: location
       ? {

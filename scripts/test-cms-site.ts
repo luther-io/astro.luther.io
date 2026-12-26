@@ -138,7 +138,7 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
     index === 0 ? articleSlug : `cms-detail-check-${index === 2 ? 0 : index}`;
   const server = createServer((req, res) => {
     const url = new URL(req.url!, endpoint);
-    if (url.pathname === "/image.png" || url.pathname === "/fort.png") {
+    if (/^\/(image|fort(-w\d+)?)\.png$/.test(url.pathname)) {
       res.writeHead(200, { "Content-Type": "image/png" }).end(image);
       return;
     }
@@ -158,6 +158,15 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
         { url: `${endpoint}/image.png`, location: null },
         {
           url: `${endpoint}/fort.png`,
+          // Sideways, as the CMS reports some rotated photos; the resized files are upright.
+          width: 4000,
+          height: 3000,
+          variants: Object.fromEntries(
+            [480, 960, 1200, 1600].map((width) => [
+              width,
+              { url: `${endpoint}/fort-w${width}.png`, width, height: Math.round((width * 4) / 3) },
+            ]),
+          ),
           exif: { capturedAt: "2026-12-08T09:05:00", tzOffset: "+05:30" },
           location: {
             city: "New Delhi",
@@ -335,6 +344,12 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
         assert.ok((await readFile(join(output, path, "og.png"))).equals(expectedCard), path);
       } else {
         assert.match(html, /<p[^>]*>\s*Evening light\s*<\/p>/);
+        const hero = html.match(/<img[^>]*data-gallery-image[^>]*>/)?.[0] ?? "";
+        assert.ok(hero.includes(`${endpoint}/fort-w1200.png 1200w`), "srcset has the 1200px size");
+        assert.match(hero, /style="width:\s*min\(100%, 70vh \* 0\.75\d*\)/);
+        const heroSizes = hero.match(/sizes="([^"]*)"/)?.[1] ?? "";
+        assert.match(heroSizes, /calc\(70vh \* 0\.75\d*\)/);
+        assert.doesNotMatch(heroSizes, /\b(min|max|clamp)\(/, "Safari ignores these in sizes");
         assert.match(
           html,
           /data-exif-captured[^>]*>\s*Taken 8 Dec 2026, 09:05 in New Delhi, Delhi, India\s*</,
@@ -347,11 +362,18 @@ test("luther.io renders CMS permalinks, titles and social cards", async (t) => {
       }
     }
   }
+  const photoIndex = await readFile(join(output, "photos/index.html"), "utf8");
+  assert.ok(
+    photoIndex.includes(`${endpoint}/fort-w1200.png 1200w`),
+    "Photos lists the 1200px size",
+  );
   const licensing = await readFile(join(output, "licensing/index.html"), "utf8");
   assert.match(licensing, /id="request"/);
   assert.match(licensing, /href="mailto:/);
   const homeHtml = await readFile(join(output, "index.html"), "utf8");
   assert.match(homeHtml, /Hi, I’m Vid Luther/);
+  assert.match(homeHtml, /posthog\.init/);
+  assert.doesNotMatch(homeHtml, /googletagmanager|gtag/);
   assert.match(homeHtml, /aria-label="Featured"/);
   const permalink = (index: number) => `href="/${cases[index].section}/${slugFor(index)}/"`;
   assert.ok(homeHtml.includes(permalink(cases.length - 1)), "Latest links a bookmark to its page");
