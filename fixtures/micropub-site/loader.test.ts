@@ -59,7 +59,7 @@ function fixtureProperties(path: string, site: string): Record<string, unknown[]
         content: [{ html: htmlBody }],
       };
     default:
-      throw new Error("Unknown fixture type");
+      return { ...properties, video: ["https://media.example/clip.mp4"], content: ["A clip"] };
   }
 }
 
@@ -146,7 +146,7 @@ test("build a second Astro site using only the selected CMS destination", async 
     ASTRO_TELEMETRY_DISABLED: "1",
   };
 
-  async function build(settings: NodeJS.ProcessEnv, expectedError?: string): Promise<void> {
+  async function build(settings: NodeJS.ProcessEnv, expectedError?: string): Promise<string> {
     let log: string;
     try {
       const { stdout, stderr } = await run(process.execPath, [cli, "build"], {
@@ -160,10 +160,11 @@ test("build a second Astro site using only the selected CMS destination", async 
       assert.ok(!log.includes(token), "Error log exposed the token");
       if (!expectedError) throw new Error(log);
       assert.ok(log.includes(expectedError), `Expected diagnostic naming ${expectedError}`);
-      return;
+      return log;
     }
     assert.ok(!log.includes(token), "Build log exposed the token");
     assert.ok(!expectedError, `Build succeeded despite invalid ${expectedError}`);
+    return log;
   }
 
   for (const key of ["MPCMS_URL", "MPCMS_SITE", "MPCMS_TOKEN"]) {
@@ -270,6 +271,25 @@ test("build a second Astro site using only the selected CMS destination", async 
       { cwd: fixture, env, timeout: 30_000 },
     );
     checkPosts(stdout);
+  });
+
+  await t.test("skip unsupported post types and load every other post", async () => {
+    // Skipped posts fill the first page and straddle the next, so paging must count them.
+    published = ["videos/one", "videos/two", "notes/update", "recipes/soup", "articles/story"];
+    pageSize = 2;
+    requests.length = 0;
+    const log = await build(env);
+    assert.deepEqual(
+      requests.slice(1).map((u) => u.searchParams.get("offset")),
+      ["0", "2", "4", "2", "0"],
+    );
+    const entries = JSON.parse(await readFile(join(output, "journal.json"), "utf8"));
+    assert.deepEqual(entries.map(({ id }: { id: string }) => id).sort(), [
+      "articles/story",
+      "notes/update",
+    ]);
+    assert.match(log, /Skipped 2 post\(s\) of an unsupported type under \/videos\//);
+    assert.match(log, /Skipped 1 post\(s\) of an unsupported type under \/recipes\//);
   });
 
   await t.test("classify a post with an encoded non-ASCII slug and a space", async () => {
