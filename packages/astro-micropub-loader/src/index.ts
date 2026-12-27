@@ -114,20 +114,24 @@ const postSchema = postProperties.extend({
 });
 export type MicropubPost = z.infer<typeof postSchema>;
 
-function postKind(properties: z.infer<typeof postProperties>): MicropubPost["kind"] {
-  const canonical = new URL(properties.url[0]);
-  const segments = canonical.pathname.split("/");
-  const encodedSlug = segments.at(-2);
-  for (const [section, kind] of Object.entries(sections)) {
-    if (
-      segments.at(-1) === "" &&
-      segments.at(-3) === section &&
-      encodedSlug &&
-      decodeURIComponent(encodedSlug) === properties["mp-slug"][0]
-    )
-      return kind;
-  }
-  throw new Error("Micropub CMS returned a canonical URL inconsistent with the post type or slug.");
+/** The post's kind, or `undefined` when the CMS supports a post type this loader doesn't. */
+function postKind(properties: z.infer<typeof postProperties>): {
+  section: string;
+  kind: MicropubPost["kind"] | undefined;
+} {
+  const segments = new URL(properties.url[0]).pathname.split("/");
+  const [section, encodedSlug, end] = segments.slice(-3);
+  if (
+    end !== "" ||
+    !section ||
+    !encodedSlug ||
+    decodeURIComponent(encodedSlug) !== properties["mp-slug"][0]
+  )
+    throw new Error("Micropub CMS returned a canonical URL inconsistent with the post slug.");
+  return {
+    section,
+    kind: new Map<string, MicropubPost["kind"]>(Object.entries(sections)).get(section),
+  };
 }
 
 const pageSchema = z.object({
@@ -167,7 +171,7 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
   return {
     name: "@luther-io/astro-micropub-loader",
     schema: postSchema,
-    async load({ store, parseData, generateDigest, renderMarkdown }) {
+    async load({ store, parseData, generateDigest, renderMarkdown, logger }) {
       const endpoint = configuredUrl(
         "MPCMS_URL",
         required("MPCMS_URL", import.meta.env.MPCMS_URL ?? process.env.MPCMS_URL),
@@ -272,9 +276,11 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
 
       const posts = new Map<string, Parameters<typeof store.set>[0]>();
       const priorPages: { offset: number; digest: string }[] = [];
+      const seen = new Set<string>();
+      const skipped = new Map<string, number>();
       let total: number | undefined;
       do {
-        const offset = posts.size;
+        const offset = seen.size;
         const page = await readPage(offset);
         const { items, paging } = page;
         total ??= paging.total;
@@ -293,8 +299,13 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
         if (expectMore) priorPages.push({ offset, digest: generateDigest(page) });
         for (const { properties } of items) {
           const id = properties.uid[0];
-          if (posts.has(id)) throw new Error("Micropub CMS returned a duplicate post UID.");
-          const kind = postKind(properties);
+          if (seen.has(id)) throw new Error("Micropub CMS returned a duplicate post UID.");
+          seen.add(id);
+          const { section, kind } = postKind(properties);
+          if (!kind) {
+            skipped.set(section, (skipped.get(section) ?? 0) + 1);
+            continue;
+          }
           if (
             (kind === "photo" && !properties.photo?.length) ||
             (kind === "bookmark" && !properties["bookmark-of"]) ||
@@ -322,7 +333,7 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
           const data = await parseData({ id, data: rawData });
           posts.set(id, { id, data, rendered, digest: generateDigest({ data, rendered }) });
         }
-      } while (posts.size < total);
+      } while (seen.size < total);
 
       // Offset paging has no snapshot token. Recheck earlier pages after reading the last one
       // so an edit or same-count replacement across page boundaries fails before publication.
@@ -330,6 +341,9 @@ export function micropubLoader(): Loader & { schema: typeof postSchema } {
         if (generateDigest(await readPage(offset)) !== digest) {
           throw new Error("Micropub CMS listing changed during pagination; rebuild to retry.");
         }
+      }
+      for (const [section, count] of skipped) {
+        logger.warn(`Skipped ${count} post(s) of an unsupported type under /${section}/.`);
       }
       store.clear();
       for (const post of posts.values()) store.set(post);
